@@ -1,0 +1,148 @@
+"""IVF + 1-bit RaBitQ in numpy.
+
+Each vector x is assigned to a centroid c. The unit residual o = (x - c)/|x - c| is
+rotated by a fixed random orthogonal matrix P and stored as its sign bits. With
+xbar = sign(P o)/sqrt(D), RaBitQ's unbiased estimator of <o, q> for a unit query
+direction q is <xbar, P q> / <xbar, P o>. Per vector we keep the packed bits
+(D/8 bytes) plus two float16 factors: |x - c| and <xbar, P o>.
+
+Distances to the query are estimated as
+    |x - q|^2 = |r|^2 + |q - c|^2 - 2 |r| |q - c| <o, (q - c)/|q - c|>
+and the scan uses a (D/8, 256) lookup table per query: one gather per code byte.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+# _SIGNS[v, i] = +1 if bit i of byte v (np.packbits order: MSB first) is set, else -1
+_SIGNS = (np.unpackbits(np.arange(256, dtype=np.uint8)[:, None], axis=1).astype(np.float32) * 2 - 1)
+
+
+def random_rotation(dim: int, seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    q, r = np.linalg.qr(rng.standard_normal((dim, dim)))
+    return (q * np.sign(np.diag(r))).astype(np.float32)
+
+
+def kmeans(x: np.ndarray, k: int, iters: int = 12, seed: int = 0, sample: int = 20_000) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    if len(x) > sample:
+        x = x[rng.choice(len(x), sample, replace=False)]
+    k = max(1, min(k, len(x)))
+    cent = x[rng.choice(len(x), k, replace=False)].astype(np.float32).copy()
+    for _ in range(iters):
+        assign = _nearest(x, cent)
+        for j in range(k):
+            members = x[assign == j]
+            if len(members):
+                cent[j] = members.mean(axis=0)
+            else:                                   # re-seed empty cluster
+                cent[j] = x[rng.integers(len(x))]
+    return cent
+
+
+def _nearest(x: np.ndarray, cent: np.ndarray) -> np.ndarray:
+    d = (x * x).sum(1)[:, None] - 2 * x @ cent.T + (cent * cent).sum(1)[None, :]
+    return d.argmin(axis=1)
+
+
+class RaBitQIndex:
+    """Immutable IVF-RaBitQ index. Rows are stored grouped by list; `order` maps
+    stored row -> caller's original row so callers can reorder their metadata."""
+
+    def __init__(self, dim: int, rotation: np.ndarray):
+        self.dim = dim
+        self.P = rotation
+        self.centroids = np.zeros((1, dim), np.float32)
+        self.codes = np.zeros((0, dim // 8), np.uint8)
+        self.norm = np.zeros(0, np.float16)       # |x - c|
+        self.ipxo = np.zeros(0, np.float16)       # <xbar, P o>
+        self.offsets = np.zeros(2, np.int64)      # list j owns rows offsets[j]:offsets[j+1]
+
+    # ------------------------------------------------------------------ build
+    @classmethod
+    def build(cls, x: np.ndarray, rotation: np.ndarray, nlist: int = 1, seed: int = 0):
+        x = np.asarray(x, np.float32)
+        idx = cls(x.shape[1], rotation)
+        if len(x) == 0:
+            return idx, np.zeros(0, np.int64)
+        idx.centroids = kmeans(x, nlist, seed=seed) if nlist > 1 else x.mean(0, keepdims=True)
+        assign = _nearest(x, idx.centroids) if len(idx.centroids) > 1 else np.zeros(len(x), np.int64)
+        order = np.argsort(assign, kind="stable")
+        counts = np.bincount(assign, minlength=len(idx.centroids))
+        idx.offsets = np.r_[0, np.cumsum(counts)].astype(np.int64)
+        idx._encode(x[order], assign[order])
+        return idx, order
+
+    def _encode(self, x: np.ndarray, assign: np.ndarray) -> None:
+        r = x - self.centroids[assign]
+        norm = np.linalg.norm(r, axis=1)
+        o = r / np.maximum(norm, 1e-12)[:, None]
+        po = o @ self.P.T
+        bits = po > 0
+        self.codes = np.packbits(bits, axis=1)
+        self.ipxo = (np.abs(po).sum(1) / np.sqrt(self.dim)).astype(np.float16)
+        self.norm = norm.astype(np.float16)
+
+    # ------------------------------------------------------------------ search
+    def __len__(self) -> int:
+        return len(self.codes)
+
+    def lists_for(self, q: np.ndarray, nprobe: int) -> np.ndarray:
+        d = ((self.centroids - q[None]) ** 2).sum(1)
+        return np.argsort(d)[: max(1, nprobe)]
+
+    def estimate(self, q: np.ndarray, nprobe: int = 8, row_mask: np.ndarray | None = None):
+        """Estimated squared distances for rows in the probed lists.
+        Returns (row ids in stored order, estimated d^2)."""
+        rows_out, dist_out = [], []
+        nb = self.dim // 8
+        cols = np.arange(nb)
+        for j in self.lists_for(q, nprobe):
+            s, e = self.offsets[j], self.offsets[j + 1]
+            if e <= s:
+                continue
+            rows = np.arange(s, e)
+            if row_mask is not None:
+                rows = rows[row_mask[s:e]]
+                if len(rows) == 0:
+                    continue
+            qr = q - self.centroids[j]
+            qn = float(np.linalg.norm(qr))
+            qp = (self.P @ (qr / max(qn, 1e-12))).astype(np.float32)
+            lut = qp.reshape(nb, 8) @ _SIGNS.T / np.sqrt(self.dim)      # (nb, 256)
+            ip = lut[cols[None, :], self.codes[rows]].sum(1)            # <xbar, P q>
+            est = ip / np.maximum(self.ipxo[rows].astype(np.float32), 1e-6)
+            n = self.norm[rows].astype(np.float32)
+            rows_out.append(rows)
+            dist_out.append(n * n + qn * qn - 2 * n * qn * est)
+        if not rows_out:
+            return np.zeros(0, np.int64), np.zeros(0, np.float32)
+        return np.concatenate(rows_out), np.concatenate(dist_out)
+
+    def search(self, q: np.ndarray, k: int, nprobe: int = 8, row_mask: np.ndarray | None = None):
+        rows, d = self.estimate(q, nprobe, row_mask)
+        if len(rows) > k:
+            sel = np.argpartition(d, k)[:k]
+            rows, d = rows[sel], d[sel]
+        o = np.argsort(d)
+        return rows[o], d[o]
+
+    # ------------------------------------------------------------------ io
+    def ram_bytes(self) -> int:
+        return self.codes.nbytes + self.norm.nbytes + self.ipxo.nbytes + self.centroids.nbytes + self.offsets.nbytes
+
+    def to_arrays(self, prefix: str) -> dict[str, np.ndarray]:
+        return {f"{prefix}_centroids": self.centroids, f"{prefix}_codes": self.codes,
+                f"{prefix}_norm": self.norm, f"{prefix}_ipxo": self.ipxo, f"{prefix}_offsets": self.offsets}
+
+    @classmethod
+    def from_arrays(cls, arrays, prefix: str, rotation: np.ndarray):
+        idx = cls(rotation.shape[0], rotation)
+        idx.centroids = arrays[f"{prefix}_centroids"]
+        idx.codes = arrays[f"{prefix}_codes"]
+        idx.norm = arrays[f"{prefix}_norm"]
+        idx.ipxo = arrays[f"{prefix}_ipxo"]
+        idx.offsets = arrays[f"{prefix}_offsets"]
+        return idx

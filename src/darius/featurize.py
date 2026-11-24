@@ -1,0 +1,271 @@
+"""Window featurizers.
+
+Metrics: robust z-score against a seasonal baseline -> 30 levels + 29 deltas per
+role -> fixed orthogonal projection to METRIC_DIM -> soft normalise.
+
+Logs: Drain3 templates -> per-window template counts -> log1p * IDF -> signed
+feature hashing to LOG_DIM -> soft normalise.
+
+Soft normalise = v / max(|v|, floor); floor 0 (default) is plain L2. Scores are
+inner products, at most 1.
+
+Batch functions (used by the benchmark) and streaming classes (used by the
+server) share the same rules so their vectors agree.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import math
+import re
+from collections import defaultdict
+
+import numpy as np
+from numpy.lib.stride_tricks import sliding_window_view
+
+from .config import LOG_DIM, LOG_NORM_FLOOR, METRIC_DIM, METRIC_NORM_FLOOR, N_ROLES, STEP_S, WINDOW_STEPS, Z_CLIP
+
+HOUR_S = 3600
+SAMPLES_PER_HOUR = HOUR_S // STEP_S
+MAD_K = 1.4826
+_RAW_DIM = N_ROLES * (2 * WINDOW_STEPS - 1)
+_PROJ_SEED = 0x0DA1A5
+
+
+# --------------------------------------------------------------------------- baseline
+
+def _bucket_stats(values: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    med = np.median(values, axis=0)
+    mad = np.median(np.abs(values - med), axis=0)
+    return med, mad
+
+
+def baseline_for_bucket(b: int, stats: dict[int, tuple[np.ndarray, np.ndarray]]):
+    """Seasonal baseline for hour-bucket b, using only buckets strictly before b.
+
+    Preference: same hour-of-week over the previous 4 weeks, then same hour-of-day
+    over the previous 3 days, then the previous 3 hours. Returns (median, scale) or None.
+    """
+    for lags in ((168, 336, 504, 672), (24, 48, 72), (1, 2, 3)):
+        found = [stats[b - lag] for lag in lags if (b - lag) in stats]
+        if found:
+            med = np.median(np.stack([f[0] for f in found]), axis=0)
+            mad = np.median(np.stack([f[1] for f in found]), axis=0)
+            return med, _scale(med, mad)
+    return None
+
+
+def _scale(med: np.ndarray, mad: np.ndarray) -> np.ndarray:
+    return np.maximum.reduce([mad * MAD_K, 0.05 * np.abs(med), np.full_like(med, 1e-3)])
+
+
+def robust_z_batch(ts0: int, values: np.ndarray) -> np.ndarray:
+    """Seasonal robust z-scores for a contiguous series sampled every STEP_S.
+
+    values: (T, R). NaN marks a missing role and becomes z = 0.
+    """
+    values = np.asarray(values, dtype=np.float64)
+    T = values.shape[0]
+    filled = np.where(np.isnan(values), 0.0, values)
+    bucket = (ts0 + np.arange(T) * STEP_S) // HOUR_S
+    stats: dict[int, tuple[np.ndarray, np.ndarray]] = {}
+    bounds: dict[int, tuple[int, int]] = {}
+    starts = np.flatnonzero(np.r_[True, bucket[1:] != bucket[:-1]])
+    ends = np.r_[starts[1:], T]
+    for s, e in zip(starts, ends):
+        b = int(bucket[s])
+        bounds[b] = (s, e)
+        if e - s == SAMPLES_PER_HOUR:          # only complete hours feed the baseline
+            stats[b] = _bucket_stats(filled[s:e])
+    z = np.empty_like(filled)
+    for b, (s, e) in bounds.items():
+        base = baseline_for_bucket(b, stats)
+        if base is None:                        # first hour of history: self-baseline
+            med, mad = _bucket_stats(filled[s:e])
+            base = (med, _scale(med, mad))
+        z[s:e] = (filled[s:e] - base[0]) / base[1]
+    z[np.isnan(values)] = 0.0
+    return np.clip(z, -Z_CLIP, Z_CLIP).astype(np.float32)
+
+
+class StreamingBaseline:
+    """Per-service streaming version of robust_z_batch."""
+
+    def __init__(self, keep_hours: int = 24 * 7 * 5):
+        self.stats: dict[int, tuple[np.ndarray, np.ndarray]] = {}
+        self.keep_hours = keep_hours
+        self._cur_bucket: int | None = None
+        self._cur: list[np.ndarray] = []
+
+    def z(self, ts: int, values: np.ndarray) -> np.ndarray:
+        values = np.asarray(values, dtype=np.float64)
+        missing = np.isnan(values)
+        filled = np.where(missing, 0.0, values)
+        b = ts // HOUR_S
+        if b != self._cur_bucket:
+            if self._cur_bucket is not None and len(self._cur) == SAMPLES_PER_HOUR:
+                self.stats[self._cur_bucket] = _bucket_stats(np.stack(self._cur))
+                for old in [k for k in self.stats if k < b - self.keep_hours]:
+                    del self.stats[old]
+            self._cur_bucket, self._cur = b, []
+        self._cur.append(filled)
+        base = baseline_for_bucket(b, self.stats)
+        if base is None:
+            med, mad = _bucket_stats(np.stack(self._cur))
+            base = (med, _scale(med, mad))
+        z = (filled - base[0]) / base[1]
+        z[missing] = 0.0
+        return np.clip(z, -Z_CLIP, Z_CLIP).astype(np.float32)
+
+
+# --------------------------------------------------------------------------- metrics
+
+_PROJ: np.ndarray | None = None
+
+
+def projection() -> np.ndarray:
+    """Fixed (_RAW_DIM -> METRIC_DIM) orthonormal projection, identical on every install."""
+    global _PROJ
+    if _PROJ is None:
+        rng = np.random.default_rng(_PROJ_SEED)
+        q, _ = np.linalg.qr(rng.standard_normal((_RAW_DIM, _RAW_DIM)))
+        _PROJ = q[:, :METRIC_DIM].astype(np.float32)
+    return _PROJ
+
+
+def _raw_window_features(win: np.ndarray) -> np.ndarray:
+    """win: (N, WINDOW_STEPS, R) z-scores -> (N, _RAW_DIM), role-major levels + deltas."""
+    diffs = np.diff(win, axis=1)
+    feats = np.concatenate([win, diffs], axis=1)          # (N, 59, R)
+    return feats.transpose(0, 2, 1).reshape(len(win), -1)
+
+
+def _soft_norm(x: np.ndarray, floor: float) -> np.ndarray:
+    n = np.linalg.norm(x, axis=1, keepdims=True)
+    return x / np.maximum(n, max(floor, 1e-12))
+
+
+def metric_vectors(z: np.ndarray, end_idx: np.ndarray, return_norm: bool = False):
+    """Windows ending at end_idx (inclusive) of a z-score series.
+
+    Returns (vectors (N, METRIC_DIM) float32, peak |z| per window (N,) float32).
+    """
+    views = sliding_window_view(z, (WINDOW_STEPS, z.shape[1]))[:, 0]   # (T-29, 30, R)
+    win = views[np.asarray(end_idx) - (WINDOW_STEPS - 1)]
+    raw = _raw_window_features(win)
+    proj = raw @ projection()
+    vec = _soft_norm(proj, METRIC_NORM_FLOOR)
+    peak = np.abs(win).max(axis=(1, 2))
+    if return_norm:
+        return vec.astype(np.float32), peak.astype(np.float32), np.linalg.norm(proj, axis=1).astype(np.float32)
+    return vec.astype(np.float32), peak.astype(np.float32)
+
+
+def metric_vector(win: np.ndarray) -> tuple[np.ndarray, float]:
+    """Single window (WINDOW_STEPS, R) -> (vector, peak)."""
+    raw = _raw_window_features(win[None].astype(np.float32))
+    return _soft_norm(raw @ projection(), METRIC_NORM_FLOOR)[0], float(np.abs(win).max())
+
+
+# --------------------------------------------------------------------------- logs
+
+_MASKS = [
+    (r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}", "<UUID>"),
+    (r"\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b", "<IP>"),
+    (r"\b(?:ip|node|host|web|pod|worker)-[\w-]+\b", "<HOST>"),
+    (r"\b[a-z][a-z0-9]*(?:-[a-z0-9]+)*-[0-9a-f]{5,10}-[a-z0-9]{5}\b", "<POD>"),
+    (r"\b0x[0-9a-fA-F]+\b", "<HEX>"),
+    (r"\b[0-9a-f]{12,}\b", "<HEX>"),
+    (r"(?<![\w.])[-+]?\d+(?:\.\d+)?(?:ms|s|MB|GB|KB|%)?(?![\w.])", "<NUM>"),
+]
+
+
+class LogTemplater:
+    """Drain3 wrapper. Masks hostnames, pods, IPs, UUIDs and numbers first, so the
+    same failure on a different host lands on the same template."""
+
+    def __init__(self, sim_th: float = 0.5):
+        from drain3 import TemplateMiner
+        from drain3.template_miner_config import TemplateMinerConfig
+
+        cfg = TemplateMinerConfig()
+        cfg.masking_instructions = []
+        cfg.drain_sim_th = sim_th
+        cfg.drain_depth = 4
+        cfg.profiling_enabled = False
+        cfg.parametrize_numeric_tokens = True
+        self._masks = [(re.compile(p), r) for p, r in _MASKS]
+        self.miner = TemplateMiner(config=cfg)
+
+    def mask(self, line: str) -> str:
+        for rx, rep in self._masks:
+            line = rx.sub(rep, line)
+        return line
+
+    def template_id(self, line: str) -> int:
+        return int(self.miner.add_log_message(self.mask(line))["cluster_id"])
+
+    def template_text(self, cid: int) -> str:
+        for c in self.miner.drain.clusters:
+            if c.cluster_id == cid:
+                return c.get_template()
+        return ""
+
+
+def _hash_slot(cid: int) -> tuple[int, float]:
+    h = hashlib.blake2b(str(cid).encode(), digest_size=8).digest()
+    v = int.from_bytes(h, "little")
+    return v % LOG_DIM, 1.0 if (v >> 63) & 1 else -1.0
+
+
+def hash_matrix(n_templates: int) -> np.ndarray:
+    """(n_templates, LOG_DIM) signed one-hot hashing matrix for template ids 1..n."""
+    m = np.zeros((n_templates + 1, LOG_DIM), dtype=np.float32)
+    for cid in range(1, n_templates + 1):
+        slot, sign = _hash_slot(cid)
+        m[cid, slot] = sign
+    return m
+
+
+def window_counts(step_counts: np.ndarray, end_idx: np.ndarray) -> np.ndarray:
+    """step_counts: (T, C) per-step template counts -> (N, C) counts over each window."""
+    cs = np.vstack([np.zeros((1, step_counts.shape[1]), dtype=np.float64), np.cumsum(step_counts, axis=0)])
+    end_idx = np.asarray(end_idx)
+    return (cs[end_idx + 1] - cs[end_idx + 1 - WINDOW_STEPS]).astype(np.float32)
+
+
+def idf_from_df(df: np.ndarray, n_windows: int) -> np.ndarray:
+    return np.log((1.0 + n_windows) / (1.0 + df)).astype(np.float32)
+
+
+def log_vectors(counts: np.ndarray, idf: np.ndarray, hmat: np.ndarray, return_norm: bool = False):
+    """counts: (N, C) window template counts -> (N, LOG_DIM) normalised vectors."""
+    w = np.log1p(counts) * idf[None, : counts.shape[1]]
+    h = w @ hmat[: counts.shape[1]]
+    v = _soft_norm(h, LOG_NORM_FLOOR).astype(np.float32)
+    if return_norm:
+        return v, np.linalg.norm(h, axis=1).astype(np.float32)
+    return v
+
+
+class StreamingLogVectorizer:
+    """Running document frequencies over emitted windows; IDF evolves over time."""
+
+    def __init__(self):
+        self.df: dict[int, int] = defaultdict(int)
+        self.n_windows = 0
+
+    def vector(self, counts: dict[int, int], update: bool = True) -> np.ndarray:
+        if update:
+            self.n_windows += 1
+            for cid, c in counts.items():
+                if c > 0:
+                    self.df[cid] += 1
+        v = np.zeros(LOG_DIM, dtype=np.float32)
+        for cid, c in counts.items():
+            if c <= 0:
+                continue
+            idf = math.log((1.0 + self.n_windows) / (1.0 + self.df.get(cid, 0)))
+            slot, sign = _hash_slot(cid)
+            v[slot] += sign * math.log1p(c) * idf
+        return v / max(float(np.linalg.norm(v)), LOG_NORM_FLOOR, 1e-12)

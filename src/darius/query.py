@@ -1,0 +1,178 @@
+"""Query path: search every container -> keep global top windows -> temporal chain
+check -> map windows to incidents -> rank incidents -> threshold."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+
+from .config import EngineConfig
+from .store import Incident
+
+
+@dataclass
+class QueryWindow:
+    ts: int
+    m: np.ndarray
+    l: np.ndarray
+
+
+@dataclass
+class Hits:
+    service: np.ndarray     # object
+    ts: np.ndarray          # int64
+    score: np.ndarray       # float32
+    incident: np.ndarray    # object, library hits carry their incident id, else None
+    peak: np.ndarray        # float32
+
+    @staticmethod
+    def empty() -> "Hits":
+        return Hits(np.zeros(0, object), np.zeros(0, np.int64), np.zeros(0, np.float32),
+                    np.zeros(0, object), np.zeros(0, np.float32))
+
+
+def search_windows(containers, windows: list[QueryWindow], cfg: EngineConfig,
+                   ts_max: int | None = None, exclude: tuple[str, int, int] | None = None,
+                   rerank: bool = True) -> Hits:
+    """windows[0] is the newest query window; windows[i] is i strides older."""
+    qms = [w.m.astype(np.float32) for w in windows]
+    qls = [w.l.astype(np.float32) for w in windows]
+    found = []
+    for seg in containers:
+        kw = {"rerank": rerank} if not rerank and hasattr(seg, "m_index") else {}
+        rows, s = seg.search(qms[0], qls[0], cfg.w_metrics, cfg.candidates, cfg.nprobe, ts_max, exclude, **kw)
+        if len(rows):
+            found.append((seg, rows, s))
+    if not found:
+        return Hits.empty()
+    allscores = np.concatenate([f[2] for f in found])
+    if len(allscores) > cfg.top_windows:
+        cut = np.partition(allscores, len(allscores) - cfg.top_windows)[len(allscores) - cfg.top_windows]
+    else:
+        cut = -np.inf
+    parts = []
+    for seg, rows, s in found:
+        sel = s >= cut
+        rows, s = rows[sel], s[sel]
+        if not len(rows):
+            continue
+        if len(windows) > 1:
+            s = seg.chain(rows, qms, qls, cfg.w_metrics, cfg.temporal_slack_steps)
+        inc = seg.incident[rows] if getattr(seg, "incident", None) is not None else np.full(len(rows), None, object)
+        parts.append(Hits(seg.service_of(rows), seg.ts[rows].astype(np.int64), s.astype(np.float32),
+                          np.asarray(inc, object), seg.peak(rows)))
+    if not parts:
+        return Hits.empty()
+    return Hits(*(np.concatenate([getattr(p, f) for p in parts]) for f in ("service", "ts", "score", "incident", "peak")))
+
+
+def map_incidents(hits: Hits, incidents: list[Incident], pad: int) -> np.ndarray:
+    """Per hit, the incident id it falls into (library id wins), or None."""
+    out = np.array(hits.incident, dtype=object)
+    by_svc: dict[str, list[Incident]] = {}
+    for inc in incidents:
+        by_svc.setdefault(inc.service, []).append(inc)
+    valid = {i.id for i in incidents}
+    for i in range(len(out)):
+        if out[i] is not None and out[i] not in valid:
+            out[i] = None
+    for svc, incs in by_svc.items():
+        idx = np.flatnonzero((hits.service == svc) & np.array([o is None for o in out], bool))
+        if not len(idx):
+            continue
+        t = hits.ts[idx]
+        for inc in incs:
+            inside = (t >= inc.start) & (t <= inc.end + pad)
+            for j in idx[inside]:
+                if out[j] is None:
+                    out[j] = inc.id
+    return out
+
+
+def rank_incidents(hits: Hits, incidents: list[Incident], pad: int) -> list[tuple[str, float, int, float]]:
+    """[(incident id, best score, matched ts, peak)] best first."""
+    ids = map_incidents(hits, incidents, pad)
+    best: dict[str, tuple[float, int, float]] = {}
+    for i, inc in enumerate(ids):
+        if inc is None:
+            continue
+        s = float(hits.score[i])
+        if inc not in best or s > best[inc][0]:
+            best[inc] = (s, int(hits.ts[i]), float(hits.peak[i]))
+    return sorted(((k, *v) for k, v in best.items()), key=lambda r: -r[1])
+
+
+def unlabelled_clusters(hits: Hits, incidents: list[Incident], pad: int, bucket_s: int = 1800):
+    ids = map_incidents(hits, incidents, pad)
+    best: dict[tuple[str, int], tuple[float, int]] = {}
+    for i in np.flatnonzero(np.array([x is None for x in ids], bool)):
+        key = (hits.service[i], int(hits.ts[i]) // bucket_s)
+        s = float(hits.score[i])
+        if key not in best or s > best[key][0]:
+            best[key] = (s, int(hits.ts[i]))
+    return sorted(((k[0], v[1], v[0]) for k, v in best.items()), key=lambda r: -r[2])
+
+
+def score_library(library, windows: list[QueryWindow], cfg: EngineConfig, ts_max: int | None = None,
+                  exclude=None) -> dict[str, tuple[float, int, float]]:
+    """Exact score for every labelled incident: its best (temporally chained) window.
+    Returns {incident id: (score, matched ts, peak)}."""
+    if library is None or len(library) == 0:
+        return {}
+    qms = [w.m.astype(np.float32) for w in windows]
+    qls = [w.l.astype(np.float32) for w in windows]
+    mask = library.ts_mask(ts_max, exclude)
+    rows = np.arange(len(library)) if mask is None else np.flatnonzero(mask)
+    if not len(rows):
+        return {}
+    if len(windows) > 1:
+        s = library.chain(rows, qms, qls, cfg.w_metrics, cfg.temporal_slack_steps)
+    else:
+        m, l = library.vectors(rows)
+        from .segments import fuse
+        s = fuse(m @ qms[0], l @ qls[0], qls[0], cfg.w_metrics)
+    inc = np.asarray(library.incident)[rows]
+    order = np.argsort(-s, kind="stable")
+    out: dict[str, tuple[float, int, float]] = {}
+    peaks = library.peak(rows)
+    for j in order:
+        k = inc[j]
+        if k not in out:
+            out[k] = (float(s[j]), int(library.ts[rows[j]]), float(peaks[j]))
+    return out
+
+
+def merge_rankings(*parts: dict) -> list[tuple[str, float, int, float]]:
+    best: dict[str, tuple[float, int, float]] = {}
+    for part in parts:
+        for k, v in part.items():
+            if k not in best or v[0] > best[k][0]:
+                best[k] = v
+    return sorted(((k, *v) for k, v in best.items()), key=lambda r: -r[1])
+
+
+def find_matches(store, service: str, windows: list[QueryWindow], cfg: EngineConfig,
+                 ts_max: int | None = None, exclude=None, top: int = 3) -> dict:
+    containers = [c for c in store.searchables() if c is not store.library]
+    hits = search_windows(containers, windows, cfg, ts_max, exclude)
+    incs = list(store.incidents.values())
+    lib = score_library(store.library, windows, cfg, ts_max, exclude)
+    hist = {k: (s, t, p) for k, s, t, p in rank_incidents(hits, incs, cfg.incident_pad_s)}
+    ranked = [r for r in merge_rankings(lib, hist) if r[0] in store.incidents]
+    loose = unlabelled_clusters(hits, incs, cfg.incident_pad_s)
+    matches = []
+    for inc_id, score, ts, peak in ranked[:top]:
+        inc = store.incidents[inc_id]
+        matches.append({"incident": inc_id, "title": inc.title, "url": inc.url, "service": inc.service,
+                        "score": round(score, 4), "matched_at": ts, "peak_z": round(peak, 2),
+                        "above_threshold": score >= cfg.threshold})
+    best = matches[0]["score"] if matches else 0.0
+    return {
+        "service": service,
+        "at": windows[0].ts if windows else None,
+        "best_score": best,
+        "novel": best < cfg.threshold,
+        "matches": matches,
+        "unlabelled": [{"service": s, "at": t, "score": round(sc, 4)} for s, t, sc in loose[:top] if sc >= cfg.threshold],
+    }
