@@ -18,6 +18,48 @@ import numpy as np
 # _SIGNS[v, i] = +1 if bit i of byte v (np.packbits order: MSB first) is set, else -1
 _SIGNS = (np.unpackbits(np.arange(256, dtype=np.uint8)[:, None], axis=1).astype(np.float32) * 2 - 1)
 
+try:                                   # optional compiled scan (pip install numba)
+    from numba import njit, prange
+
+    @njit(parallel=True, fastmath=True, cache=True)
+    def _scan_numba(codes, lut, out):
+        n, nb = codes.shape
+        for i in prange(n):
+            s = np.float32(0.0)
+            for j in range(nb):
+                s += lut[j, codes[i, j]]
+            out[i] = s
+
+    HAVE_NUMBA = True
+    _SCAN_THREADS = None
+except Exception:                      # pragma: no cover - numpy fallback
+    HAVE_NUMBA = False
+
+
+def scan_ip(codes: np.ndarray, lut: np.ndarray) -> np.ndarray:
+    """sum_j lut[j, codes[i, j]] for every row i: <xbar, P q> for all codes."""
+    out = np.empty(len(codes), np.float32)
+    if len(codes) == 0:
+        return out
+    if HAVE_NUMBA:
+        global _SCAN_THREADS
+        if _SCAN_THREADS is None:      # a few threads beat many: the scan is memory-bound
+            import os
+            import numba
+            _SCAN_THREADS = max(1, min(int(os.environ.get("DARIUS_SCAN_THREADS", "4")), numba.config.NUMBA_NUM_THREADS))
+            numba.set_num_threads(_SCAN_THREADS)
+        _scan_numba(np.ascontiguousarray(codes), np.ascontiguousarray(lut, dtype=np.float32), out)
+        return out
+    cols = np.arange(codes.shape[1])[None, :]
+    for a in range(0, len(codes), 16384):
+        out[a:a + 16384] = lut[cols, codes[a:a + 16384]].sum(1)
+    return out
+
+
+def query_lut(qp: np.ndarray, dim: int) -> np.ndarray:
+    """(dim/8, 256) table for a rotated unit query direction qp."""
+    return (qp.reshape(dim // 8, 8) @ _SIGNS.T / np.sqrt(dim)).astype(np.float32)
+
 
 def random_rotation(dim: int, seed: int) -> np.ndarray:
     rng = np.random.default_rng(seed)
@@ -62,12 +104,19 @@ class RaBitQIndex:
 
     # ------------------------------------------------------------------ build
     @classmethod
-    def build(cls, x: np.ndarray, rotation: np.ndarray, nlist: int = 1, seed: int = 0):
+    def build(cls, x: np.ndarray, rotation: np.ndarray, nlist: int = 1, seed: int = 0, center: str = "mean"):
+        """center="zero" (flat only) quantises x itself, so codes from different
+        segments share one query lookup table and can be scanned as one array."""
         x = np.asarray(x, np.float32)
         idx = cls(x.shape[1], rotation)
         if len(x) == 0:
             return idx, np.zeros(0, np.int64)
-        idx.centroids = kmeans(x, nlist, seed=seed) if nlist > 1 else x.mean(0, keepdims=True)
+        if nlist > 1:
+            idx.centroids = kmeans(x, nlist, seed=seed)
+        elif center == "zero":
+            idx.centroids = np.zeros((1, x.shape[1]), np.float32)
+        else:
+            idx.centroids = x.mean(0, keepdims=True)
         assign = _nearest(x, idx.centroids) if len(idx.centroids) > 1 else np.zeros(len(x), np.int64)
         order = np.argsort(assign, kind="stable")
         counts = np.bincount(assign, minlength=len(idx.centroids))
@@ -97,8 +146,6 @@ class RaBitQIndex:
         """Estimated squared distances for rows in the probed lists.
         Returns (row ids in stored order, estimated d^2)."""
         rows_out, dist_out = [], []
-        nb = self.dim // 8
-        cols = np.arange(nb)
         for j in self.lists_for(q, nprobe):
             s, e = self.offsets[j], self.offsets[j + 1]
             if e <= s:
@@ -111,8 +158,7 @@ class RaBitQIndex:
             qr = q - self.centroids[j]
             qn = float(np.linalg.norm(qr))
             qp = (self.P @ (qr / max(qn, 1e-12))).astype(np.float32)
-            lut = qp.reshape(nb, 8) @ _SIGNS.T / np.sqrt(self.dim)      # (nb, 256)
-            ip = lut[cols[None, :], self.codes[rows]].sum(1)            # <xbar, P q>
+            ip = scan_ip(self.codes[rows], query_lut(qp, self.dim))     # <xbar, P q>
             est = ip / np.maximum(self.ipxo[rows].astype(np.float32), 1e-6)
             n = self.norm[rows].astype(np.float32)
             rows_out.append(rows)

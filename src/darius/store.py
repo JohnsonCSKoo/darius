@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 
 from .config import DAY_S, LOG_DIM, METRIC_DIM, WEEK_S, EngineConfig
-from .segments import ExactSegment, RaBitQSegment
+from .segments import ExactSegment, FlatView, RaBitQSegment
 
 
 @dataclass
@@ -66,6 +66,16 @@ class _Hot:
         return out
 
 
+class _Scoped:
+    """A FlatView restricted to some services."""
+
+    def __init__(self, view: FlatView, services: set[str]):
+        self.view, self.services = view, services
+
+    def search_parts(self, qm, ql, w, k, ts_max=None, exclude=None):
+        return self.view.search_parts(qm, ql, w, k, ts_max, exclude, self.services)
+
+
 class Store:
     def __init__(self, root: str | Path, cfg: EngineConfig | None = None):
         self.root = Path(root)
@@ -77,6 +87,7 @@ class Store:
         self.segments: dict[str, list[RaBitQSegment]] = defaultdict(list)
         self.incidents: dict[str, Incident] = {}
         self.library = ExactSegment([], np.zeros((0, METRIC_DIM)), np.zeros((0, LOG_DIM)), [], services=[], incident=[])
+        self._view: FlatView | None = None
         self._load()
 
     # ---------------------------------------------------------------- persistence
@@ -145,6 +156,7 @@ class Store:
             path = base.with_name(f"{base.name}-{n}"); n += 1
         seg = RaBitQSegment.build(path, svc, kind, ts, M, L, peak, seed=self.cfg.seed)
         self.segments[svc].append(seg)
+        self._view = None
         return seg
 
     def compact(self, now: int) -> dict:
@@ -172,12 +184,14 @@ class Store:
                     keep = np.concatenate(keeps)
                     for s in old + existing:
                         segs.remove(s); s.close(); shutil.rmtree(s.path)
+                    self._view = None
                     if keep.any():
                         self._add_segment(svc, "week", int(week * WEEK_S - 3 * DAY_S), ts[keep], M[keep], L[keep], peak[keep])
                     merged += 1
                 horizon = now - self.cfg.retention_days * DAY_S
                 for s in [s for s in segs if s.end_ts < horizon]:
                     segs.remove(s); s.close(); shutil.rmtree(s.path)
+                    self._view = None
                     dropped += 1
         return {"merged_weeks": merged, "dropped_segments": dropped}
 
@@ -220,6 +234,13 @@ class Store:
             return n_new
 
     # ---------------------------------------------------------------- reads
+    def view(self) -> FlatView:
+        """All flat segments as one scan target (rebuilt after seal/compact)."""
+        with self.lock:
+            if self._view is None:
+                self._view = FlatView([s for v in self.segments.values() for s in v])
+            return self._view
+
     def searchables(self, services: list[str] | None = None) -> list:
         with self.lock:
             svcs = services if services is not None else sorted(set(self.hot) | set(self.segments))
@@ -227,7 +248,10 @@ class Store:
             for s in svcs:
                 if s in self.hot and self.hot[s].ts:
                     out.append(self.hot[s].segment(s))
-                out.extend(self.segments.get(s, []))
+                out.extend(seg for seg in self.segments.get(s, []) if not seg.flat)
+            view = self.view()
+            if len(view):
+                out.append(view if services is None else _Scoped(view, set(services)))
             if len(self.library):
                 out.append(self.library)
             return out

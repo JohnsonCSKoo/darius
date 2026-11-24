@@ -1,6 +1,6 @@
 """darius command line.
 
-  darius serve  --data ./data [--port 8080] [--prometheus prom.json]
+  darius serve  --data ./data [--port 8090] [--prometheus prom.json]
   darius label  --data ./data --id INC-1 --service api --from 2026-01-05T10:00 --to 2026-01-05T10:40 [--title ..] [--url ..]
   darius import-alerts --data ./data alerts.json
   darius demo   [--data DIR]
@@ -105,15 +105,17 @@ def cmd_demo(a):
         while pending and pending[0]["end"] + 600 <= ts:
             i = pending.pop(0)
             eng.label(Incident(i["id"], i["service"], i["start"], i["end"], title=i["type"].replace("_", " "),
-                               url=f"https://runbooks.example/{i['type']}"))
+                               url=f"https://runbooks.example/{i['type']}"), calibrate=False)
         if deploy and not shown_deploy and ts >= deploy["ts"] + 10:
             eng.flush(deploy["service"], ts)
+            print(f"\ncalibrated threshold: {json.dumps(eng.calibrate())}")
             print("\n--- alert on a benign deploy -----------------------------------------")
             print(slack_text("HighCPU", eng.query(deploy["service"])))
             shown_deploy = True
         if step % 8640 == 0 and step:
             print(f"  day {step // 8640} replayed ({time.time() - t0:.0f}s)")
     eng.flush(target["service"], target["alert_ts"] + 10)
+    print(f"\ncalibrated threshold: {json.dumps(eng.calibrate())}")
     print(f"\n--- alert on {target['service']} (truth: {target['type']}, earlier occurrences: "
           f"{[i['id'] for i in by_type[target['type']][:-1]]}) ---")
     res = eng.query(target["service"])
@@ -124,7 +126,23 @@ def cmd_demo(a):
 
 def cmd_bench(a):
     from .bench.run import main
-    main(days=a.days, services=a.services, per_type=a.per_type, seed=a.seed, out=a.out, skip_index=a.skip_index)
+    main(days=a.days, services=a.services, per_type=a.per_type, seed=a.seed, dev_seed=a.dev_seed, out=a.out,
+         skip_index=a.skip_index)
+
+
+def cmd_bench_rcaeval(a):
+    """darius bench-rcaeval RE1-OB=path/to/RE1-OB RE1-SS=path/to/RE1-SS [--from-results results/results.json]"""
+    from .bench.rcaeval import run
+    systems = {}
+    for spec in a.systems:
+        name, _, path = spec.partition("=")
+        systems[name] = Path(path)
+    pen, w, mode = a.penalty, a.w_metrics, a.mode
+    if a.from_results and Path(a.from_results).exists():
+        chosen = json.loads(Path(a.from_results).read_text())["chosen"]
+        pen, w = chosen["background_penalty"], chosen["w_metrics"]
+        mode = chosen.get("background_mode", "subtract")
+    run(systems, Path(a.out), penalty=pen, w_metrics=w, mode=mode)
 
 
 def main(argv=None):
@@ -132,7 +150,7 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("serve"); s.add_argument("--data", required=True)
-    s.add_argument("--host", default="0.0.0.0"); s.add_argument("--port", type=int, default=8080)
+    s.add_argument("--host", default="0.0.0.0"); s.add_argument("--port", type=int, default=8090)
     s.add_argument("--prometheus", help="JSON file mapping services/roles to PromQL"); s.set_defaults(fn=cmd_serve)
 
     s = sub.add_parser("label"); s.add_argument("--data", required=True); s.add_argument("--id", required=True)
@@ -149,8 +167,16 @@ def main(argv=None):
 
     s = sub.add_parser("bench"); s.add_argument("--days", type=int, default=14)
     s.add_argument("--services", type=int, default=10); s.add_argument("--per-type", type=int, default=10)
-    s.add_argument("--seed", type=int, default=42); s.add_argument("--out", default="results")
+    s.add_argument("--seed", type=int, default=42); s.add_argument("--dev-seed", type=int, default=7)
+    s.add_argument("--out", default="results")
     s.add_argument("--skip-index", action="store_true"); s.set_defaults(fn=cmd_bench)
+
+    s = sub.add_parser("bench-rcaeval", help="benchmark on RCAEval recordings")
+    s.add_argument("systems", nargs="+", help="NAME=DIR, e.g. RE1-OB=data/RE1-OB")
+    s.add_argument("--out", default="results"); s.add_argument("--from-results", default="results/results.json",
+                                                              help="take penalty/weights chosen on the synthetic dev split")
+    s.add_argument("--penalty", type=float, default=0.0); s.add_argument("--w-metrics", type=float, default=0.6)
+    s.add_argument("--mode", default="subtract"); s.set_defaults(fn=cmd_bench_rcaeval)
 
     a = p.parse_args(argv)
     a.fn(a)

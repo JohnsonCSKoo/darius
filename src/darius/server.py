@@ -9,21 +9,35 @@ POST /v1/incidents      {"id", "service", "start", "end", "title"?, "url"?}
 GET  /v1/incidents
 GET  /v1/stats
 POST /v1/admin/save
-GET  /healthz
+POST /otlp/v1/metrics   OTLP/HTTP metrics (JSON, or protobuf with opentelemetry-proto)
+POST /otlp/v1/logs      OTLP/HTTP logs
+POST /api/v1/write      Prometheus remote_write (snappy + protobuf)
+GET  /healthz           (no auth)
+
+Auth: when a token is configured (create_app(token=...) or DARIUS_API_TOKEN), every
+endpoint except /healthz requires `Authorization: Bearer <token>`.
+Metric names map to roles through darius.ingest.mapping rules (DARIUS_MAPPING=file.json).
 """
 
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
+import hmac
 import logging
 import os
+import threading
+from collections import defaultdict
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from .config import EngineConfig
 from .engine import Engine
+from .ingest import otlp, remote_write
+from .ingest.mapping import Mapper, load_rules
 from .notify import annotations, slack_text
 from .store import Incident
 
@@ -78,15 +92,84 @@ def _service_of(labels: dict[str, str]) -> str | None:
     return None
 
 
-def create_app(data_dir: str, cfg: EngineConfig | None = None, slack_webhook: str | None = None) -> FastAPI:
+def create_app(data_dir: str, cfg: EngineConfig | None = None, slack_webhook: str | None = None,
+               token: str | None = None, mapping: str | None = None) -> FastAPI:
     engine = Engine(data_dir, cfg)
     slack_webhook = slack_webhook or os.environ.get("DARIUS_SLACK_WEBHOOK")
-    app = FastAPI(title="darius", version="0.1.0")
+    token = token or os.environ.get("DARIUS_API_TOKEN") or None
+    rules, keys = load_rules(mapping or os.environ.get("DARIUS_MAPPING"))
+    mapper = Mapper(rules, keys)
+    mapper_lock = threading.Lock()
+
+    @contextlib.asynccontextmanager
+    async def lifespan(_app):
+        yield
+        engine.save()
+
+    app = FastAPI(title="darius", version="0.2.0", lifespan=lifespan)
     app.state.engine = engine
+    app.state.mapper = mapper
+
+    @app.middleware("http")
+    async def auth(request: Request, call_next):
+        if token is not None and request.url.path != "/healthz":
+            got = request.headers.get("authorization", "")
+            if not hmac.compare_digest(got.encode(), f"Bearer {token}".encode()):
+                return JSONResponse({"detail": "missing or invalid bearer token"}, status_code=401,
+                                    headers={"WWW-Authenticate": "Bearer"})
+        return await call_next(request)
 
     @app.get("/healthz")
     def healthz():
         return {"ok": True}
+
+    def _emit(rows):
+        by_svc = defaultdict(list)
+        for svc, step, values in rows:
+            by_svc[svc].append((step, values))
+        for svc, samples in by_svc.items():
+            engine.ingest_batch(svc, samples, [])
+        return sum(len(v) for v in by_svc.values())
+
+    async def _payload(request: Request, kind: str) -> dict:
+        body = await request.body()
+        ctype = request.headers.get("content-type", "")
+        if "protobuf" in ctype:
+            try:
+                return otlp.decode_protobuf(kind, body)
+            except RuntimeError as e:
+                raise HTTPException(415, str(e))
+        import json
+        return json.loads(body or b"{}")
+
+    @app.post("/otlp/v1/metrics")
+    async def otlp_metrics(request: Request):
+        payload = await _payload(request, "metrics")
+        with mapper_lock:
+            used = otlp.feed_metrics(payload, mapper)
+            steps = _emit(mapper.drain())
+        return {"partialSuccess": {}, "darius": {"points_used": used, "service_steps": steps}}
+
+    @app.post("/otlp/v1/logs")
+    async def otlp_logs(request: Request):
+        payload = await _payload(request, "logs")
+        n = 0
+        for svc, lines in otlp.logs_by_service(payload).items():
+            engine.ingest_batch(svc, [], lines)
+            n += len(lines)
+        return {"partialSuccess": {}, "darius": {"lines": n}}
+
+    @app.post("/api/v1/write")
+    async def prom_remote_write(request: Request):
+        body = await request.body()
+        try:
+            series = remote_write.decode_write_request(remote_write.snappy_decompress(body))
+        except Exception as e:
+            raise HTTPException(400, f"bad remote_write payload: {e}")
+        with mapper_lock:
+            used = remote_write.feed(series, mapper)
+            steps = _emit(mapper.drain())
+        return {"series": len(series), "samples_used": used, "service_steps": steps}
 
     @app.post("/v1/metrics")
     def metrics(body: MetricsIn):
@@ -145,15 +228,15 @@ def create_app(data_dir: str, cfg: EngineConfig | None = None, slack_webhook: st
 
     @app.get("/v1/stats")
     def stats():
-        return engine.store.stats()
+        return {**engine.store.stats(), "calibration": engine.calibration}
+
+    @app.post("/v1/admin/calibrate")
+    def calibrate():
+        return engine.calibrate()
 
     @app.post("/v1/admin/save")
     def save():
         engine.save()
         return {"saved": dt.datetime.now(dt.timezone.utc).isoformat()}
-
-    @app.on_event("shutdown")
-    def _shutdown():
-        engine.save()
 
     return app

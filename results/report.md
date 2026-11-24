@@ -1,101 +1,125 @@
-# darius benchmark report
+# darius benchmark report (synthetic fleet)
 
-Synthetic fleet: 10 services x 14 days at 10 s resolution, 10 occurrences of each of 10 fault types, seed 42. 100 incident queries and 140 look-alike queries (benign deploys, traffic surges, quiet moments). Python 3.12.6, single process.
+Two independent simulated fleets, each 10 services x 14 days at 10 s resolution with 10 occurrences of each of 10 fault types: a **dev** fleet (seed 7) used for every tuning decision and threshold, and a **test** fleet (seed 42) that is only scored. Test has 100 incident queries and 140 look-alike queries (benign deploys, traffic surges, quiet moments).
 
-Each method scores every labelled incident by its best-matching window (windows ending in [start, end + 5 min]). One shared scorer ranks incidents, counts only incidents that ended before the alert, and treats an incident as relevant when it has the same fault type as the query. The query itself is excluded: windows of the same service from incident start to alert time.
+Each method scores every labelled incident by its best-matching window (windows ending in [start, end + 5 min]). Only incidents that ended before the alert count; a hit is relevant when it has the same fault type. Thresholds (tau) are each method's dev 10th-percentile repeat score, applied unchanged to test.
 
-## Retrieval quality
+Chosen on dev: `w_metrics = 0.5`, `background_mode = subtract`, `background_penalty = 1.0`, threshold `-0.040`.
 
-| Method | R@1 | R@5 | MRR | R@5 same svc | R@5 reworded logs | Open-set AUROC | False match @tau | Query p50 ms |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| darius (fused, temporal) | 0.967 | 0.989 | 0.977 | 0.718 | 1.000 | 0.956 | 0.300 | 23.2 |
-| darius single window | 0.944 | 0.989 | 0.966 | 0.744 | 1.000 | 0.958 | 0.314 | 3.0 |
-| darius metrics only | 0.889 | 0.967 | 0.923 | 0.641 | 0.939 | 0.804 | 0.671 | 28.2 |
-| darius logs only | 0.856 | 0.933 | 0.890 | 0.590 | 0.818 | 0.892 | 1.000 | 27.3 |
-| darius, soft norm floor (25 / 3) | 0.944 | 0.967 | 0.953 | 0.667 | 0.939 | 0.895 | 0.700 | 25.8 |
-| MASS (matrix profile) | 0.644 | 0.889 | 0.744 | 0.462 | 0.939 | 0.661 | 0.807 | 209.5 |
-| Template-set Jaccard | 0.800 | 0.878 | 0.837 | 0.590 | 0.697 | 0.914 | 0.464 | 29.4 |
-| MinHash LSH | 0.800 | 0.889 | 0.836 | 0.590 | 0.727 | 0.911 | 0.450 | 81.6 |
-| DTW-kNN | 0.933 | 0.956 | 0.947 | 0.718 | 0.939 | 0.912 | 0.371 | 34.6 |
+## Test results
 
-- **Open-set AUROC:** two fault types at a time are removed from the labels (5 folds). Measures whether the best score separates repeats from never-seen failures.
-- **False match @tau:** tau is set so 90% of real repeats clear it; the column is the share of benign deploys, surges and quiet moments that also clear it.
-- **R@5 reworded logs:** queries whose log lines use a different wording from most earlier occurrences (30% of incidents).
+| Method | R@1 | R@5 | MRR | Open-set AUROC | Repeats pass tau | Look-alikes pass tau | New failures pass tau | p50 ms | p99 ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| darius | 0.944 | 0.989 | 0.968 | 0.990 | 0.93 | 0.043 | 0.060 | 49.6 | 74.7 |
+| darius, no background contrast | 0.944 | 0.989 | 0.968 | 0.947 | 0.86 | 0.343 | 0.060 | 53.0 | 77.1 |
+| darius, single window | 0.967 | 0.989 | 0.979 | 0.990 | 0.92 | 0.029 | 0.060 | 41.6 | 52.2 |
+| darius, metrics only | 0.867 | 0.956 | 0.907 | 0.954 | 0.92 | 0.129 | 0.220 | 48.5 | 64.7 |
+| darius, logs only | 0.856 | 0.933 | 0.890 | 0.968 | 0.82 | 0.014 | 0.040 | 48.5 | 76.2 |
+| darius, soft norm floor (25 / 3) | 0.922 | 0.967 | 0.942 | 0.990 | 0.93 | 0.236 | 0.060 | 50.8 | 64.9 |
+| MASS (matrix profile) | 0.644 | 0.889 | 0.744 | 0.661 | 0.86 | 0.750 | 0.680 | 299.6 | 351.2 |
+| Template-set Jaccard | 0.800 | 0.878 | 0.837 | 0.914 | 0.98 | 0.464 | 0.470 | 60.0 | 74.0 |
+| MinHash LSH | 0.800 | 0.889 | 0.836 | 0.911 | 0.92 | 0.450 | 0.300 | 149.4 | 171.6 |
+| DTW-kNN | 0.933 | 0.956 | 0.947 | 0.912 | 0.91 | 0.436 | 0.250 | 46.8 | 85.5 |
 
-### Compression effect: history-only retrieval
+- **Repeats pass tau** should be near 0.90 if the dev threshold transfers; lower means test repeats score lower than dev repeats.
+- **Look-alikes / new failures pass tau:** share of benign events and of never-labelled fault types that would be reported as a confident repeat. Lower is better.
+- **Open-set AUROC:** two fault types at a time are removed from the labels (5 folds).
+- The `darius` row is the full product path (exact incident library + tiered RaBitQ history for the background term). Ablation rows use exact history to isolate the representation.
 
-Same darius vectors, but incidents are found only through the global top-200 history windows (no incident library). This isolates what RaBitQ compression costs.
-
-| Store | R@1 | R@5 | MRR | Open-set AUROC | Query p50 ms | Query p99 ms |
-| --- | --- | --- | --- | --- | --- | --- |
-| exact float32 | 0.922 | 0.922 | 0.922 | 0.942 | 15.3 | 16.7 |
-| tiered IVF-RaBitQ + fp16 rerank | 0.922 | 0.922 | 0.922 | 0.942 | 54.8 | 115.6 |
-
-### False matches by look-alike kind
+### Look-alikes passing tau, by kind
 
 | Method | deploy | quiet | surge |
 | --- | --- | --- | --- |
-| darius (fused, temporal) | 0.000 | 0.550 | 0.800 |
-| darius single window | 0.000 | 0.575 | 0.840 |
-| darius metrics only | 0.867 | 0.150 | 0.920 |
-| darius logs only | 1.000 | 1.000 | 1.000 |
-| darius, soft norm floor (25 / 3) | 0.987 | 0.075 | 0.840 |
-| MASS (matrix profile) | 0.840 | 0.675 | 0.920 |
+| darius | 0.013 | 0.125 | 0.000 |
+| darius, no background contrast | 0.000 | 0.675 | 0.840 |
+| darius, single window | 0.013 | 0.075 | 0.000 |
+| darius, metrics only | 0.013 | 0.225 | 0.320 |
+| darius, logs only | 0.013 | 0.025 | 0.000 |
+| darius, soft norm floor (25 / 3) | 0.013 | 0.700 | 0.160 |
+| MASS (matrix profile) | 0.747 | 0.650 | 0.920 |
 | Template-set Jaccard | 0.000 | 1.000 | 1.000 |
 | MinHash LSH | 0.000 | 0.975 | 0.960 |
-| DTW-kNN | 0.080 | 1.000 | 0.240 |
+| DTW-kNN | 0.200 | 1.000 | 0.240 |
 
-## Fusion weight sweep (exact, temporal)
+### Self-calibrated threshold (what a deployment does without a dev split)
 
-| w_metrics | R@5 | MRR | Open-set AUROC | False match @tau |
-| --- | --- | --- | --- | --- |
-| 0.3 | 0.989 | 0.972 | 0.944 | 0.943 |
-| 0.4 | 0.989 | 0.971 | 0.943 | 0.757 |
-| 0.5 | 0.989 | 0.971 | 0.946 | 0.479 |
-| 0.6 | 0.989 | 0.977 | 0.956 | 0.300 |
-| 0.7 | 0.989 | 0.975 | 0.946 | 0.186 |
-| 0.8 | 0.989 | 0.968 | 0.912 | 0.200 |
-| 0.9 | 0.978 | 0.955 | 0.859 | 0.314 |
+The engine sets its own threshold at the 95% quantile of scores for anomalous (peak |z| >= 3) windows outside labelled incidents: 200 samples from a pool of 218244. Half of the look-alike events were kept out of the pool and are the only ones scored for false matches.
 
-## Storage
+| tau (self) | Repeats pass | Held-out look-alikes pass | New failures pass |
+| --- | --- | --- | --- |
+| -0.010 | 0.92 | 0.01 (n=70) | 0.03 |
+
+## Dev tuning grid
+
+Objective = open-set AUROC + (1 - look-alike pass rate at the dev p10 threshold) + MRR.
+
+| w_metrics | mode | penalty | Objective | AUROC | Look-alikes pass | MRR | R@5 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.5 | subtract | 1.0 | 2.862 | 0.983 | 0.095 | 0.974 | 0.989 |
+| 0.6 | subtract | 1.0 | 2.862 | 0.983 | 0.095 | 0.974 | 0.989 |
+| 0.8 | subtract | 1.0 | 2.860 | 0.972 | 0.066 | 0.954 | 0.978 |
+| 0.7 | subtract | 1.0 | 2.850 | 0.980 | 0.095 | 0.965 | 0.989 |
+| 0.8 | subtract | 0.75 | 2.849 | 0.975 | 0.080 | 0.954 | 0.978 |
+| 0.5 | subtract | 0.75 | 2.845 | 0.988 | 0.117 | 0.974 | 0.989 |
+| 0.6 | subtract | 0.75 | 2.845 | 0.988 | 0.117 | 0.974 | 0.989 |
+| 0.7 | subtract | 0.75 | 2.832 | 0.983 | 0.117 | 0.965 | 0.989 |
+| 0.6 | subtract | 0.5 | 2.830 | 0.987 | 0.131 | 0.974 | 0.989 |
+| 0.7 | subtract | 0.5 | 2.818 | 0.984 | 0.131 | 0.965 | 0.989 |
+| 0.7 | hinge | 1.0 | 2.815 | 0.982 | 0.131 | 0.965 | 0.989 |
+| 0.8 | hinge | 0.75 | 2.814 | 0.962 | 0.102 | 0.954 | 0.978 |
+
+Top 12 of 36 settings shown; all are in results.json.
+
+## Compression effect: history-only retrieval (test)
+
+Incidents found only through the global top-200 history windows, no incident library.
+
+| History store | R@1 | R@5 | MRR | Open-set AUROC | p50 ms | p99 ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| exact float32 | 0.911 | 0.922 | 0.917 | 0.940 | 40.0 | 48.5 |
+| tiered RaBitQ (FlatView) + fp16 rerank | 0.911 | 0.922 | 0.917 | 0.942 | 40.3 | 58.7 |
+
+## Storage (test fleet)
 
 |  | Segments | Windows | RAM B/window | Disk B/window |
 | --- | --- | --- | --- | --- |
-| Daily only (after seal) | 140 | 403110 | 64.5 | 835 |
-| Tiered (week 1 merged + thinned) | 80 | 363407 | 64.3 | 835 |
+| Daily only (after seal) | 140 | 403110 | 60.5 | 831 |
+| Tiered (week 1 merged + thinned) | 80 | 363407 | 60.3 | 831 |
 
-Seal 19.9 s, weekly compaction 2.0 s. RAM counts what search needs resident: metric codes (32 B) + log codes (16 B) + float16 factors + time offsets + IVF order + centroids. Float16 vectors for rerank stay on disk and are memory-mapped.
+RAM is what search keeps resident: 32 B metric code + 16 B log code + 4 x fp16 factors + 4 B uint32 timestamp (+ IVF order and centroids for segments over 20k windows). Float16 vectors for rerank and temporal checks are memory-mapped from disk.
 
-## Fan-out latency (daily segments, single thread)
+## Fan-out latency (test fleet, daily segments, 3 query windows)
 
-| Segments | Windows | Query windows | p50 ms | p99 ms |
+| Segments | Windows | Mode | p50 ms | p99 ms |
 | --- | --- | --- | --- | --- |
-| 7 | 20151 | 1 | 5.9 | 7.3 |
-| 7 | 20151 | 3 | 8.4 | 9.8 |
-| 30 | 86373 | 1 | 25.4 | 29.6 |
-| 30 | 86373 | 3 | 28.5 | 34.9 |
-| 90 | 259137 | 1 | 75.3 | 85.9 |
-| 90 | 259137 | 3 | 78.0 | 94.5 |
-| 140 | 403110 | 1 | 117.7 | 126.7 |
-| 140 | 403110 | 3 | 121.2 | 140.2 |
+| 7 | 20151 | per-segment loop | 9.5 | 12.4 |
+| 7 | 20151 | FlatView scan | 6.8 | 7.7 |
+| 30 | 86373 | per-segment loop | 31.0 | 53.1 |
+| 30 | 86373 | FlatView scan | 13.6 | 18.8 |
+| 90 | 259137 | per-segment loop | 85.9 | 107.9 |
+| 90 | 259137 | FlatView scan | 28.1 | 48.1 |
+| 140 | 403110 | per-segment loop | 130.9 | 163.8 |
+| 140 | 403110 | FlatView scan | 43.0 | 64.0 |
 
-## Index ablation (metric vectors, all history windows, single thread)
+FlatView scan uses the numba kernel: True.
+
+## Index ablation (metric vectors, all test history windows, single thread)
 
 | Index | Recall@10 vs exact | RAM B/vec | p50 ms | p99 ms | Build s | Note |
 | --- | --- | --- | --- | --- | --- | --- |
-| exact float32 (numpy) | 1.000 | 1024.0 | 8.02 | 9.20 | 0.0 |  |
-| darius IVF256-RaBitQ nprobe32 + fp16 rerank100 | 0.920 | 40.7 | 15.44 | 18.57 | 2.2 | fp16 rerank vectors on disk (512 B/vec) |
-| darius IVF256-RaBitQ nprobe32, no rerank | 0.525 | 40.7 | 15.39 | 18.56 | 1.8 |  |
-| faiss IndexRaBitQ (flat) + fp16 rerank100 | 0.606 | 40.0 | 5.82 | 6.54 | 0.9 | fp16 rerank vectors on disk |
-| faiss IndexIVFRaBitQ256 nprobe32 + fp16 rerank100 | 0.919 | 48.7 | 1.41 | 2.06 | 2.4 | fp16 rerank vectors on disk |
-| faiss HNSW M16 float32 (ef64) | 0.735 | 1168.3 | 0.19 | 0.65 | 86.9 | graph alone ~144 B/vec on top of 1024 B of vectors |
-| faiss HNSW M16 SQ8 (ef64) + fp16 rerank | 0.729 | 400.3 | 0.34 | 0.63 | 289.9 |  |
+| exact float32 (numpy) | 1.000 | 1024.0 | 17.08 | 25.76 | 0.0 |  |
+| darius IVF256-RaBitQ nprobe32 + fp16 rerank100 | 0.958 | 40.7 | 10.56 | 14.22 | 3.7 | fp16 rerank vectors on disk (512 B/vec) |
+| darius IVF256-RaBitQ nprobe32, no rerank | 0.562 | 40.7 | 10.60 | 13.01 | 3.3 |  |
+| faiss IndexRaBitQ (flat) + fp16 rerank100 | 0.569 | 40.0 | 11.31 | 26.65 | 1.4 | fp16 rerank vectors on disk |
+| faiss IndexIVFRaBitQ256 nprobe32 + fp16 rerank100 | 0.957 | 48.7 | 2.61 | 3.16 | 4.7 | fp16 rerank vectors on disk |
+| faiss HNSW M16 float32 (ef64) | 0.843 | 1168.3 | 0.18 | 0.38 | 95.6 | graph alone ~144 B/vec on top of 1024 B of vectors |
+| faiss HNSW M16 SQ8 (ef64) + fp16 rerank | 0.836 | 400.3 | 0.66 | 1.07 | 388.5 |  |
 
 ## Ingest throughput
 
 | Stage | Rate |
 | --- | --- |
-| Batch metric featurization | 293,083 windows/s |
-| Drain3 templating | 114,094 lines/s |
-| Streaming engine (metrics + logs, one service) | 7,604 steps/s (~76,039 services in real time) |
+| Batch metric featurization | 176,292 windows/s |
+| Drain3 templating | 59,692 lines/s |
+| Streaming engine (metrics + logs, one service, one core) | 3,534 steps/s |
 

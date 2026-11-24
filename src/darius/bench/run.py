@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 
 from ..config import DAY_S, STEP_S, STRIDE_S, EngineConfig
-from ..query import QueryWindow, rank_incidents, score_library, search_windows
+from ..query import QueryWindow, background_score, contrast, rank_incidents, score_library, search_windows
 from ..segments import ExactSegment
 from ..sim import FAULT_TYPES, simulate
 from ..store import Incident, Store
@@ -59,7 +59,7 @@ def darius_library(library, cfg: EngineConfig, n_windows: int):
     return run
 
 
-def darius_history(containers, cfg: EngineConfig, n_windows: int, rerank: bool = True):
+def darius_history(containers, cfg: EngineConfig, n_windows: int):
     """History-only path: top windows from the store, mapped to incidents by time."""
     all_inc = None
 
@@ -67,7 +67,7 @@ def darius_history(containers, cfg: EngineConfig, n_windows: int, rerank: bool =
         nonlocal all_inc
         if all_inc is None:
             all_inc = _incidents(P)
-        hits = search_windows(containers, query_windows(P, q, n_windows), cfg, q["wts"], q["exclude"], rerank)
+        hits = search_windows(containers, query_windows(P, q, n_windows), cfg, q["wts"], q["exclude"])
         return {k: sc for k, sc, _, _ in rank_incidents(hits, all_inc, PAD)}
     return run
 
@@ -123,21 +123,29 @@ def auroc(pos, neg) -> float:
     return float((ranks[: len(pos)].sum() - len(pos) * (len(pos) + 1) / 2) / (len(pos) * len(neg)))
 
 
-def score_method(P: Prepared, queries, hits: list[dict]) -> dict:
+def score_method(P: Prepared, queries, outs: list[dict], penalty: float = 0.0, tau: float | None = None,
+                 mode: str = "subtract") -> dict:
+    """outs[i] = {"inc": {incident id: score}, "hits": Hits | None}. With penalty > 0 every
+    incident score is reduced by penalty x the best unlabelled history score, where
+    "unlabelled" depends on which incidents are labelled (it changes per open-set fold).
+    tau: a threshold fixed elsewhere (the dev split); otherwise this split's own p10."""
     type_of = {i["id"]: i["type"] for i in P.ds.incidents}
     all_inc = _incidents(P)
 
     def known(q, incs):
         return [i for i in incs if i.end <= q["wts"]]
 
-    def ranked(q, h, incs):
-        ok = {i.id for i in known(q, incs)}
-        return sorted(((k, v) for k, v in h.items() if k in ok), key=lambda kv: -kv[1])
+    def ranked(q, out, incs):
+        kn = known(q, incs)
+        ok = {i.id for i in kn}
+        bg = background_score(out["hits"], kn, PAD) if (penalty and out.get("hits") is not None) else 0.0
+        return sorted(((k, contrast(v, bg, penalty, mode)) for k, v in out["inc"].items() if k in ok),
+                      key=lambda kv: -kv[1])
 
     rec = {1: [], 3: [], 5: []}; mrr = []; rec_svc5 = []; rec_b5 = []
     known_best, conf_best = [], defaultdict(list)
-    for q, h in zip(queries, hits):
-        r = ranked(q, h, all_inc)
+    for q, out in zip(queries, outs):
+        r = ranked(q, out, all_inc)
         best = r[0][1] if r else -1e9
         if q["kind"] != "incident":
             conf_best[q["kind"]].append(best)
@@ -153,27 +161,27 @@ def score_method(P: Prepared, queries, hits: list[dict]) -> dict:
         mrr.append(0 if first is None else 1 / (first + 1))
         if q["variant"] == "B":
             rec_b5.append(first is not None and first < 5)
+        svc_of = {i.id: i.service for i in all_inc}
         if any(i.service == q["service"] for i in prior):
-            relsvc = [type_of[x[0]] == q["type"] and any(i.id == x[0] and i.service == q["service"] for i in all_inc)
-                      for x in r]
+            relsvc = [type_of[x[0]] == q["type"] and svc_of[x[0]] == q["service"] for x in r]
             f2 = next((k for k, v in enumerate(relsvc) if v), None)
             rec_svc5.append(f2 is not None and f2 < 5)
 
-    # open set: hold out 2 fault types at a time
     known_s, novel_s = [], []
-    tau = float(np.percentile(known_best, 10)) if known_best else float("nan")
     for f in range(len(FAULT_TYPES) // 2):
         held = set(FAULT_TYPES[2 * f: 2 * f + 2])
         incs = [i for i in all_inc if i.tags["type"] not in held]
-        for q, h in zip(queries, hits):
+        for q, out in zip(queries, outs):
             if q["kind"] != "incident":
                 continue
-            r = ranked(q, h, incs)
+            r = ranked(q, out, incs)
             best = r[0][1] if r else -1e9
             if q["type"] in held:
                 novel_s.append(best)
             elif any(i.tags["type"] == q["type"] for i in known(q, incs)):
                 known_s.append(best)
+    tau_own = float(np.percentile(known_best, 10)) if known_best else float("nan")
+    t = tau if tau is not None else tau_own
     out = {
         "queries": len(known_best),
         "recall@1": float(np.mean(rec[1])), "recall@3": float(np.mean(rec[3])), "recall@5": float(np.mean(rec[5])),
@@ -181,29 +189,38 @@ def score_method(P: Prepared, queries, hits: list[dict]) -> dict:
         "recall@5_same_service": float(np.mean(rec_svc5)) if rec_svc5 else float("nan"),
         "recall@5_reworded_logs": float(np.mean(rec_b5)) if rec_b5 else float("nan"),
         "open_set_auroc": auroc(known_s, novel_s),
-        "tau_p10": tau,
-        "novel_match_rate@tau": float(np.mean(np.array(novel_s) >= tau)) if novel_s else float("nan"),
+        "tau_own_p10": tau_own,
+        "tau": t,
+        "repeat_pass@tau": float(np.mean(np.array(known_best) >= t)) if known_best else float("nan"),
+        "novel_match_rate@tau": float(np.mean(np.array(novel_s) >= t)) if novel_s else float("nan"),
     }
     for kind, v in conf_best.items():
-        out[f"false_match_rate_{kind}@tau"] = float(np.mean(np.array(v) >= tau))
+        out[f"false_match_rate_{kind}@tau"] = float(np.mean(np.array(v) >= t))
     allc = [x for v in conf_best.values() for x in v]
-    out["false_match_rate@tau"] = float(np.mean(np.array(allc) >= tau)) if allc else float("nan")
+    out["false_match_rate@tau"] = float(np.mean(np.array(allc) >= t)) if allc else float("nan")
     return out
 
 
-def run_method(name, fn, P, queries):
-    t0 = time.perf_counter()
-    hits, lat = [], []
+def collect(fn, P, queries) -> tuple[list[dict], list[float]]:
+    outs, lat = [], []
     for q in queries:
         a = time.perf_counter()
-        hits.append(fn(P, q))
+        r = fn(P, q)
         lat.append(time.perf_counter() - a)
-    res = score_method(P, queries, hits)
+        outs.append(r if isinstance(r, dict) and "inc" in r else {"inc": r, "hits": None})
+    return outs, lat
+
+
+def _latency(res, lat):
     res["query_ms_p50"] = float(np.percentile(lat, 50) * 1000)
     res["query_ms_p99"] = float(np.percentile(lat, 99) * 1000)
-    log(f"{name}: R@5={res['recall@5']:.3f} MRR={res['mrr']:.3f} AUROC={res['open_set_auroc']:.3f} "
-        f"FMR={res['false_match_rate@tau']:.3f} p50={res['query_ms_p50']:.1f}ms ({time.perf_counter() - t0:.0f}s)")
     return res
+
+
+def _logres(name, res):
+    log(f"{name}: R@5={res['recall@5']:.3f} MRR={res['mrr']:.3f} AUROC={res['open_set_auroc']:.3f} "
+        f"pass={res['repeat_pass@tau']:.2f} FMR={res['false_match_rate@tau']:.3f} tau={res['tau']:.3f} "
+        f"p50={res.get('query_ms_p50', float('nan')):.1f}ms")
 
 
 # ---------------------------------------------------------------------------- stores
@@ -226,9 +243,97 @@ def build_tiered_store(P: Prepared, root: Path, cfg: EngineConfig) -> tuple[Stor
     t0 = time.perf_counter()
     comp = store.compact(end)
     t_comp = time.perf_counter() - t0
+    store.view()
     after = store.stats()
     return store, {"seal_s": t_seal, "compact_s": t_comp, "before_compaction": before,
-                   "after_compaction": after, **comp}
+                   "after_compaction": after, "flat_view_windows": len(store.view()),
+                   "flat_view_ram_bytes": store.view().ram_bytes(), **comp}
+
+
+class Split:
+    """One simulated fleet, featurized, with its tiered store and incident library."""
+
+    def __init__(self, name, seed, days, services, per_type, cfg, tmp: Path):
+        self.name, self.seed = name, seed
+        log(f"[{name}] simulating {services} services x {days} days, seed {seed}")
+        t0 = time.perf_counter()
+        self.ds = simulate(days=days, n_services=services, per_type=per_type, seed=seed)
+        self.simulate_s = time.perf_counter() - t0
+        self.P = prepare(self.ds)
+        log(f"[{name}] {self.P.n_windows} windows, {self.P.timings['log_lines']} log lines, "
+            f"{len(self.P.templates)} templates")
+        self.queries = build_queries(self.P)
+        self.lib = build_library(self.P)
+        self.exact = exact_containers(self.P)
+        self.store, self.store_stats = build_tiered_store(self.P, tmp / f"store-{name}", cfg)
+        self.tiered = [c for c in self.store.searchables() if c is not self.store.library]
+
+    def close(self):
+        for v in self.store.segments.values():
+            for s in v:
+                s.close()
+
+
+def darius_full(library, history, cfg: EngineConfig, n_windows: int):
+    """Product path: exact incident library + history search (background for contrast)."""
+    def run(P, q):
+        wins = query_windows(P, q, n_windows)
+        res = score_library(library, wins, cfg, q["wts"], q["exclude"])
+        hits = search_windows(history, wins, cfg, q["wts"], q["exclude"])
+        return {"inc": {k: v[0] for k, v in res.items()}, "hits": hits}
+    return run
+
+
+def self_calibration(S: "Split", cfg: EngineConfig, penalty: float, mode: str, n: int = 200, q: float = 0.95,
+                     seed: int = 0) -> dict:
+    """Evaluate the engine's self-calibrated threshold on one fleet.
+
+    Calibration sample: anomalous (peak |z| >= 3) windows outside labelled incidents,
+    excluding look-alike events with an odd index. False matches are then measured
+    only on those odd-index look-alikes, so no evaluated event was used to calibrate.
+    """
+    rng = np.random.default_rng(seed)
+    P = S.P
+    held = [q_ for i, q_ in enumerate([x for x in S.queries if x["kind"] != "incident"]) if i % 2 == 1]
+    pool = []
+    for svc in P.ds.services:
+        ts = P.ts[svc]
+        ok = P.peak[svc] >= 3.0
+        ok[:2] = False
+        for inc in P.ds.incidents:
+            if inc["service"] == svc:
+                ok &= ~((ts >= inc["start"] - 3600) & (ts <= inc["end"] + PAD + 3600))
+        for h in held:
+            if h["service"] == svc:
+                ok &= ~((ts >= h["ts"] - 3600) & (ts <= h["ts"] + 3600))
+        pool += [(svc, int(r)) for r in np.flatnonzero(ok)]
+    picks = rng.choice(len(pool), size=min(n, len(pool)), replace=False)
+    cal_q = [{"kind": "calibration", "service": pool[i][0], "row": pool[i][1], "wts": int(P.ts[pool[i][0]][pool[i][1]]),
+              "type": None, "id": None, "variant": None,
+              "exclude": (pool[i][0], int(P.ts[pool[i][0]][pool[i][1]]) - 6 * 3600,
+                          int(P.ts[pool[i][0]][pool[i][1]]) + 6 * 3600)} for i in picks]
+    fn = darius_full(S.lib, S.tiered, cfg, 3)
+    all_inc = _incidents(P)
+
+    def best(q_, out):
+        kn = [i for i in all_inc if i.end <= q_["wts"]]
+        ok = {i.id for i in kn}
+        bg = background_score(out["hits"], kn, PAD)
+        vals = [contrast(v, bg, penalty, mode) for k, v in out["inc"].items() if k in ok]
+        return max(vals) if vals else -1e9
+
+    cal_outs, _ = collect(fn, P, cal_q)
+    cal_scores = [best(q_, o) for q_, o in zip(cal_q, cal_outs)]
+    tau = float(np.quantile(cal_scores, q))
+    outs, _ = collect(fn, P, S.queries)
+    m = score_method(P, S.queries, outs, penalty, tau=tau, mode=mode)
+    held_ids = {(h["service"], h["ts"]) for h in held}
+    held_scores = [best(q_, o) for q_, o in zip(S.queries, outs) if (q_["service"], q_["ts"]) in held_ids]
+    return {"tau_self": tau, "calibration_samples": len(cal_q), "pool": len(pool), "quantile": q,
+            "repeat_pass": m["repeat_pass@tau"], "novel_pass": m["novel_match_rate@tau"],
+            "heldout_lookalikes": len(held_scores),
+            "heldout_lookalike_pass": float(np.mean(np.array(held_scores) >= tau)) if held_scores else float("nan"),
+            "recall@5": m["recall@5"], "open_set_auroc": m["open_set_auroc"]}
 
 
 # ---------------------------------------------------------------------------- ablations
@@ -312,9 +417,11 @@ def index_ablation(P: Prepared, n_queries: int = 300, seed: int = 0) -> list[dic
     return out
 
 
-def fanout(P: Prepared, store: Store, cfg: EngineConfig, queries, root: Path, sizes=(7, 30, 90, 140)) -> list[dict]:
-    """Query latency as the number of searched segments grows (daily segments)."""
-    from ..segments import RaBitQSegment
+def fanout(P: Prepared, cfg: EngineConfig, queries, root: Path, sizes=(7, 30, 90, 140)) -> list[dict]:
+    """Query latency as the number of daily segments grows: one search per segment
+    (v0.1) against one concatenated FlatView scan (v0.2)."""
+    from ..rabitq import HAVE_NUMBA
+    from ..segments import FlatView, RaBitQSegment
     daily = []
     for s in P.ds.services:
         days = (P.ts[s] - P.ds.ts0) // DAY_S
@@ -328,16 +435,18 @@ def fanout(P: Prepared, store: Store, cfg: EngineConfig, queries, root: Path, si
         if S > len(daily):
             continue
         segs = daily[:S]
-        for nwin in (1, 3):
+        for mode in ("per-segment loop", "FlatView scan"):
+            containers = segs if mode == "per-segment loop" else [FlatView(segs)]
             lat = []
             for q in inc_q:
-                wins = query_windows(P, q, nwin)
+                wins = query_windows(P, q, 3)
                 a = time.perf_counter()
-                search_windows(segs, wins, cfg, None, None)
+                search_windows(containers, wins, cfg, None, None)
                 lat.append(time.perf_counter() - a)
-            row = {"segments": S, "windows_searched": int(sum(len(x) for x in segs)), "query_windows": nwin,
-                   "ms_p50": float(np.percentile(lat, 50) * 1000), "ms_p99": float(np.percentile(lat, 99) * 1000)}
-            log(f"  fan-out S={S} q={nwin}: p50={row['ms_p50']:.1f}ms p99={row['ms_p99']:.1f}ms")
+            row = {"segments": S, "windows_searched": int(sum(len(x) for x in segs)), "mode": mode,
+                   "numba": HAVE_NUMBA, "ms_p50": float(np.percentile(lat, 50) * 1000),
+                   "ms_p99": float(np.percentile(lat, 99) * 1000)}
+            log(f"  fan-out S={S} {mode}: p50={row['ms_p50']:.1f}ms p99={row['ms_p99']:.1f}ms")
             out.append(row)
     for s in daily:
         s.close()
@@ -366,85 +475,118 @@ def streaming_throughput(P: Prepared, minutes: int = 360) -> dict:
                 eng.ingest_logs(svc, ts, logs_by_step[i])
         dt_ = time.perf_counter() - a
         n_lines = sum(len(v) for v in logs_by_step.values())
-        return {"steps": steps, "seconds": dt_, "steps_per_s": steps / dt_, "log_lines": n_lines,
-                "service_equivalents_realtime": (steps / dt_) * STEP_S}
+        return {"steps": steps, "seconds": dt_, "steps_per_s": steps / dt_, "log_lines": n_lines}
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
 # ---------------------------------------------------------------------------- main
 
-def main(days=14, services=10, per_type=10, seed=42, out="results", skip_index=False):
-    out = Path(out); out.mkdir(parents=True, exist_ok=True)
-    cfg = EngineConfig()
-    results = {"config": {"days": days, "services": services, "per_type": per_type, "seed": seed,
-                          "engine": {k: v for k, v in vars(cfg).items() if k != "extra"},
-                          "python": platform.python_version(), "machine": platform.processor() or platform.machine()}}
-    log(f"simulating {services} services x {days} days, {per_type} occurrences x {len(FAULT_TYPES)} fault types")
-    t0 = time.perf_counter()
-    ds = simulate(days=days, n_services=services, per_type=per_type, seed=seed)
-    results["simulate_s"] = time.perf_counter() - t0
-    log("featurizing")
-    P = prepare(ds)
-    results["featurize"] = {**P.timings, "windows": P.n_windows, "templates": len(P.templates),
-                            "windows_per_s_metrics": P.n_windows / P.timings["metric_vectors_s"],
-                            "lines_per_s_drain3": P.timings["log_lines"] / P.timings["drain3_s"]}
-    log(f"  {P.n_windows} windows, {P.timings['log_lines']} log lines, {len(P.templates)} templates")
-    queries = build_queries(P)
-    results["queries"] = {"incident": sum(q["kind"] == "incident" for q in queries),
-                          "confounder": sum(q["kind"] != "incident" for q in queries)}
+W_GRID = (0.5, 0.6, 0.7, 0.8)
+PENALTY_GRID = (0.0, 0.25, 0.5, 0.75, 1.0)
+MODES = ("subtract", "hinge")
 
+
+def objective(m: dict) -> float:
+    """Dev selection: separation of new failures + rejection of look-alikes + ranking."""
+    return m["open_set_auroc"] + (1.0 - m["false_match_rate@tau"]) + m["mrr"]
+
+
+def main(days=14, services=10, per_type=10, seed=42, dev_seed=7, out="results", skip_index=False):
+    out = Path(out); out.mkdir(parents=True, exist_ok=True)
+    base_cfg = EngineConfig()
+    results = {"config": {"days": days, "services": services, "per_type": per_type, "test_seed": seed,
+                          "dev_seed": dev_seed, "python": platform.python_version(),
+                          "machine": platform.machine()}}
     tmp = Path(tempfile.mkdtemp(prefix="darius-bench-"))
     try:
-        log("building tiered store")
-        store, store_stats = build_tiered_store(P, tmp / "store", cfg)
-        results["store"] = store_stats
-        tiered = store.searchables()
+        dev = Split("dev", dev_seed, days, services, per_type, base_cfg, tmp)
+        test = Split("test", seed, days, services, per_type, base_cfg, tmp)
+        results["featurize"] = {**test.P.timings, "windows": test.P.n_windows, "templates": len(test.P.templates),
+                                "windows_per_s_metrics": test.P.n_windows / test.P.timings["metric_vectors_s"],
+                                "lines_per_s_drain3": test.P.timings["log_lines"] / test.P.timings["drain3_s"]}
+        results["queries"] = {"incident": sum(q["kind"] == "incident" for q in test.queries),
+                              "confounder": sum(q["kind"] != "incident" for q in test.queries)}
+        results["store"] = test.store_stats
 
-        exact = exact_containers(P)
-        lib = build_library(P)
-        methods = {
-            "darius (fused, temporal)": darius_library(lib, cfg, 3),
-            "darius single window": darius_library(lib, cfg, 1),
-            "darius metrics only": darius_library(lib, EngineConfig(w_metrics=1.0), 3),
-            "darius logs only": darius_library(lib, EngineConfig(w_metrics=0.0), 3),
-        }
-        P_soft = soft_floor_variant(P)
-        methods["darius, soft norm floor (25 / 3)"] = on(P_soft, darius_library(build_library(P_soft), cfg, 3))
-        log("building baselines")
-        methods["MASS (matrix profile)"] = baseline_scores(MassBaseline(P, ds.incidents, PAD))
-        methods["Template-set Jaccard"] = baseline_scores(JaccardBaseline(P, ds.incidents, PAD))
-        methods["MinHash LSH"] = baseline_scores(MinHashBaseline(P, ds.incidents, PAD))
-        methods["DTW-kNN"] = baseline_scores(DtwBaseline(P, ds.incidents, PAD))
+        # ------------------------------------------------ dev: choose w_metrics and penalty
+        log("[dev] tuning fusion weight and background penalty")
+        grid = {}
+        for w in W_GRID:
+            cfg = EngineConfig(w_metrics=w)
+            outs, _ = collect(darius_full(dev.lib, dev.tiered, cfg, 3), dev.P, dev.queries)
+            for mode in MODES:
+                for pen in PENALTY_GRID:
+                    if pen == 0.0 and mode != "subtract":
+                        continue
+                    m = score_method(dev.P, dev.queries, outs, pen, mode=mode)
+                    m["objective"] = objective(m)
+                    grid[f"{w}|{mode}|{pen}"] = {"w_metrics": w, "mode": mode, "penalty": pen, **m}
+                    log(f"  w={w} {mode} penalty={pen}: J={m['objective']:.3f} AUROC={m['open_set_auroc']:.3f} "
+                        f"FMR={m['false_match_rate@tau']:.3f} MRR={m['mrr']:.3f}")
+        best = max(grid.values(), key=lambda m: m["objective"])
+        w_star, pen_star, mode_star = best["w_metrics"], best["penalty"], best["mode"]
+        log(f"[dev] chose w_metrics={w_star} {mode_star} penalty={pen_star} tau={best['tau_own_p10']:.3f}")
+        results["dev_grid"] = list(grid.values())
+        results["chosen"] = {"w_metrics": w_star, "background_penalty": pen_star, "background_mode": mode_star,
+                             "threshold": best["tau_own_p10"]}
+        cfg_star = EngineConfig(w_metrics=w_star, background_penalty=pen_star, background_mode=mode_star)
+
+        # ------------------------------------------------ methods: tau from dev, scored on test
+        def variants(S: Split):
+            P_soft = soft_floor_variant(S.P)
+            return {
+                "darius": (darius_full(S.lib, S.tiered, cfg_star, 3), pen_star),
+                "darius, no background contrast": (darius_full(S.lib, S.tiered, cfg_star, 3), 0.0),
+                "darius, single window": (darius_full(S.lib, S.exact, cfg_star, 1), pen_star),
+                "darius, metrics only": (darius_full(S.lib, S.exact, EngineConfig(w_metrics=1.0), 3), pen_star),
+                "darius, logs only": (darius_full(S.lib, S.exact, EngineConfig(w_metrics=0.0), 3), pen_star),
+                "darius, soft norm floor (25 / 3)": (on(P_soft, darius_full(build_library(P_soft),
+                                                     exact_containers(P_soft), cfg_star, 3)), pen_star),
+                "MASS (matrix profile)": (baseline_scores(MassBaseline(S.P, S.ds.incidents, PAD)), 0.0),
+                "Template-set Jaccard": (baseline_scores(JaccardBaseline(S.P, S.ds.incidents, PAD)), 0.0),
+                "MinHash LSH": (baseline_scores(MinHashBaseline(S.P, S.ds.incidents, PAD)), 0.0),
+                "DTW-kNN": (baseline_scores(DtwBaseline(S.P, S.ds.incidents, PAD)), 0.0),
+            }
+
+        log("[dev] calibrating thresholds per method")
+        dev_tau = {}
+        for name, (fn, pen) in variants(dev).items():
+            outs, _ = collect(fn, dev.P, dev.queries)
+            dev_tau[name] = score_method(dev.P, dev.queries, outs, pen, mode=mode_star)["tau_own_p10"]
+        results["dev_tau"] = dev_tau
+        log("[test] scoring at dev thresholds")
         results["methods"] = {}
-        for name, fn in methods.items():
-            results["methods"][name] = run_method(name, fn, P, queries)
+        for name, (fn, pen) in variants(test).items():
+            outs, lat = collect(fn, test.P, test.queries)
+            res = _latency(score_method(test.P, test.queries, outs, pen, tau=dev_tau[name], mode=mode_star), lat)
+            _logres(name, res)
+            results["methods"][name] = res
 
-        log("history-only retrieval: compression effect")
-        history = {
-            "exact float32": darius_history(exact, cfg, 3),
-            "tiered IVF-RaBitQ + fp16 rerank": darius_history(tiered, cfg, 3),
-        }
-        results["history_only"] = {n: run_method(f"history: {n}", fn, P, queries) for n, fn in history.items()}
+        log("[test] history-only retrieval: compression effect")
+        results["history_only"] = {}
+        for name, cont in (("exact float32", test.exact), ("tiered RaBitQ (FlatView) + fp16 rerank", test.tiered)):
+            outs, lat = collect(darius_history(cont, cfg_star, 3), test.P, test.queries)
+            res = _latency(score_method(test.P, test.queries, outs), lat)
+            _logres(f"history: {name}", res)
+            results["history_only"][name] = res
 
-        log("fusion weight sweep")
-        results["weight_sweep"] = {}
-        for w in (0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9):
-            r = run_method(f"w_metrics={w}", darius_library(lib, EngineConfig(w_metrics=w), 3), P, queries)
-            results["weight_sweep"][str(w)] = r
+        log("[test] self-calibrated threshold")
+        results["self_calibration"] = self_calibration(test, cfg_star, pen_star, mode_star)
+        log(f"  {results['self_calibration']}")
 
         log("fan-out latency")
-        results["fanout"] = fanout(P, store, cfg, queries, tmp / "fanout")
-        for v in store.segments.values():
-            for s in v:
-                s.close()
+        results["fanout"] = fanout(test.P, cfg_star, test.queries, tmp / "fanout")
+        dev.close(); test.close()
         if not skip_index:
             log("index ablation")
-            results["index_ablation"] = index_ablation(P)
+            results["index_ablation"] = index_ablation(test.P)
         log("streaming ingest throughput")
-        results["streaming"] = streaming_throughput(P)
+        results["streaming"] = streaming_throughput(test.P)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+        # keep whatever finished, even if a later stage failed
+        (out / "results.json").write_text(json.dumps(results, indent=1, default=float))
 
     (out / "results.json").write_text(json.dumps(results, indent=1, default=float))
     from .report import write_report

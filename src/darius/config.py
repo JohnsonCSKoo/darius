@@ -16,6 +16,9 @@ STRIDE_S = STEP_S * STRIDE_STEPS
 METRIC_DIM = 256
 LOG_DIM = 128
 Z_CLIP = 8.0
+# Weight of the 29 first differences relative to the 30 levels in a metric window.
+# Step-to-step deltas of real (noisy) metrics swamp the level shape; see docs/findings.md.
+DELTA_WEIGHT = 0.3
 # Optional soft-normalisation floors: v / max(|v|, floor). 0 = plain L2 (the default:
 # it won the benchmark). Setting e.g. 25 / 3 keeps quiet windows short instead of unit
 # length; see the "soft norm floor" ablation in results/report.md.
@@ -28,13 +31,32 @@ WEEK_S = 7 * DAY_S
 
 @dataclass
 class EngineConfig:
-    w_metrics: float = 0.6          # late-fusion weight; logs get 1 - w_metrics
+    # Defaults below were chosen on the synthetic dev split (bench --dev-seed 7); see results/report.md.
+    w_metrics: float = 0.5          # late-fusion weight; logs get 1 - w_metrics
     temporal_windows: int = 3       # query uses t, t-30s, t-60s
     temporal_slack_steps: int = 2   # allowed misalignment, in strides
-    candidates: int = 100           # RaBitQ candidates per segment before rerank
+    candidates: int = 100           # RaBitQ candidates per non-flat segment before rerank
+    view_candidates: int = 1000     # RaBitQ candidates per modality across all flat segments
     top_windows: int = 200          # windows kept after rerank, before incident grouping
     nprobe: int = 8
-    threshold: float = 0.58         # below this: "no close match" (benchmark: 90% of real repeats clear 0.584)
+    threshold: float = -0.04        # contrast score below this: "no confident match" (dev p10 of repeats)
+    unlabelled_min_score: float = 0.6  # raw score for listing similar *unlabelled* history
+    # Self-calibration: score a sample of this deployment's own anomalous-but-unlabelled
+    # windows (peak |z| >= 3 outside labelled incidents: deploys, surges, oddities) against
+    # the incident library and set threshold to their `calibration_quantile`, so roughly
+    # (1 - quantile) of such events would be called a repeat. Runs after labelling and at
+    # each daily seal; the static threshold above is only the fallback.
+    auto_threshold: bool = True
+    calibration_quantile: float = 0.95
+    calibration_samples: int = 200
+    calibration_min_samples: int = 30
+    # Background contrast against the best unlabelled history score bg. A failure
+    # "shape" that normal history is full of (surges, quiet periods) is not evidence of
+    # a repeat. Tuned on the synthetic dev split.
+    #   subtract: score - penalty * bg
+    #   hinge:    score - penalty * max(0, bg - score)   (only when history matches better)
+    background_penalty: float = 1.0
+    background_mode: str = "subtract"
     incident_pad_s: int = 300       # windows ending in [start, end + 5 min] belong to an incident
     retention_days: int = 90
     allowed_lateness_s: int = 30    # a step closes once data 30 s newer has arrived

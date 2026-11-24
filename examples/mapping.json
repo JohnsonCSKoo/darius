@@ -1,0 +1,13 @@
+{
+  "service_label": ["service.name", "app", "job"],
+  "include_defaults": true,
+  "rules": [
+    {"metric": "container_cpu_usage_seconds_total", "role": "cpu", "type": "counter"},
+    {"metric": "container_memory_working_set_bytes", "role": "mem", "type": "gauge"},
+    {"metric": "grpc_server_handled_total", "role": "rps", "type": "counter"},
+    {"metric": "grpc_server_handled_total", "role": "error_rate", "type": "ratio",
+     "where": {"grpc_code": "Unavailable|Internal|DeadlineExceeded|Unknown"}},
+    {"metric": "grpc_server_handling_seconds_bucket", "role": "p99", "type": "histogram", "q": 0.99, "scale": 1000},
+    {"metric": "redis_pool_active_connections", "role": "saturation", "type": "gauge", "agg": "max"}
+  ]
+}

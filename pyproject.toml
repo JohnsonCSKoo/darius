@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "darius"
-version = "0.1.0"
+version = "0.2.0"
 description = "Telemetry deja vu engine: finds past incidents that match the shape of a failure happening now."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -18,6 +18,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+fast = ["numba>=0.60"]                       # compiled RaBitQ scan (about 10x faster)
+otlp = ["opentelemetry-proto>=1.20"]         # OTLP protobuf encoding (JSON works without it)
+remote-write = ["cramjam>=2.8"]              # faster snappy for Prometheus remote_write
 bench = ["faiss-cpu>=1.11"]
 dev = ["pytest>=8"]
 

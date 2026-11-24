@@ -1,0 +1,20 @@
+# Prometheus: forward samples to darius, keeping only what the role rules use.
+remote_write:
+  - url: http://darius:8090/api/v1/write
+    authorization:
+      credentials_file: /etc/prometheus/darius-token
+    write_relabel_configs:
+      - source_labels: [__name__]
+        regex: "process_cpu_seconds_total|process_resident_memory_bytes|http_requests_total|http_request_duration_seconds_bucket|http_server_requests_seconds_.*|hikaricp_connections_active"
+        action: keep
+
+# Alertmanager (alertmanager.yml): enrich alerts with past incidents.
+#
+# receivers:
+#   - name: darius
+#     webhook_configs:
+#       - url: http://darius:8090/v1/alertmanager
+#         http_config:
+#           authorization:
+#             credentials_file: /etc/alertmanager/darius-token
+#         send_resolved: false

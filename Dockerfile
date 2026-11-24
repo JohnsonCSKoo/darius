@@ -2,8 +2,8 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY pyproject.toml README.md LICENSE ./
 COPY src ./src
-RUN pip install --no-cache-dir .
+RUN pip install --no-cache-dir ".[fast,otlp,remote-write]"
 VOLUME /data
-EXPOSE 8080
+EXPOSE 8090
 ENTRYPOINT ["darius"]
-CMD ["serve", "--data", "/data", "--port", "8080"]
+CMD ["serve", "--data", "/data", "--port", "8090"]

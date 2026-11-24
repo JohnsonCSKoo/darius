@@ -1,0 +1,78 @@
+{
+ "RE1-OB": {
+  "darius (projection, levels+deltas, cosine, temporal)": {
+   "recall@1": 0.952,
+   "recall@5": 0.984,
+   "cross_service_recall@1": 0.84,
+   "open_set_auroc": 0.855528
+  },
+  "levels+deltas, cosine": {
+   "recall@1": 0.952,
+   "recall@5": 0.992,
+   "cross_service_recall@1": 0.824,
+   "open_set_auroc": 0.859024
+  },
+  "levels only, cosine": {
+   "recall@1": 0.976,
+   "recall@5": 1.0,
+   "cross_service_recall@1": 0.856,
+   "open_set_auroc": 0.869464
+  },
+  "levels+0.3 deltas, cosine": {
+   "recall@1": 0.968,
+   "recall@5": 1.0,
+   "cross_service_recall@1": 0.856,
+   "open_set_auroc": 0.867984
+  },
+  "levels+smoothed deltas, cosine": {
+   "recall@1": 0.976,
+   "recall@5": 1.0,
+   "cross_service_recall@1": 0.856,
+   "open_set_auroc": 0.867776
+  },
+  "levels only, euclidean (= DTW with band 0)": {
+   "recall@1": 0.976,
+   "recall@5": 1.0,
+   "cross_service_recall@1": 0.872,
+   "open_set_auroc": 0.944544
+  }
+ },
+ "RE1-SS": {
+  "darius (projection, levels+deltas, cosine, temporal)": {
+   "recall@1": 0.672,
+   "recall@5": 0.952,
+   "cross_service_recall@1": 0.56,
+   "open_set_auroc": 0.640264
+  },
+  "levels+deltas, cosine": {
+   "recall@1": 0.592,
+   "recall@5": 0.928,
+   "cross_service_recall@1": 0.528,
+   "open_set_auroc": 0.609024
+  },
+  "levels only, cosine": {
+   "recall@1": 0.72,
+   "recall@5": 0.928,
+   "cross_service_recall@1": 0.568,
+   "open_set_auroc": 0.652048
+  },
+  "levels+0.3 deltas, cosine": {
+   "recall@1": 0.712,
+   "recall@5": 0.944,
+   "cross_service_recall@1": 0.56,
+   "open_set_auroc": 0.642232
+  },
+  "levels+smoothed deltas, cosine": {
+   "recall@1": 0.712,
+   "recall@5": 0.936,
+   "cross_service_recall@1": 0.576,
+   "open_set_auroc": 0.64944
+  },
+  "levels only, euclidean (= DTW with band 0)": {
+   "recall@1": 0.712,
+   "recall@5": 0.944,
+   "cross_service_recall@1": 0.576,
+   "open_set_auroc": 0.669728
+  }
+ }
+}

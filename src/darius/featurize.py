@@ -23,6 +23,7 @@ from collections import defaultdict
 import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 
+from . import config as _config
 from .config import LOG_DIM, LOG_NORM_FLOOR, METRIC_DIM, METRIC_NORM_FLOOR, N_ROLES, STEP_S, WINDOW_STEPS, Z_CLIP
 
 HOUR_S = 3600
@@ -134,8 +135,8 @@ def projection() -> np.ndarray:
 
 
 def _raw_window_features(win: np.ndarray) -> np.ndarray:
-    """win: (N, WINDOW_STEPS, R) z-scores -> (N, _RAW_DIM), role-major levels + deltas."""
-    diffs = np.diff(win, axis=1)
+    """win: (N, WINDOW_STEPS, R) z-scores -> (N, _RAW_DIM), role-major levels + weighted deltas."""
+    diffs = np.diff(win, axis=1) * _config.DELTA_WEIGHT
     feats = np.concatenate([win, diffs], axis=1)          # (N, 59, R)
     return feats.transpose(0, 2, 1).reshape(len(win), -1)
 

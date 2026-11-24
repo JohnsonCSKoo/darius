@@ -33,15 +33,17 @@ class Hits:
 
 
 def search_windows(containers, windows: list[QueryWindow], cfg: EngineConfig,
-                   ts_max: int | None = None, exclude: tuple[str, int, int] | None = None,
-                   rerank: bool = True) -> Hits:
+                   ts_max: int | None = None, exclude: tuple[str, int, int] | None = None) -> Hits:
     """windows[0] is the newest query window; windows[i] is i strides older."""
     qms = [w.m.astype(np.float32) for w in windows]
     qls = [w.l.astype(np.float32) for w in windows]
     found = []
     for seg in containers:
-        kw = {"rerank": rerank} if not rerank and hasattr(seg, "m_index") else {}
-        rows, s = seg.search(qms[0], qls[0], cfg.w_metrics, cfg.candidates, cfg.nprobe, ts_max, exclude, **kw)
+        if hasattr(seg, "search_parts"):            # FlatView: many segments, one scan
+            found.extend(p for p in seg.search_parts(qms[0], qls[0], cfg.w_metrics, cfg.view_candidates,
+                                                     ts_max, exclude) if len(p[1]))
+            continue
+        rows, s = seg.search(qms[0], qls[0], cfg.w_metrics, cfg.candidates, cfg.nprobe, ts_max, exclude)
         if len(rows):
             found.append((seg, rows, s))
     if not found:
@@ -152,6 +154,22 @@ def merge_rankings(*parts: dict) -> list[tuple[str, float, int, float]]:
     return sorted(((k, *v) for k, v in best.items()), key=lambda r: -r[1])
 
 
+def background_score(hits: Hits, incidents: list[Incident], pad: int) -> float:
+    """Best score among history windows that belong to no labelled incident (0 if none)."""
+    if not len(hits.score):
+        return 0.0
+    ids = map_incidents(hits, incidents, pad)
+    free = np.array([x is None for x in ids], bool)
+    return float(max(0.0, hits.score[free].max())) if free.any() else 0.0
+
+
+def contrast(score: float, background: float, penalty: float, mode: str = "subtract") -> float:
+    bg = max(0.0, background)
+    if mode == "hinge":
+        return score - penalty * max(0.0, bg - score)
+    return score - penalty * bg
+
+
 def find_matches(store, service: str, windows: list[QueryWindow], cfg: EngineConfig,
                  ts_max: int | None = None, exclude=None, top: int = 3) -> dict:
     containers = [c for c in store.searchables() if c is not store.library]
@@ -161,18 +179,22 @@ def find_matches(store, service: str, windows: list[QueryWindow], cfg: EngineCon
     hist = {k: (s, t, p) for k, s, t, p in rank_incidents(hits, incs, cfg.incident_pad_s)}
     ranked = [r for r in merge_rankings(lib, hist) if r[0] in store.incidents]
     loose = unlabelled_clusters(hits, incs, cfg.incident_pad_s)
+    bg = background_score(hits, incs, cfg.incident_pad_s)
     matches = []
-    for inc_id, score, ts, peak in ranked[:top]:
+    for inc_id, raw, ts, peak in ranked[:top]:
         inc = store.incidents[inc_id]
+        score = contrast(raw, bg, cfg.background_penalty, cfg.background_mode)
         matches.append({"incident": inc_id, "title": inc.title, "url": inc.url, "service": inc.service,
-                        "score": round(score, 4), "matched_at": ts, "peak_z": round(peak, 2),
-                        "above_threshold": score >= cfg.threshold})
+                        "score": round(score, 4), "raw_score": round(raw, 4), "matched_at": ts,
+                        "peak_z": round(peak, 2), "above_threshold": score >= cfg.threshold})
     best = matches[0]["score"] if matches else 0.0
     return {
         "service": service,
         "at": windows[0].ts if windows else None,
         "best_score": best,
+        "background_score": round(bg, 4),
         "novel": best < cfg.threshold,
         "matches": matches,
-        "unlabelled": [{"service": s, "at": t, "score": round(sc, 4)} for s, t, sc in loose[:top] if sc >= cfg.threshold],
+        "unlabelled": [{"service": s, "at": t, "score": round(sc, 4)} for s, t, sc in loose[:top]
+                       if sc >= cfg.unlabelled_min_score],
     }

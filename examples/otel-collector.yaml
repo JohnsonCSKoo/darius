@@ -1,0 +1,29 @@
+# OpenTelemetry Collector: send metrics and logs to darius over OTLP/HTTP.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+      http:
+
+processors:
+  batch:
+    timeout: 5s
+
+exporters:
+  otlphttp/darius:
+    metrics_endpoint: http://darius:8090/otlp/v1/metrics
+    logs_endpoint: http://darius:8090/otlp/v1/logs
+    encoding: json                    # or proto, with `pip install opentelemetry-proto` on the darius side
+    headers:
+      Authorization: "Bearer ${env:DARIUS_API_TOKEN}"
+
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlphttp/darius]
+    logs:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlphttp/darius]

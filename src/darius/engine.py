@@ -13,12 +13,13 @@ from __future__ import annotations
 
 import json
 import threading
+import time
 from collections import Counter, deque
 from pathlib import Path
 
 import numpy as np
 
-from .config import DAY_S, N_ROLES, ROLES, STEP_S, STRIDE_STEPS, WINDOW_STEPS, EngineConfig
+from .config import DAY_S, N_ROLES, ROLES, STEP_S, STRIDE_S, STRIDE_STEPS, WINDOW_STEPS, EngineConfig
 from .featurize import LogTemplater, StreamingBaseline, StreamingLogVectorizer, metric_vector
 from .query import QueryWindow, find_matches
 from .store import Incident, Store
@@ -59,7 +60,13 @@ class Engine:
         self.state: dict[str, _ServiceState] = {}
         self.lock = threading.RLock()
         self._last_day: int | None = None
+        self._calibrating = threading.Lock()
+        self.calibration: dict = {"threshold": self.cfg.threshold, "source": "default"}
         self._load_log_state()
+        cal = self.root / "calibration.json"
+        if self.cfg.auto_threshold and cal.exists():
+            self.calibration = json.loads(cal.read_text())
+            self.cfg.threshold = float(self.calibration["threshold"])
 
     # ---------------------------------------------------------------- state io
     def _load_log_state(self):
@@ -179,6 +186,7 @@ class Engine:
         if self._last_day is not None and day > self._last_day:
             self.store.seal(st.step)
             self.store.compact(st.step)
+            self._recalibrate_async()
         self._last_day = day if self._last_day is None else max(self._last_day, day)
 
     # ---------------------------------------------------------------- query
@@ -196,8 +204,84 @@ class Engine:
                                 ts_max=now - self.cfg.extra.get("recent_exclude_s", 900),
                                 exclude=(service, now - self.cfg.extra.get("self_exclude_s", 6 * 3600), now))
 
-    def label(self, inc: Incident) -> int:
+    def label(self, inc: Incident, calibrate: bool = True) -> int:
         with self.lock:
             n = self.store.label(inc)
             self.store.checkpoint()
-            return n
+        if calibrate:
+            self._recalibrate_async()
+        return n
+
+    # ---------------------------------------------------------------- calibration
+    def _recalibrate_async(self):
+        if self.cfg.auto_threshold and self.store.incidents:
+            threading.Thread(target=self.calibrate, kwargs={"blocking": False}, daemon=True,
+                             name="darius-calibrate").start()
+
+    def _normal_samples(self, n: int, rng, anomalous: bool = True) -> list[tuple[str, list[QueryWindow]]]:
+        """Up to n random stored windows (with their two predecessors) outside every
+        labelled incident. anomalous=True keeps only windows with peak |z| >= 3, the kind
+        of window an alert fires on (deploys, surges, unlabelled oddities); otherwise
+        quiet windows (peak < 3)."""
+        pad = self.cfg.incident_pad_s
+        pools = []
+        with self.store.lock:
+            segs = [s for v in self.store.segments.values() for s in v]
+            segs += [h.segment(svc) for svc, h in self.store.hot.items() if h.ts]
+        for seg in segs:
+            if len(seg) < 3:
+                continue
+            ts = seg.ts
+            rows = np.arange(2, len(seg))
+            ok = (ts[rows] - ts[rows - 2]) == 2 * STRIDE_S
+            pk = seg.peak(rows)
+            ok &= (pk >= 3.0) if anomalous else (pk < 3.0)
+            for inc in self.store.incidents.values():
+                if inc.service == seg.service:
+                    ok &= ~((ts[rows] >= inc.start - 3600) & (ts[rows] <= inc.end + pad + 3600))
+            rows = rows[ok]
+            if len(rows):
+                pools.append((seg, rows))
+        total = sum(len(r) for _, r in pools)
+        if total == 0:
+            return []
+        picks = rng.choice(total, size=min(n, total), replace=False)
+        offsets = np.cumsum([0] + [len(r) for _, r in pools])
+        out = []
+        for p in np.sort(picks):
+            i = int(np.searchsorted(offsets, p, side="right") - 1)
+            seg, rows = pools[i]
+            r = int(rows[p - offsets[i]])
+            m, l = seg.vectors(np.array([r, r - 1, r - 2]))
+            ts = seg.ts
+            out.append((seg.service, [QueryWindow(int(ts[r - k]), m[k], l[k]) for k in range(3)]))
+        return out
+
+    def calibrate(self, seed: int = 0, blocking: bool = True) -> dict:
+        """Set the threshold from this deployment's own unlabelled traffic (see config)."""
+        if not self._calibrating.acquire(blocking=blocking):
+            return self.calibration
+        try:
+            rng = np.random.default_rng(seed)
+            samples = self._normal_samples(self.cfg.calibration_samples, rng, anomalous=True)
+            kind = "anomalous unlabelled windows"
+            if len(samples) < self.cfg.calibration_min_samples:
+                samples = self._normal_samples(self.cfg.calibration_samples, rng, anomalous=False)
+                kind = "quiet windows (too few anomalous ones)"
+            scores = []
+            for svc, wins in samples:
+                t = wins[0].ts
+                res = find_matches(self.store, svc, wins, self.cfg, exclude=(svc, t - 6 * 3600, t + 6 * 3600))
+                if res["matches"]:
+                    scores.append(res["matches"][0]["score"])
+            if len(scores) < self.cfg.calibration_min_samples:
+                return {**self.calibration, "skipped": f"only {len(scores)} normal samples scored"}
+            tau = float(np.quantile(scores, self.cfg.calibration_quantile))
+            self.calibration = {"threshold": tau, "source": "self-calibrated", "sample": kind, "samples": len(scores),
+                                "quantile": self.cfg.calibration_quantile, "incidents": len(self.store.incidents),
+                                "normal_score_median": float(np.median(scores)), "at": int(time.time())}
+            self.cfg.threshold = tau
+            (self.root / "calibration.json").write_text(json.dumps(self.calibration, indent=1))
+            return self.calibration
+        finally:
+            self._calibrating.release()

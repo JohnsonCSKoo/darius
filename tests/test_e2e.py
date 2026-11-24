@@ -68,3 +68,18 @@ def test_separate_metrics_and_logs_requests_land_in_the_same_steps(tmp_path):
         st = eng.state["api"]
         assert st.late_dropped == 0
         assert sum(sum(c.values()) for c in st.log_steps) == 1
+
+
+def test_self_calibration_sets_threshold(tmp_path):
+    ds, svc, events = _scenario()
+    app = create_app(str(tmp_path))
+    with TestClient(app) as client:
+        (s1, e1), _ = events
+        for a in range(0, 2 * 8640, 720):
+            _post_range(client, ds, a, a + 720)
+        client.post("/v1/incidents", json={"id": "INC-1", "service": svc, "start": ds.step_ts(s1),
+                                           "end": ds.step_ts(e1)})
+        cal = client.post("/v1/admin/calibrate").json()
+        assert cal["source"] == "self-calibrated" and cal["samples"] >= 30
+        assert client.get("/v1/stats").json()["calibration"]["threshold"] == cal["threshold"]
+        assert app.state.engine.cfg.threshold == cal["threshold"]
