@@ -137,12 +137,14 @@ def cmd_bench_rcaeval(a):
     for spec in a.systems:
         name, _, path = spec.partition("=")
         systems[name] = Path(path)
-    pen, w, mode = a.penalty, a.w_metrics, a.mode
+    pen, w, mode, v03 = a.penalty, a.w_metrics, a.mode, None
     if a.from_results and Path(a.from_results).exists():
-        chosen = json.loads(Path(a.from_results).read_text())["chosen"]
+        R = json.loads(Path(a.from_results).read_text())
+        chosen = R["chosen"]
         pen, w = chosen["background_penalty"], chosen["w_metrics"]
         mode = chosen.get("background_mode", "subtract")
-    run(systems, Path(a.out), penalty=pen, w_metrics=w, mode=mode)
+        v03 = R.get("v03", {}).get("params")
+    run(systems, Path(a.out), penalty=pen, w_metrics=w, mode=mode, v03_params=v03)
 
 
 def main(argv=None):

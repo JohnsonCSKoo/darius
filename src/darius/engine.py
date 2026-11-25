@@ -171,17 +171,21 @@ class Engine:
         carry = (~has) & (st.stale <= 3)
         vals[carry] = st.last[carry]
         st.last = np.where(has, vals, st.last)
-        st.z.append(st.baseline.z(st.step, vals))
+        zt = st.baseline.z(st.step, vals)
+        st.z.append(zt)
+        self.store.add_z(service, st.step, zt)
         st.log_steps.append(b.logs)
         end_step = st.step // STEP_S
         if len(st.z) == WINDOW_STEPS and (end_step + 1) % STRIDE_STEPS == 0:
-            m, peak = metric_vector(np.stack(st.z))
+            zwin = np.stack(st.z)
+            m, peak = metric_vector(zwin)
             counts = Counter()
             for c in st.log_steps:
                 counts.update(c)
             l = self.logvec.vector(counts)
             self.store.add_window(service, st.step, m, l, peak)
-            st.recent.appendleft(QueryWindow(st.step, m, l))
+            from .rerank import window_size
+            st.recent.appendleft(QueryWindow(st.step, m, l, z=zwin.astype(np.float32), size=float(window_size(zwin))))
         day = st.step // DAY_S
         if self._last_day is not None and day > self._last_day:
             self.store.seal(st.step)

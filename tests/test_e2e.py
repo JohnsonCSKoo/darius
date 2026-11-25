@@ -83,3 +83,26 @@ def test_self_calibration_sets_threshold(tmp_path):
         assert cal["source"] == "self-calibrated" and cal["samples"] >= 30
         assert client.get("/v1/stats").json()["calibration"]["threshold"] == cal["threshold"]
         assert app.state.engine.cfg.threshold == cal["threshold"]
+
+
+def test_hybrid_rerank_and_veto_end_to_end(tmp_path):
+    from darius.config import EngineConfig
+    ds, svc, events = _scenario()
+    for cfg, expect_novel in ((EngineConfig(rerank="euclid", rerank_k=5, rerank_alpha=0.5, threshold=-1.0, auto_threshold=False), False),
+                              (EngineConfig(rerank="dtw", rerank_k=5, rerank_ratio_max=0.0, threshold=-1.0, auto_threshold=False), True)):
+        d = tmp_path / cfg.rerank
+        app = create_app(str(d), cfg=cfg)
+        with TestClient(app) as client:
+            (s1, e1), (s2, e2) = events
+            alert_step = s2 + 30
+            for a in range(0, alert_step + 1, 360):
+                _post_range(client, ds, a, min(a + 360, alert_step + 1))
+                if a <= e1 + 60 < a + 360:
+                    client.post("/v1/incidents", json={"id": "INC-1", "service": svc, "start": ds.step_ts(s1),
+                                                       "end": ds.step_ts(e1)})
+            res = client.post("/v1/query", json={"service": svc}).json()
+            assert res["rerank"] == cfg.rerank
+            assert res["matches"][0]["incident"] == "INC-1"
+            assert "rerank_distance" in res["matches"][0]
+            assert res["novel"] is expect_novel and res["vetoed"] is expect_novel
+            assert app.state.engine.store.stats()["library_ram_bytes_per_window"] > 1500

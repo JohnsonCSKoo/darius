@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ..config import DAY_S, STEP_S, STRIDE_S, EngineConfig
+from ..config import DAY_S, STEP_S, STRIDE_S, V02_SCORING, EngineConfig
 from ..query import QueryWindow, background_score, contrast, rank_incidents, score_library, search_windows
 from ..segments import ExactSegment
 from ..sim import FAULT_TYPES, simulate
@@ -45,8 +45,18 @@ def build_queries(P: Prepared) -> list[dict]:
 
 
 def query_windows(P: Prepared, q: dict, n: int) -> list[QueryWindow]:
+    """Newest first. Window 0 also carries its raw z window and size (v0.3 reranker / magnitude)."""
     svc, row = q["service"], q["row"]
-    return [QueryWindow(int(P.ts[svc][row - i]), P.M[svc][row - i], P.L[svc][row - i]) for i in range(n)]
+    out = [QueryWindow(int(P.ts[svc][row - i]), P.M[svc][row - i], P.L[svc][row - i]) for i in range(n)]
+    out[0].z = zwin_at(P, svc, int(P.end_idx[row]))
+    out[0].size = float(P.M_norm[svc][row])
+    return out
+
+
+def zwin_at(P: Prepared, svc: str, end_step: int) -> np.ndarray:
+    from ..rerank import z_window
+    w = z_window(P.z[svc], end_step)
+    return w if w is not None else np.zeros((30, P.z[svc].shape[1]), np.float32)
 
 
 # ---------------------------------------------------------------------------- methods
@@ -93,14 +103,18 @@ def baseline_scores(b):
 
 
 def build_library(P: Prepared) -> ExactSegment:
-    ts, M, L, pk, svc, ids = [], [], [], [], [], []
+    ts, M, L, pk, svc, ids, zw, mn = [], [], [], [], [], [], [], []
     for inc in P.ds.incidents:
         s = inc["service"]
         rows = np.flatnonzero((P.ts[s] >= inc["start"]) & (P.ts[s] <= inc["end"] + PAD))
         ts.append(P.ts[s][rows]); M.append(P.M[s][rows]); L.append(P.L[s][rows]); pk.append(P.peak[s][rows])
         svc.append(np.full(len(rows), s, dtype=object)); ids.append(np.full(len(rows), inc["id"], dtype=object))
+        zw.append(np.stack([zwin_at(P, s, int(e)) for e in P.end_idx[rows]]) if len(rows) else
+                  np.zeros((0, 30, P.z[s].shape[1]), np.float32))
+        mn.append(P.M_norm[s][rows])
     return ExactSegment(np.concatenate(ts), np.concatenate(M), np.concatenate(L), np.concatenate(pk),
-                        services=np.concatenate(svc), incident=np.concatenate(ids))
+                        services=np.concatenate(svc), incident=np.concatenate(ids),
+                        zwin=np.concatenate(zw), mnorm=np.concatenate(mn))
 
 
 # ---------------------------------------------------------------------------- scoring
@@ -513,7 +527,7 @@ def main(days=14, services=10, per_type=10, seed=42, dev_seed=7, out="results", 
         log("[dev] tuning fusion weight and background penalty")
         grid = {}
         for w in W_GRID:
-            cfg = EngineConfig(w_metrics=w)
+            cfg = EngineConfig(**V02_SCORING, w_metrics=w)
             outs, _ = collect(darius_full(dev.lib, dev.tiered, cfg, 3), dev.P, dev.queries)
             for mode in MODES:
                 for pen in PENALTY_GRID:
@@ -530,7 +544,7 @@ def main(days=14, services=10, per_type=10, seed=42, dev_seed=7, out="results", 
         results["dev_grid"] = list(grid.values())
         results["chosen"] = {"w_metrics": w_star, "background_penalty": pen_star, "background_mode": mode_star,
                              "threshold": best["tau_own_p10"]}
-        cfg_star = EngineConfig(w_metrics=w_star, background_penalty=pen_star, background_mode=mode_star)
+        cfg_star = EngineConfig(**V02_SCORING, w_metrics=w_star, background_penalty=pen_star, background_mode=mode_star)
 
         # ------------------------------------------------ methods: tau from dev, scored on test
         def variants(S: Split):
@@ -539,8 +553,8 @@ def main(days=14, services=10, per_type=10, seed=42, dev_seed=7, out="results", 
                 "darius": (darius_full(S.lib, S.tiered, cfg_star, 3), pen_star),
                 "darius, no background contrast": (darius_full(S.lib, S.tiered, cfg_star, 3), 0.0),
                 "darius, single window": (darius_full(S.lib, S.exact, cfg_star, 1), pen_star),
-                "darius, metrics only": (darius_full(S.lib, S.exact, EngineConfig(w_metrics=1.0), 3), pen_star),
-                "darius, logs only": (darius_full(S.lib, S.exact, EngineConfig(w_metrics=0.0), 3), pen_star),
+                "darius, metrics only": (darius_full(S.lib, S.exact, EngineConfig(**V02_SCORING, w_metrics=1.0), 3), pen_star),
+                "darius, logs only": (darius_full(S.lib, S.exact, EngineConfig(**V02_SCORING, w_metrics=0.0), 3), pen_star),
                 "darius, soft norm floor (25 / 3)": (on(P_soft, darius_full(build_library(P_soft),
                                                      exact_containers(P_soft), cfg_star, 3)), pen_star),
                 "MASS (matrix profile)": (baseline_scores(MassBaseline(S.P, S.ds.incidents, PAD)), 0.0),
@@ -562,6 +576,10 @@ def main(days=14, services=10, per_type=10, seed=42, dev_seed=7, out="results", 
             res = _latency(score_method(test.P, test.queries, outs, pen, tau=dev_tau[name], mode=mode_star), lat)
             _logres(name, res)
             results["methods"][name] = res
+
+        from .hybrid import run_stage
+        results["v03"] = run_stage(dev, test, w_star, pen_star, mode_star)
+        (out / "results.json").write_text(json.dumps(results, indent=1, default=float))
 
         log("[test] history-only retrieval: compression effect")
         results["history_only"] = {}

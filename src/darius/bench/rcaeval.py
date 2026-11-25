@@ -30,7 +30,7 @@ from pathlib import Path
 import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 
-from ..config import LOG_DIM, N_ROLES, ROLES, STEP_S, STRIDE_STEPS, WINDOW_STEPS, Z_CLIP, EngineConfig
+from ..config import LOG_DIM, N_ROLES, ROLES, STEP_S, STRIDE_STEPS, V02_SCORING, WINDOW_STEPS, Z_CLIP, EngineConfig
 from ..featurize import (LogTemplater, _scale, hash_matrix, idf_from_df, log_vectors, metric_vectors,
                          window_counts)
 from ..query import QueryWindow, contrast, score_library, search_windows
@@ -248,18 +248,19 @@ def featurize_cases(cases: list[Case], step_cids: dict | None = None) -> Featuri
         for key in per:
             per[key][2] = np.zeros((len(per[key][0]), LOG_DIM), np.float32)
 
-    lib_parts, bg_parts, raw_lib, z_lib, queries, raw_q, z_q = [], [], [], [], {}, {}, {}
+    lib_parts, bg_parts, raw_lib, z_lib, queries, raw_q, z_q, z_bg = [], [], [], [], {}, {}, {}, []
     for c in cases:
         end_idx = end_idx_of[c.id]
         for svc, (ts, M, L, peak, z, raw) in ((s, per[(c.id, s)]) for s in c.series):
             pre = ts < c.inject - 60
+            zv = sliding_window_view(z, (WINDOW_STEPS, N_ROLES))[:, 0]
             bg_parts.append((ts[pre], M[pre], L[pre], peak[pre], np.full(pre.sum(), svc, dtype=object)))
+            z_bg.append(zv[end_idx[pre] - (WINDOW_STEPS - 1)])
             if svc != c.service:
                 continue
             post = ts >= c.inject + 60
             lib_parts.append((ts[post], M[post], L[post], peak[post], np.full(post.sum(), svc, dtype=object),
                               np.full(post.sum(), c.id, dtype=object)))
-            zv = sliding_window_view(z, (WINDOW_STEPS, N_ROLES))[:, 0]
             rv = sliding_window_view(np.nan_to_num(raw), (WINDOW_STEPS, N_ROLES))[:, 0]
             raw_lib.append(rv[end_idx[post] - (WINDOW_STEPS - 1)]); z_lib.append(zv[end_idx[post] - (WINDOW_STEPS - 1)])
             q = {}
@@ -277,7 +278,10 @@ def featurize_cases(cases: list[Case], step_cids: dict | None = None) -> Featuri
     order = np.lexsort((cat(lib_parts, 0), cat(lib_parts, 4).astype(str)))
     raw_lib = np.concatenate(raw_lib)[order]; z_lib = np.concatenate(z_lib)[order]
     bg = ExactSegment(cat(bg_parts, 0), cat(bg_parts, 1), cat(bg_parts, 2), cat(bg_parts, 3), services=cat(bg_parts, 4))
-    return Featurized(cases, lib, bg, queries, raw_lib, z_lib, raw_q, z_q, has_logs, step_cids)
+    border = np.lexsort((cat(bg_parts, 0), cat(bg_parts, 4).astype(str)))
+    F = Featurized(cases, lib, bg, queries, raw_lib, z_lib, raw_q, z_q, has_logs, step_cids)
+    F.z_bg = np.concatenate(z_bg)[border].astype(np.float32)       # aligned with bg rows
+    return F
 
 
 # ---------------------------------------------------------------------------- methods
@@ -399,15 +403,15 @@ def evaluate(F: Featurized, fn, penalty: float = 0.0, tau: float | None = None, 
 
 
 def methods_for(F: Featurized, penalty: float, w_metrics: float, F_v01: Featurized | None = None) -> dict:
-    cfg = EngineConfig(w_metrics=w_metrics)
+    cfg = EngineConfig(**V02_SCORING, w_metrics=w_metrics)
     m = {
         "darius": (run_darius(F, cfg, 3), penalty),
         "darius, no background contrast": (run_darius(F, cfg, 3), 0.0),
         "darius, single window": (run_darius(F, cfg, 1), penalty),
     }
     if F.has_logs:
-        m["darius, metrics only"] = (run_darius(F, EngineConfig(w_metrics=1.0), 3), penalty)
-        m["darius, logs only"] = (run_darius(F, EngineConfig(w_metrics=0.0), 3), penalty)
+        m["darius, metrics only"] = (run_darius(F, EngineConfig(**V02_SCORING, w_metrics=1.0), 3), penalty)
+        m["darius, logs only"] = (run_darius(F, EngineConfig(**V02_SCORING, w_metrics=0.0), 3), penalty)
     if F_v01 is not None:
         m["darius, delta weight 1.0 (v0.1 features)"] = (run_darius(F_v01, cfg, 3), penalty)
     m["MASS (matrix profile)"] = (run_mass(F), 0.0)
@@ -415,7 +419,8 @@ def methods_for(F: Featurized, penalty: float, w_metrics: float, F_v01: Featuriz
     return m
 
 
-def run(systems: dict[str, Path], out: Path, penalty: float, w_metrics: float, mode: str = "subtract") -> dict:
+def run(systems: dict[str, Path], out: Path, penalty: float, w_metrics: float, mode: str = "subtract",
+        v03_params: dict | None = None) -> dict:
     """systems: name -> directory. Thresholds transfer pairwise (each system's tau comes
     from the next system in the list)."""
     feats, F_v01 = {}, {}
@@ -452,6 +457,15 @@ def run(systems: dict[str, Path], out: Path, penalty: float, w_metrics: float, m
         results["systems"][name] = {"cases": len(F.cases), "has_logs": F.has_logs, "tau_from": donor,
                                     "faults": sorted({c.fault for c in F.cases}),
                                     "services": sorted({c.service for c in F.cases}), "methods": res}
+    if v03_params:
+        from .rcaeval_v3 import run_systems, variants_from
+        log("v0.3 variants")
+        v3 = run_systems(feats, variants_from(v03_params), w_metrics)
+        for name, res in v3.items():
+            results["systems"][name]["v03"] = res
+            for v, r in res.items():
+                log(f"[{name}] v0.3 {v}: R@1={r['recall@1']:.3f} R@5={r['recall@5']:.3f} xsvc={r['cross_service_recall@1']:.3f} "
+                    f"AUROC={r['open_set_auroc']:.3f} look(own)={r['lookalike_pass@own_tau']:.2f} p99={r['query_ms_p99']:.0f}ms")
     out.mkdir(parents=True, exist_ok=True)
     (out / "rcaeval.json").write_text(json.dumps(results, indent=1, default=float))
     write_report(results, out / "rcaeval.md")
@@ -480,6 +494,16 @@ def write_report(R: dict, path: Path):
         lines.append(_table(["Method", "R@1", "R@5", "MRR", "Cross-svc R@1", "Cross-svc R@5", "Open-set AUROC",
                              "Look-alikes pass (own tau)", "Repeats pass (transferred tau)",
                              "Look-alikes pass (transferred tau)", "p50 ms"], rows))
+        if S.get("v03"):
+            lines += ["", f"### {name}: v0.3 variants (parameters from the synthetic dev split)", ""]
+            rows = [[n, _f(m["recall@1"]), _f(m["recall@5"]), _f(m["mrr"]), _f(m["cross_service_recall@1"]),
+                     _f(m["open_set_auroc"]), _f(m["lookalike_pass@own_tau"], 2), _f(m["novel_pass@own_tau"], 2),
+                     _f(m["repeat_pass@tau"], 2), _f(m["lookalike_pass@tau"], 2), _f(m["query_ms_p50"], 1),
+                     _f(m["query_ms_p99"], 1), _f(m["library_bytes_per_window"], 0)] for n, m in S["v03"].items()]
+            lines.append(_table(["Variant", "R@1", "R@5", "MRR", "Cross-svc R@1", "Open-set AUROC",
+                                 "Look-alikes pass (own tau)", "New faults pass (own tau)",
+                                 "Repeats pass (transferred tau)", "Look-alikes pass (transferred tau)",
+                                 "p50 ms", "p99 ms", "Library B/window"], rows))
         lines += ["", "Own tau = this system's p10 repeat score (90% of repeats pass by construction). Transferred "
                   "tau = the other system's; it shows whether one threshold works across deployments.",
                   "Look-alike queries need 6 minutes of pre-injection data (three 5-minute windows 30 s apart); "

@@ -127,7 +127,7 @@ class _Base:
 class ExactSegment(_Base):
     """Rows sorted by (service, ts) so one service's windows are contiguous for chain()."""
 
-    def __init__(self, ts, M, L, peak, service=None, services=None, incident=None):
+    def __init__(self, ts, M, L, peak, service=None, services=None, incident=None, zwin=None, mnorm=None):
         if services is not None and len(services):
             order = np.lexsort((np.asarray(ts), np.asarray(services).astype(str)))
         else:
@@ -139,6 +139,10 @@ class ExactSegment(_Base):
         self.service = service
         self.services = None if services is None else np.asarray(services, dtype=object)[order]
         self.incident = None if incident is None else np.asarray(incident)[order]
+        # v0.3 incident library extras: raw z-score windows (fp16, for the reranker) and the
+        # pre-normalisation metric norm (fp16, for the magnitude term)
+        self.zwin = None if zwin is None else np.asarray(zwin, np.float16)[order]
+        self.mnorm = None if mnorm is None else np.asarray(mnorm, np.float16)[order]
 
     def vectors(self, rows):
         return self.M[rows], self.L[rows]
@@ -160,7 +164,8 @@ class ExactSegment(_Base):
         return rows, s[rows].astype(np.float32)
 
     def ram_bytes(self) -> int:
-        return self.M.nbytes + self.L.nbytes + self.ts.nbytes + self._peak.nbytes
+        extra = sum(a.nbytes for a in (self.zwin, self.mnorm) if a is not None)
+        return self.M.nbytes + self.L.nbytes + self.ts.nbytes + self._peak.nbytes + extra
 
 
 class RaBitQSegment(_Base):

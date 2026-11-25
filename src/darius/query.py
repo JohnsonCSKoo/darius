@@ -16,6 +16,8 @@ class QueryWindow:
     ts: int
     m: np.ndarray
     l: np.ndarray
+    z: np.ndarray | None = None       # (30, R) raw z-scores (reranker)
+    size: float | None = None         # pre-normalisation metric norm (magnitude term)
 
 
 @dataclass
@@ -134,6 +136,10 @@ def score_library(library, windows: list[QueryWindow], cfg: EngineConfig, ts_max
         m, l = library.vectors(rows)
         from .segments import fuse
         s = fuse(m @ qms[0], l @ qls[0], qls[0], cfg.w_metrics)
+    beta = getattr(cfg, "magnitude_beta", 0.0)
+    if beta > 0 and windows[0].size is not None and getattr(library, "mnorm", None) is not None:
+        from .rerank import apply_magnitude, magnitude_factor
+        s = apply_magnitude(s, magnitude_factor(windows[0].size, library.mnorm[rows].astype(np.float32), beta))
     inc = np.asarray(library.incident)[rows]
     order = np.argsort(-s, kind="stable")
     out: dict[str, tuple[float, int, float]] = {}
@@ -170,6 +176,29 @@ def contrast(score: float, background: float, penalty: float, mode: str = "subtr
     return score - penalty * bg
 
 
+def rerank_distances(library, qz: np.ndarray, kind: str, band: int, candidates, ts_max=None, exclude=None) -> dict:
+    """Best-window reranker distance for each candidate incident in the library."""
+    from .rerank import distances, per_incident_min
+    if library is None or getattr(library, "zwin", None) is None or not len(library):
+        return {}
+    mask = library.ts_mask(ts_max, exclude)
+    inc = np.asarray(library.incident)
+    sel = np.isin(inc, list(candidates))
+    if mask is not None:
+        sel &= mask
+    rows = np.flatnonzero(sel)
+    if not len(rows):
+        return {}
+    d = distances(kind, qz, library.zwin[rows].astype(np.float32), band)
+    return per_incident_min(d, inc[rows])
+
+
+def hybrid_params(cfg: EngineConfig):
+    from .rerank import HybridParams
+    return HybridParams(penalty=cfg.background_penalty, mode=cfg.background_mode, rerank=cfg.rerank,
+                        k=cfg.rerank_k, alpha=cfg.rerank_alpha, c=cfg.rerank_rrf_c, ratio_max=cfg.rerank_ratio_max)
+
+
 def find_matches(store, service: str, windows: list[QueryWindow], cfg: EngineConfig,
                  ts_max: int | None = None, exclude=None, top: int = 3) -> dict:
     containers = [c for c in store.searchables() if c is not store.library]
@@ -180,20 +209,45 @@ def find_matches(store, service: str, windows: list[QueryWindow], cfg: EngineCon
     ranked = [r for r in merge_rankings(lib, hist) if r[0] in store.incidents]
     loose = unlabelled_clusters(hits, incs, cfg.incident_pad_s)
     bg = background_score(hits, incs, cfg.incident_pad_s)
+    info = {r[0]: r[1:] for r in ranked}
+    raw_scores = {k: v[0] for k, v in info.items()}
+    p = hybrid_params(cfg)
+    rr, rr_bg = None, None
+    qz = windows[0].z if windows else None
+    if p.rerank != "none" and qz is not None:
+        shortlist = sorted(raw_scores, key=lambda k: -raw_scores[k])[: p.k]
+        rr = rerank_distances(store.library, qz, p.rerank, cfg.rerank_band, shortlist, ts_max, exclude)
+        if np.isfinite(p.ratio_max):
+            from .rerank import distances
+            ids = map_incidents(hits, incs, cfg.incident_pad_s)
+            zs = [store.z_window(s, int(t)) for s, t, i in zip(hits.service, hits.ts, ids) if i is None]
+            zs = [z for z in zs if z is not None]
+            if zs:
+                rr_bg = float(distances(p.rerank, qz, np.stack(zs), cfg.rerank_band).min())
+    from .rerank import decide_and_rank
+    order, decision, vetoed = decide_and_rank(raw_scores, bg, set(raw_scores), p, rr, rr_bg)
+    gate = decision >= cfg.threshold and not vetoed
     matches = []
-    for inc_id, raw, ts, peak in ranked[:top]:
+    for i, inc_id in enumerate(order[:top]):
         inc = store.incidents[inc_id]
+        raw, ts, peak = info[inc_id]
         score = contrast(raw, bg, cfg.background_penalty, cfg.background_mode)
-        matches.append({"incident": inc_id, "title": inc.title, "url": inc.url, "service": inc.service,
-                        "score": round(score, 4), "raw_score": round(raw, 4), "matched_at": ts,
-                        "peak_z": round(peak, 2), "above_threshold": score >= cfg.threshold})
-    best = matches[0]["score"] if matches else 0.0
+        m = {"incident": inc_id, "title": inc.title, "url": inc.url, "service": inc.service,
+             "score": round(score, 4), "raw_score": round(raw, 4), "matched_at": ts, "peak_z": round(peak, 2),
+             "above_threshold": bool(gate and (i < p.k if p.rerank != "none" else score >= cfg.threshold))}
+        if rr is not None and inc_id in rr:
+            m["rerank_distance"] = round(float(rr[inc_id]), 3)
+        matches.append(m)
+    best = float(decision) if order else 0.0
     return {
         "service": service,
         "at": windows[0].ts if windows else None,
-        "best_score": best,
+        "best_score": round(best, 4),
         "background_score": round(bg, 4),
-        "novel": best < cfg.threshold,
+        "novel": not gate,
+        "rerank": p.rerank,
+        "vetoed": bool(vetoed),
+        "history_distance": None if rr_bg is None else round(rr_bg, 3),
         "matches": matches,
         "unlabelled": [{"service": s, "at": t, "score": round(sc, 4)} for s, t, sc in loose[:top]
                        if sc >= cfg.unlabelled_min_score],

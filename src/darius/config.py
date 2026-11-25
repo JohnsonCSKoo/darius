@@ -46,6 +46,15 @@ class EngineConfig:
     # the incident library and set threshold to their `calibration_quantile`, so roughly
     # (1 - quantile) of such events would be called a repeat. Runs after labelling and at
     # each daily seal; the static threshold above is only the fallback.
+    # v0.3 hybrid (darius gates, a magnitude-aware reranker orders the shortlist); see rerank.py.
+    # Defaults = the variant chosen on the synthetic dev split (results/report.md, v0.3 section).
+    rerank: str = "euclid"          # none | dtw | euclid
+    rerank_k: int = 5               # shortlist size
+    rerank_alpha: float = 0.75      # rank-fusion weight on darius's order
+    rerank_rrf_c: float = 1.0       # rank-fusion offset: score = alpha/(c+rank) + (1-alpha)/(c+rank')
+    rerank_band: int = 3            # DTW Sakoe-Chiba band
+    rerank_ratio_max: float = 1.25  # extra B: veto when d(best incident)/d(nearest history) exceeds this (inf = off)
+    magnitude_beta: float = 0.1     # extra A: x exp(-beta |log(size_alert / size_incident)|) (0 = off)
     auto_threshold: bool = True
     calibration_quantile: float = 0.95
     calibration_samples: int = 200
@@ -63,3 +72,8 @@ class EngineConfig:
     thin_normal_every: int = 3      # cold tier keeps 1 in 3 windows whose peak |z| < 3
     seed: int = 7
     extra: dict = field(default_factory=dict)
+
+
+# Scoring knobs as they were in v0.2 (no magnitude term, no reranker, no veto). The
+# benchmarks use this so the "v0.2" rows stay reproducible after v0.3 defaults changed.
+V02_SCORING = {"magnitude_beta": 0.0, "rerank": "none", "rerank_ratio_max": float("inf")}

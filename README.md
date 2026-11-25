@@ -4,7 +4,7 @@ When an alert fires, darius answers one question: has this failure happened befo
 
 It embeds 5-minute windows of service metrics and log templates as vectors and keeps months of history as 1-bit RaBitQ codes (about 60 B of RAM per window). It compares the failure against labelled incidents and against normal history, then attaches the closest past incident to the Alertmanager notification, or says it looks new.
 
-**Status: v0.2 prototype, benchmarked on synthetic data and on real fault-injection recordings (RCAEval).** It works end to end, but real-data accuracy is moderate on harder systems. Read [docs/findings.md](docs/findings.md) before relying on it.
+**Status: v0.3 prototype, benchmarked on synthetic data and on real fault-injection recordings (RCAEval).** It works end to end. On real data it reliably rejects normal traffic, but its top-1 match is right only 58–96% of the time, and it does not yet tell a new fault type from a known one. Read [docs/findings.md](docs/findings.md) before relying on it.
 
 ```
 [FIRING] checkout-api ServiceDegraded
@@ -14,7 +14,7 @@ darius  0.49  INC-008  network delay  cart  2026-01-06 11:01 UTC  https://runboo
         (similarity; normal history scores 0.41)
 ```
 
-That is `darius demo` output: a 3-service, 4-day replay. The first line is the earlier occurrence of the same fault on a different service. In the same demo, a benign deploy on day 1 is still reported as `bad deploy` (a bad deploy starts exactly like a deploy), because after one day darius has not yet seen enough routine deploys to discount them.
+That is `darius demo` output: a 3-service, 4-day replay. The first line is the earlier occurrence of the same fault on a different service. In the same demo, a benign deploy on day 1 gets "no confident match" (closest: `bad deploy`, below threshold). v0.2 reported it as a `bad deploy` repeat; the v0.3 magnitude term and ratio veto reject it.
 
 ## Quick start
 
@@ -25,7 +25,7 @@ pip install -e ".[fast,dev,bench]"                 # fast = numba scan kernel (o
 darius demo                                        # replay a simulated fleet, label incidents, fire alerts
 darius serve --data ./data --port 8090             # HTTP API (set DARIUS_API_TOKEN to require auth)
 darius bench --out results                         # synthetic dev/test benchmark, ~25 min
-pytest                                             # 22 tests
+pytest                                             # 32 tests
 ```
 
 Docker: `docker build -t darius . && docker run -p 8090:8090 -v $PWD/data:/data -e DARIUS_API_TOKEN=... darius`.
@@ -51,49 +51,54 @@ logs ----> Drain3 templates (hosts/IPs/IDs masked) -> TF-IDF counts -> hashed 12
    hot tier (exact) -> daily RaBitQ segments -> weekly (thinned) -> dropped at retention
    incident library (labelled windows, exact, permanent)
                  |
-alert -> last 3 windows -> library score per incident (fused 0.5 metrics / 0.5 logs)
+alert -> last 3 windows -> library score per incident (fused 0.5 metrics / 0.5 logs, x magnitude term)
       -> minus best score against unlabelled history (one FlatView scan over all segments)
-      -> self-calibrated threshold -> Slack / annotations / JSON
+      -> gate: self-calibrated threshold (+ ratio veto)          -> "looks new"
+      -> rerank darius's top 5 on raw z windows, rank fusion     -> Slack / annotations / JSON
 ```
 
 - **Background contrast:** a failure shape that normal history is full of, such as traffic surges or quiet periods, is not evidence of a repeat. The incident score is reduced by the best match in unlabelled history.
 - **Self-calibrated threshold:** darius scores about 200 of its own anomalous-but-unlabelled windows (peak |z| ≥ 3) and sets the threshold at their 95th percentile. It recalibrates after each label and at each daily seal (`POST /v1/admin/calibrate` forces a run). One fixed threshold does not transfer between deployments; see findings.
+- **v0.3 hybrid** (each part is a config switch; defaults were chosen on the synthetic dev split):
+  - **Magnitude term** (`magnitude_beta = 0.1`): penalizes an incident whose window is much bigger or smaller than the alert's.
+  - **Shortlist rerank** (`rerank = "euclid"`, K = 5): re-orders darius's top 5 by distance on raw z-score windows. With the dev-chosen fusion weights it never changes the top-1; see findings.
+  - **Ratio veto** (`rerank_ratio_max = 1.25`): turns a match into "looks new" when the alert sits closer to unlabelled normal history than to the best incident.
 - **Storage:**
   - Segments under 20k windows are flat and zero-centred, so a single lookup table covers every segment. A numba kernel scans them all at once.
   - RAM per window: 32 B metric code + 16 B log code + four fp16 factors + 4 B uint32 timestamp.
   - Float16 vectors for rerank stay on disk, memory-mapped.
+  - The incident library keeps each window's z-scores for the reranker: 2,030 B per library window, up from 1,548.
+  - A per-step z series on disk (about 48 B per stored window) lets incidents be labelled after their day has been compressed.
 
 ## Benchmarks
 
-**Synthetic** ([report](results/report.md)): 10 services × 14 days, 10 fault types × 10 occurrences, 140 benign look-alikes (deploys, surges, quiet moments). Everything is tuned on a separate dev fleet and scored on the test fleet at the dev threshold.
+Defaults were tuned on a separate synthetic dev fleet; nothing was tuned on the test fleet or on RCAEval.
+- **Synthetic** ([report](results/report.md)): 10 services × 14 days, 10 fault types × 10 occurrences, 140 benign look-alikes (deploys, surges, quiet moments). Thresholds come from dev.
+- **RCAEval** ([RE1](results/rcaeval-re1/rcaeval.md), [RE2](results/rcaeval-re2/rcaeval.md)): real fault injection on microservice demos, leave-one-case-out. Thresholds are each system's own p10 repeat score.
 
-| Method | R@1 | R@5 | Open-set AUROC | Repeats pass τ | Look-alikes pass τ |
-| --- | --- | --- | --- | --- | --- |
-| **darius** | 0.944 | 0.989 | **0.990** | 0.93 | **0.043** |
-| darius, no background contrast | 0.944 | 0.989 | 0.947 | 0.86 | 0.343 |
-| DTW-kNN | 0.933 | 0.956 | 0.912 | 0.91 | 0.436 |
-| Drain3 template-set Jaccard | 0.800 | 0.878 | 0.914 | 0.98 | 0.464 |
-| MASS / matrix profile | 0.644 | 0.889 | 0.661 | 0.86 | 0.750 |
+A hit is relevant when it has the same fault type. Each cell is R@1 / open-set AUROC / look-alikes passing τ.
 
-With the self-calibrated threshold instead of the dev one, 92% of repeats pass, against 1% of held-out look-alikes and 3% of never-labelled fault types.
+| Variant | Synthetic test | RE1-OB (125) | RE1-SS (125) | RE2-SS (90, + logs) |
+| --- | --- | --- | --- | --- |
+| darius v0.2 | 0.944 / 0.990 / 0.043 | 0.952 / 0.710 / 0.00 | 0.672 / 0.577 / n/a | 0.567 / 0.625 / 0.00 |
+| hybrid rerank (DTW or Euclidean) | 0.944 / 0.990 / 0.043 | 0.952 / 0.710 / 0.00 | 0.672 / 0.577 / n/a | 0.567 / 0.625 / 0.00 |
+| extra A: magnitude | 0.956 / 0.989 / 0.021 | 0.960 / 0.721 / 0.00 | 0.704 / 0.582 / n/a | 0.578 / 0.634 / 0.00 |
+| hybrid + B (ratio veto) | 0.944 / 0.983 / 0.007 | 0.952 / 0.714 / 0.00 | 0.672 / 0.577 / n/a | 0.567 / 0.626 / 0.00 |
+| **v0.3 default: hybrid + A + B** | **0.956 / 0.982 / 0.014** | **0.960 / 0.724 / 0.00** | **0.704 / 0.582 / n/a** | **0.578 / 0.634 / 0.00** |
+| DTW-kNN | 0.933 / 0.912 / 0.436 | 0.984 / 0.965 / 0.56 | 0.752 / 0.684 / n/a | 0.656 / 0.607 / 0.98 |
+| DTW-kNN + ratio test | 0.933 / 0.478 / 1.000 | 0.984 / 0.871 / 0.00 | 0.752 / 0.691 / n/a | 0.656 / 0.569 / 0.00 |
+| MASS / matrix profile | 0.644 / 0.661 / 0.750 | 0.544 / 0.550 / 0.14 | 0.512 / 0.646 / n/a | 0.278 / 0.548 / 0.28 |
 
-**RCAEval**: real fault injection on microservice demos ([RE1](results/rcaeval-re1/rcaeval.md), [RE2](results/rcaeval-re2/rcaeval.md)). Leave-one-case-out; a hit is relevant when it has the same fault type. "Cross-svc" ignores cases on the query's own service. Look-alikes are normal pre-injection windows.
-
-| System (cases) | Method | R@1 | R@5 | Cross-svc R@1 | Open-set AUROC | Look-alikes pass own τ |
-| --- | --- | --- | --- | --- | --- | --- |
-| RE1-OB (125, metrics) | darius | 0.952 | 0.984 | 0.840 | 0.710 | 0.00 |
-| | DTW-kNN | 0.984 | 1.000 | 0.880 | 0.965 | 0.56 |
-| RE1-SS (125, metrics) | darius | 0.672 | 0.952 | 0.560 | 0.577 | n/a |
-| | DTW-kNN | 0.752 | 0.936 | 0.608 | 0.684 | n/a |
-| RE2-SS (90, metrics + logs) | darius | 0.567 | 0.944 | 0.578 | 0.625 | 0.00 |
-| | DTW-kNN | 0.656 | 0.944 | 0.611 | 0.607 | 0.98 |
-| | MASS | 0.278 | 0.644 | 0.311 | 0.548 | 0.28 |
+Notes:
+- **RE1-SS** recordings start too close to injection for look-alike queries.
+- **Default latency:** p99 36 ms (synthetic) and ≤ 17 ms (RCAEval), against 126 ms and 16–69 ms for DTW-kNN.
+- **v0.3 targets:** RE2-SS R@1 ≥ 0.656 is not met. Look-alikes near 0% is met. Open-set AUROC is up on RCAEval but down 0.008 on synthetic. p99 < 100 ms is met. Details in [docs/findings.md](docs/findings.md).
 
 **Engineering:**
 
 | | Result |
 | --- | --- |
-| RAM | 60.3 B/window |
+| RAM | 60.3 B/window of history; 2,030 B per incident-library window |
 | Compression cost | RaBitQ history retrieval matches exact float32 (R@5 0.922 both) |
 | Query p99 at 140 daily segments | 64 ms (164 ms per segment in v0.1) |
 | Nearest-neighbour fidelity | IVF-RaBitQ recall@10 0.958 at 41 B/vec, vs faiss HNSW 0.843 at 1,168 B/vec |
@@ -114,11 +119,18 @@ Details and numbers are in [docs/findings.md](docs/findings.md).
 3. **Thresholds must be calibrated per deployment.** A threshold carried from one system to another passed 2% of repeats, so v0.2 calibrates itself.
 4. **DTW-kNN ranks better on real data but accepts 56–98% of normal look-alikes.** Its advantage is magnitude, not time warping. A magnitude-aware rerank of the top incidents is the clearest next step.
 5. **Logs matter on real data.** Fused metrics + logs reaches R@5 0.944 on RE2-SS, against 0.878 for metrics alone.
+6. **v0.3: the synthetic dev split cannot tune the reranker.**
+   - Dev chose fusion weights under which the reranker never changes the top-1.
+   - Letting DTW fully order darius's top 10 (untuned, run after seeing RCAEval) gives R@1 0.984 / 0.760 / 0.633 on RE1-OB / RE1-SS / RE2-SS. That matches or beats DTW-kNN on RE1 while keeping darius's look-alike rejection.
+   - The next version should tune on a held-out real system.
+7. **v0.3: the magnitude term is a small, consistent gain.** R@1 rises on every test set and synthetic look-alike false matches halve. It costs R@5 on RE2-SS (0.944 → 0.922).
+8. **New vs known is unsolved on real data.** At their own thresholds, 65–87% of never-labelled RCAEval fault types pass as repeats; synthetic data shows only 3–6%.
 
 ## Limitations
 
 - RCAEval recordings are short (12–70 min), so z-scores use each case's pre-injection period instead of the seasonal baseline. Queries use the root-cause service, which is an oracle choice; real alerts often fire on the frontend.
-- On harder systems (Sock Shop, 6 fault types), the top-1 match is the right fault type only 57–67% of the time. The right one is usually in the top 5 (94–95%).
+- On harder systems (Sock Shop, 6 fault types), the top-1 match is the right fault type only 58–70% of the time. The right one is usually in the top 5 (92–95%).
+- darius rejects normal traffic on real data, but most never-labelled fault types still clear the threshold (see findings, v0.3). Treat "matches INC-x" as "looks like an incident of this family", not as proof of the same root cause.
 - RE2 logs were capped at 20 lines per service per 10 s and truncated to 200 characters to keep Drain3 tractable. Production ingest has no such cap yet; add one before pointing a chatty service at it.
 - No exponential histograms (OTLP), no multi-tenant isolation, single process.
 
@@ -130,14 +142,15 @@ src/darius/
   featurize.py   seasonal baseline, metric/log vectors (batch + streaming)
   rabitq.py      IVF + 1-bit RaBitQ, LUT scan (numba kernel when available)
   segments.py    exact and RaBitQ segments, FlatView, temporal chain scoring
-  store.py       hot/daily/weekly tiers, retention, incident library
-  query.py       search, background contrast, incident ranking
+  store.py       hot/daily/weekly tiers, retention, incident library, z-score series
+  query.py       search, background contrast, incident ranking, hybrid gate + rerank
+  rerank.py      DTW/Euclidean distances, magnitude term, rank fusion, ratio veto
   engine.py      streaming ingest with watermarks, self-calibration
   server.py      FastAPI app, auth, OTLP and remote_write receivers
   ingest/        metric-to-role mapping, OTLP and remote_write decoding
   notify.py      Slack text and alert annotations
   sim.py         synthetic fleet + fault injection
-  bench/         synthetic dev/test benchmark, RCAEval harness, diagnostics
+  bench/         synthetic dev/test benchmark (+ v0.3 stage), RCAEval harness (+ v0.3 variants), diagnostics
 docs/            findings, integrations
 examples/        OTel Collector, Prometheus, mapping rules
 results/         reports and raw JSON

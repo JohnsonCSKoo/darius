@@ -10,16 +10,16 @@ Chosen on dev: `w_metrics = 0.5`, `background_mode = subtract`, `background_pena
 
 | Method | R@1 | R@5 | MRR | Open-set AUROC | Repeats pass tau | Look-alikes pass tau | New failures pass tau | p50 ms | p99 ms |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| darius | 0.944 | 0.989 | 0.968 | 0.990 | 0.93 | 0.043 | 0.060 | 49.6 | 74.7 |
-| darius, no background contrast | 0.944 | 0.989 | 0.968 | 0.947 | 0.86 | 0.343 | 0.060 | 53.0 | 77.1 |
-| darius, single window | 0.967 | 0.989 | 0.979 | 0.990 | 0.92 | 0.029 | 0.060 | 41.6 | 52.2 |
-| darius, metrics only | 0.867 | 0.956 | 0.907 | 0.954 | 0.92 | 0.129 | 0.220 | 48.5 | 64.7 |
-| darius, logs only | 0.856 | 0.933 | 0.890 | 0.968 | 0.82 | 0.014 | 0.040 | 48.5 | 76.2 |
-| darius, soft norm floor (25 / 3) | 0.922 | 0.967 | 0.942 | 0.990 | 0.93 | 0.236 | 0.060 | 50.8 | 64.9 |
-| MASS (matrix profile) | 0.644 | 0.889 | 0.744 | 0.661 | 0.86 | 0.750 | 0.680 | 299.6 | 351.2 |
-| Template-set Jaccard | 0.800 | 0.878 | 0.837 | 0.914 | 0.98 | 0.464 | 0.470 | 60.0 | 74.0 |
-| MinHash LSH | 0.800 | 0.889 | 0.836 | 0.911 | 0.92 | 0.450 | 0.300 | 149.4 | 171.6 |
-| DTW-kNN | 0.933 | 0.956 | 0.947 | 0.912 | 0.91 | 0.436 | 0.250 | 46.8 | 85.5 |
+| darius | 0.944 | 0.989 | 0.968 | 0.990 | 0.93 | 0.043 | 0.060 | 28.6 | 40.5 |
+| darius, no background contrast | 0.944 | 0.989 | 0.968 | 0.947 | 0.86 | 0.343 | 0.060 | 28.4 | 40.7 |
+| darius, single window | 0.967 | 0.989 | 0.979 | 0.990 | 0.92 | 0.029 | 0.060 | 16.5 | 20.4 |
+| darius, metrics only | 0.867 | 0.956 | 0.907 | 0.954 | 0.92 | 0.129 | 0.220 | 21.9 | 33.3 |
+| darius, logs only | 0.856 | 0.933 | 0.890 | 0.968 | 0.82 | 0.014 | 0.040 | 21.1 | 27.7 |
+| darius, soft norm floor (25 / 3) | 0.922 | 0.967 | 0.942 | 0.990 | 0.93 | 0.236 | 0.060 | 21.2 | 27.4 |
+| MASS (matrix profile) | 0.644 | 0.889 | 0.744 | 0.661 | 0.86 | 0.750 | 0.680 | 170.3 | 192.0 |
+| Template-set Jaccard | 0.800 | 0.878 | 0.837 | 0.914 | 0.98 | 0.464 | 0.470 | 34.6 | 39.2 |
+| MinHash LSH | 0.800 | 0.889 | 0.836 | 0.911 | 0.92 | 0.450 | 0.300 | 88.9 | 96.9 |
+| DTW-kNN | 0.933 | 0.956 | 0.947 | 0.912 | 0.91 | 0.436 | 0.250 | 39.4 | 71.0 |
 
 - **Repeats pass tau** should be near 0.90 if the dev threshold transfers; lower means test repeats score lower than dev repeats.
 - **Look-alikes / new failures pass tau:** share of benign events and of never-labelled fault types that would be reported as a confident repeat. Lower is better.
@@ -49,6 +49,78 @@ The engine sets its own threshold at the 95% quantile of scores for anomalous (p
 | --- | --- | --- | --- |
 | -0.010 | 0.92 | 0.01 (n=70) | 0.03 |
 
+## v0.3: darius gates, a magnitude-aware reranker orders the shortlist
+
+Every variant keeps the threshold logic of v0.2: tau is the variant's dev 10th-percentile repeat score, applied unchanged to test. The reranker only re-orders darius's top K; extra A changes darius's scores; extra B can only veto (turn a match into 'looks new').
+
+Chosen on dev: reranker `euclid` (DTW: K=5, alpha=0.75, c=1.0; Euclidean: K=5, alpha=0.75, c=1.0), magnitude beta=0.1, ratio_max=1.25. Default variant (best dev objective among variants that keep dev repeat-pass >= 0.88): **everything (hybrid + A + B)**. Without that constraint dev would pick `everything (hybrid + A + B)` with ratio_max=1.0.
+
+| Variant (test) | R@1 | R@5 | MRR | Cross-svc R@1 | Open-set AUROC | Repeats pass tau | Look-alikes pass tau | New failures pass tau | p50 ms | p99 ms | Library B/window |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| darius v0.2 | 0.944 | 0.989 | 0.968 | 0.922 | 0.990 | 0.93 | 0.043 | 0.060 | 23.5 | 33.0 | 1548 |
+| hybrid (DTW) | 0.944 | 0.989 | 0.968 | 0.922 | 0.990 | 0.93 | 0.043 | 0.060 | 26.8 | 40.0 | 2028 |
+| hybrid (Euclidean) | 0.944 | 0.989 | 0.968 | 0.922 | 0.990 | 0.93 | 0.043 | 0.060 | 24.8 | 31.8 | 2028 |
+| extra A: magnitude | 0.956 | 0.989 | 0.973 | 0.933 | 0.989 | 0.92 | 0.021 | 0.050 | 24.6 | 33.9 | 1550 |
+| hybrid (euclid) + A | 0.956 | 0.989 | 0.973 | 0.933 | 0.989 | 0.92 | 0.021 | 0.050 | 24.8 | 33.4 | 2030 |
+| hybrid (euclid) + B | 0.944 | 0.989 | 0.968 | 0.922 | 0.983 | 0.91 | 0.007 | 0.040 | 26.1 | 35.1 | 2028 |
+| everything (hybrid + A + B) | 0.956 | 0.989 | 0.973 | 0.933 | 0.982 | 0.90 | 0.014 | 0.030 | 27.2 | 35.9 | 2030 |
+| DTW-kNN | 0.933 | 0.956 | 0.947 | 0.911 | 0.912 | 0.91 | 0.436 | 0.250 | 60.1 | 125.6 | 2028 |
+| DTW-kNN + ratio test (B alone) | 0.933 | 0.956 | 0.947 | 0.911 | 0.478 | 0.79 | 1.000 | 0.970 | 63.1 | 126.4 | 2028 |
+
+Latency is the full per-alert path (library scan, history search, shortlist rerank on stored z windows, background distances when the veto is on), single thread.
+
+### v0.3 dev grids
+
+| beta (extra A) | Objective | AUROC | Look-alikes pass | MRR |
+| --- | --- | --- | --- | --- |
+| 0.0 | 2.864 | 0.985 | 0.095 | 0.974 |
+| 0.1 | 2.921 | 0.985 | 0.036 | 0.973 |
+| 0.25 | 2.913 | 0.984 | 0.044 | 0.973 |
+| 0.5 | 2.904 | 0.983 | 0.051 | 0.972 |
+| 1.0 | 2.873 | 0.981 | 0.080 | 0.972 |
+| 2.0 | 2.856 | 0.979 | 0.080 | 0.957 |
+
+| ratio_max (extra B) | Objective | AUROC | Look-alikes pass | Repeats pass |
+| --- | --- | --- | --- | --- |
+| inf | 2.866 | 0.985 | 0.095 | 0.90 |
+| 3.0 | 2.861 | 0.980 | 0.095 | 0.90 |
+| 2.0 | 2.865 | 0.977 | 0.088 | 0.90 |
+| 1.5 | 2.893 | 0.983 | 0.066 | 0.90 |
+| 1.25 | 2.934 | 0.980 | 0.022 | 0.89 |
+| 1.0 | 2.960 | 0.984 | 0.000 | 0.81 |
+
+Top reranker settings on dev (dtw, of 60):
+
+| K | alpha | c | MRR | R@1 |
+| --- | --- | --- | --- | --- |
+| 5 | 0.75 | 1.0 | 0.975 | 0.967 |
+| 5 | 0.75 | 5.0 | 0.975 | 0.967 |
+| 40 | 0.75 | 1.0 | 0.975 | 0.967 |
+| 5 | 1.0 | 1.0 | 0.974 | 0.967 |
+| 5 | 1.0 | 5.0 | 0.974 | 0.967 |
+
+Top reranker settings on dev (euclid, of 60):
+
+| K | alpha | c | MRR | R@1 |
+| --- | --- | --- | --- | --- |
+| 5 | 0.75 | 1.0 | 0.976 | 0.967 |
+| 5 | 0.75 | 5.0 | 0.976 | 0.967 |
+| 40 | 0.75 | 1.0 | 0.975 | 0.967 |
+| 10 | 0.75 | 1.0 | 0.974 | 0.967 |
+| 5 | 1.0 | 1.0 | 0.974 | 0.967 |
+
+| Variant (dev) | Objective | MRR | AUROC | Look-alikes pass | Repeats pass |
+| --- | --- | --- | --- | --- | --- |
+| darius v0.2 | 2.864 | 0.974 | 0.985 | 0.095 | 0.90 |
+| hybrid (DTW) | 2.866 | 0.975 | 0.985 | 0.095 | 0.90 |
+| hybrid (Euclidean) | 2.866 | 0.976 | 0.985 | 0.095 | 0.90 |
+| extra A: magnitude | 2.921 | 0.973 | 0.985 | 0.036 | 0.90 |
+| hybrid (euclid) + A | 2.922 | 0.974 | 0.985 | 0.036 | 0.90 |
+| hybrid (euclid) + B | 2.934 | 0.976 | 0.980 | 0.022 | 0.89 |
+| everything (hybrid + A + B) | 2.953 | 0.974 | 0.979 | 0.000 | 0.89 |
+| DTW-kNN | 2.393 | 0.930 | 0.894 | 0.431 | 0.90 |
+| DTW-kNN + ratio test (B alone) | 1.392 | 0.930 | 0.463 | 1.000 | 0.90 |
+
 ## Dev tuning grid
 
 Objective = open-set AUROC + (1 - look-alike pass rate at the dev p10 threshold) + MRR.
@@ -76,8 +148,8 @@ Incidents found only through the global top-200 history windows, no incident lib
 
 | History store | R@1 | R@5 | MRR | Open-set AUROC | p50 ms | p99 ms |
 | --- | --- | --- | --- | --- | --- | --- |
-| exact float32 | 0.911 | 0.922 | 0.917 | 0.940 | 40.0 | 48.5 |
-| tiered RaBitQ (FlatView) + fp16 rerank | 0.911 | 0.922 | 0.917 | 0.942 | 40.3 | 58.7 |
+| exact float32 | 0.911 | 0.922 | 0.917 | 0.940 | 15.4 | 17.4 |
+| tiered RaBitQ (FlatView) + fp16 rerank | 0.911 | 0.922 | 0.917 | 0.942 | 19.9 | 29.2 |
 
 ## Storage (test fleet)
 
@@ -92,14 +164,14 @@ RAM is what search keeps resident: 32 B metric code + 16 B log code + 4 x fp16 f
 
 | Segments | Windows | Mode | p50 ms | p99 ms |
 | --- | --- | --- | --- | --- |
-| 7 | 20151 | per-segment loop | 9.5 | 12.4 |
-| 7 | 20151 | FlatView scan | 6.8 | 7.7 |
-| 30 | 86373 | per-segment loop | 31.0 | 53.1 |
-| 30 | 86373 | FlatView scan | 13.6 | 18.8 |
-| 90 | 259137 | per-segment loop | 85.9 | 107.9 |
-| 90 | 259137 | FlatView scan | 28.1 | 48.1 |
-| 140 | 403110 | per-segment loop | 130.9 | 163.8 |
-| 140 | 403110 | FlatView scan | 43.0 | 64.0 |
+| 7 | 20151 | per-segment loop | 4.1 | 6.3 |
+| 7 | 20151 | FlatView scan | 3.4 | 4.5 |
+| 30 | 86373 | per-segment loop | 14.8 | 20.6 |
+| 30 | 86373 | FlatView scan | 6.1 | 9.6 |
+| 90 | 259137 | per-segment loop | 41.9 | 53.1 |
+| 90 | 259137 | FlatView scan | 13.3 | 21.4 |
+| 140 | 403110 | per-segment loop | 62.4 | 76.1 |
+| 140 | 403110 | FlatView scan | 20.1 | 29.4 |
 
 FlatView scan uses the numba kernel: True.
 
@@ -107,19 +179,19 @@ FlatView scan uses the numba kernel: True.
 
 | Index | Recall@10 vs exact | RAM B/vec | p50 ms | p99 ms | Build s | Note |
 | --- | --- | --- | --- | --- | --- | --- |
-| exact float32 (numpy) | 1.000 | 1024.0 | 17.08 | 25.76 | 0.0 |  |
-| darius IVF256-RaBitQ nprobe32 + fp16 rerank100 | 0.958 | 40.7 | 10.56 | 14.22 | 3.7 | fp16 rerank vectors on disk (512 B/vec) |
-| darius IVF256-RaBitQ nprobe32, no rerank | 0.562 | 40.7 | 10.60 | 13.01 | 3.3 |  |
-| faiss IndexRaBitQ (flat) + fp16 rerank100 | 0.569 | 40.0 | 11.31 | 26.65 | 1.4 | fp16 rerank vectors on disk |
-| faiss IndexIVFRaBitQ256 nprobe32 + fp16 rerank100 | 0.957 | 48.7 | 2.61 | 3.16 | 4.7 | fp16 rerank vectors on disk |
-| faiss HNSW M16 float32 (ef64) | 0.843 | 1168.3 | 0.18 | 0.38 | 95.6 | graph alone ~144 B/vec on top of 1024 B of vectors |
-| faiss HNSW M16 SQ8 (ef64) + fp16 rerank | 0.836 | 400.3 | 0.66 | 1.07 | 388.5 |  |
+| exact float32 (numpy) | 1.000 | 1024.0 | 8.41 | 9.88 | 0.0 |  |
+| darius IVF256-RaBitQ nprobe32 + fp16 rerank100 | 0.958 | 40.7 | 3.84 | 7.65 | 2.2 | fp16 rerank vectors on disk (512 B/vec) |
+| darius IVF256-RaBitQ nprobe32, no rerank | 0.562 | 40.7 | 3.68 | 5.67 | 1.8 |  |
+| faiss IndexRaBitQ (flat) + fp16 rerank100 | 0.569 | 40.0 | 5.85 | 6.71 | 0.9 | fp16 rerank vectors on disk |
+| faiss IndexIVFRaBitQ256 nprobe32 + fp16 rerank100 | 0.957 | 48.7 | 1.38 | 1.80 | 2.3 | fp16 rerank vectors on disk |
+| faiss HNSW M16 float32 (ef64) | 0.843 | 1168.3 | 0.12 | 0.24 | 66.8 | graph alone ~144 B/vec on top of 1024 B of vectors |
+| faiss HNSW M16 SQ8 (ef64) + fp16 rerank | 0.836 | 400.3 | 0.33 | 0.61 | 201.5 |  |
 
 ## Ingest throughput
 
 | Stage | Rate |
 | --- | --- |
-| Batch metric featurization | 176,292 windows/s |
-| Drain3 templating | 59,692 lines/s |
-| Streaming engine (metrics + logs, one service, one core) | 3,534 steps/s |
+| Batch metric featurization | 307,361 windows/s |
+| Drain3 templating | 116,919 lines/s |
+| Streaming engine (metrics + logs, one service, one core) | 6,438 steps/s |
 

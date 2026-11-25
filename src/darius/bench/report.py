@@ -72,6 +72,48 @@ def write_report(R: dict, path: Path) -> None:
                   _table(["tau (self)", "Repeats pass", "Held-out look-alikes pass", "New failures pass"],
                          [[_f(sc["tau_self"]), _f(sc["repeat_pass"], 2),
                            f"{_f(sc['heldout_lookalike_pass'], 2)} (n={sc['heldout_lookalikes']})", _f(sc["novel_pass"], 2)]])]
+    v3 = R.get("v03")
+    if v3:
+        ch = v3["chosen"]
+        lines += ["", "## v0.3: darius gates, a magnitude-aware reranker orders the shortlist", "",
+                  "Every variant keeps the threshold logic of v0.2: tau is the variant's dev 10th-percentile repeat "
+                  "score, applied unchanged to test. The reranker only re-orders darius's top K; extra A changes "
+                  "darius's scores; extra B can only veto (turn a match into 'looks new').", "",
+                  f"Chosen on dev: reranker `{ch['kind']}` (DTW: K={ch['dtw_k']}, alpha={ch['dtw_alpha']}, c={ch['dtw_c']}; "
+                  f"Euclidean: K={ch['euclid_k']}, alpha={ch['euclid_alpha']}, c={ch['euclid_c']}), magnitude beta={ch['beta']}, "
+                  f"ratio_max={ch['ratio_max']}. Default variant (best dev objective among variants that keep dev repeat-pass "
+                  f">= {v3.get('min_dev_pass', 0.88)}): **{v3['chosen_variant']}**. Without that constraint dev would pick "
+                  f"`{v3.get('chosen_variant_unconstrained')}` with ratio_max={v3.get('ratio_unconstrained')}.", ""]
+        rows = []
+        for n, m in v3["test"].items():
+            rows.append([n, _f(m["recall@1"]), _f(m["recall@5"]), _f(m["mrr"]), _f(m["cross_service_recall@1"]),
+                         _f(m["open_set_auroc"]), _f(m["repeat_pass@tau"], 2), _f(m["false_match_rate@tau"]),
+                         _f(m["novel_match_rate@tau"]), _f(m["query_ms_p50"], 1), _f(m["query_ms_p99"], 1),
+                         _f(m["library_bytes_per_window"], 0)])
+        lines.append(_table(["Variant (test)", "R@1", "R@5", "MRR", "Cross-svc R@1", "Open-set AUROC", "Repeats pass tau",
+                             "Look-alikes pass tau", "New failures pass tau", "p50 ms", "p99 ms", "Library B/window"], rows))
+        lines += ["", "Latency is the full per-alert path (library scan, history search, shortlist rerank on stored "
+                  "z windows, background distances when the veto is on), single thread.", "",
+                  "### v0.3 dev grids", ""]
+        rows = [[r["beta"], _f(r["objective"]), _f(r["open_set_auroc"]), _f(r["false_match_rate@tau"]), _f(r["mrr"])]
+                for r in v3["grid"]["beta"]]
+        lines.append(_table(["beta (extra A)", "Objective", "AUROC", "Look-alikes pass", "MRR"], rows))
+        lines.append("")
+        rows = [[r["ratio_max"], _f(r["objective"]), _f(r["open_set_auroc"]), _f(r["false_match_rate@tau"]),
+                 _f(r["repeat_pass@tau"], 2)] for r in v3["grid"]["ratio"]]
+        lines.append(_table(["ratio_max (extra B)", "Objective", "AUROC", "Look-alikes pass", "Repeats pass"], rows))
+        lines.append("")
+        for kind in ("dtw", "euclid"):
+            top = v3["grid"][f"rerank_{kind}"][:5]
+            rows = [[r["k"], r["alpha"], r["c"], _f(r["mrr"]), _f(r["recall@1"])] for r in top]
+            lines.append(f"Top reranker settings on dev ({kind}, of {len(v3['grid'][f'rerank_{kind}'])}):")
+            lines.append("")
+            lines.append(_table(["K", "alpha", "c", "MRR", "R@1"], rows))
+            lines.append("")
+        rows = [[n, _f(m["objective"]), _f(m["mrr"]), _f(m["open_set_auroc"]), _f(m["false_match_rate@tau"]),
+                 _f(m["repeat_pass@tau"], 2)] for n, m in v3["dev"].items()]
+        lines.append(_table(["Variant (dev)", "Objective", "MRR", "AUROC", "Look-alikes pass", "Repeats pass"], rows))
+
     lines += ["", "## Dev tuning grid", "",
               "Objective = open-set AUROC + (1 - look-alike pass rate at the dev p10 threshold) + MRR.", ""]
     rows = [[g["w_metrics"], g.get("mode", "subtract"), g["penalty"], _f(g["objective"]), _f(g["open_set_auroc"]),

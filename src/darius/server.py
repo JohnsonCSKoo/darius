@@ -106,7 +106,7 @@ def create_app(data_dir: str, cfg: EngineConfig | None = None, slack_webhook: st
         yield
         engine.save()
 
-    app = FastAPI(title="darius", version="0.2.0", lifespan=lifespan)
+    app = FastAPI(title="darius", version="0.3.0", lifespan=lifespan)
     app.state.engine = engine
     app.state.mapper = mapper
 

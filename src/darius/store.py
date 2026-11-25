@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .config import DAY_S, LOG_DIM, METRIC_DIM, WEEK_S, EngineConfig
+from .config import DAY_S, LOG_DIM, METRIC_DIM, N_ROLES, STEP_S, WEEK_S, WINDOW_STEPS, EngineConfig
 from .segments import ExactSegment, FlatView, RaBitQSegment
 
 
@@ -86,8 +86,13 @@ class Store:
         self.hot: dict[str, _Hot] = defaultdict(_Hot)
         self.segments: dict[str, list[RaBitQSegment]] = defaultdict(list)
         self.incidents: dict[str, Incident] = {}
-        self.library = ExactSegment([], np.zeros((0, METRIC_DIM)), np.zeros((0, LOG_DIM)), [], services=[], incident=[])
+        self.library = ExactSegment([], np.zeros((0, METRIC_DIM)), np.zeros((0, LOG_DIM)), [], services=[], incident=[],
+                                    zwin=np.zeros((0, WINDOW_STEPS, N_ROLES)), mnorm=np.zeros(0))
         self._view: FlatView | None = None
+        # Per-step z-scores (fp16, 16 B per 10 s step): the incident library needs raw
+        # z windows for the reranker, and compressed segments cannot reproduce them.
+        (self.root / "zseries").mkdir(parents=True, exist_ok=True)
+        self.zhot: dict[str, dict[int, np.ndarray]] = defaultdict(dict)
         self._load()
 
     # ---------------------------------------------------------------- persistence
@@ -104,7 +109,14 @@ class Store:
         lib = self.root / "library.npz"
         if lib.exists():
             z = np.load(lib, allow_pickle=True)
-            self.library = ExactSegment(z["ts"], z["M"], z["L"], z["peak"], services=z["services"], incident=z["incident"])
+            n = len(z["ts"])
+            zw = z["zwin"] if "zwin" in z.files else np.zeros((n, WINDOW_STEPS, N_ROLES), np.float16)
+            mn = z["mnorm"] if "mnorm" in z.files else np.zeros(n, np.float16)
+            self.library = ExactSegment(z["ts"], z["M"], z["L"], z["peak"], services=z["services"],
+                                        incident=z["incident"], zwin=zw, mnorm=mn)
+        for f in (self.root / "hot").glob("z_*.npy"):
+            svc, day = f.stem[2:].rsplit("_", 1)
+            self.zhot[svc][int(day)] = np.load(f)
         for f in (self.root / "hot").glob("*.npz"):
             z = np.load(f)
             h = self.hot[f.stem]
@@ -123,18 +135,62 @@ class Store:
             (self.root / "incidents.json").write_text(json.dumps([asdict(i) for i in self.incidents.values()], indent=1))
             lib = self.library
             np.savez(self.root / "library.npz", ts=lib.ts, M=lib.M, L=lib.L, peak=lib._peak,
-                     services=np.asarray(lib.services, dtype=object), incident=np.asarray(lib.incident, dtype=object))
+                     services=np.asarray(lib.services, dtype=object), incident=np.asarray(lib.incident, dtype=object),
+                     zwin=lib.zwin, mnorm=lib.mnorm)
+            for f in (self.root / "hot").glob("z_*.npy"):
+                f.unlink()
+            for svc, days in self.zhot.items():
+                for day, arr in days.items():
+                    np.save(self.root / "hot" / f"z_{svc}_{day}.npy", arr)
 
     # ---------------------------------------------------------------- writes
     def add_window(self, service: str, ts: int, m: np.ndarray, l: np.ndarray, peak: float):
         with self.lock:
             self.hot[service].add(ts, m, l, peak)
 
+    # ---------------------------------------------------------------- z-score series
+    def add_z(self, service: str, step_ts: int, z: np.ndarray):
+        day = int(step_ts // DAY_S)
+        with self.lock:
+            arr = self.zhot[service].get(day)
+            if arr is None:
+                arr = self.zhot[service][day] = np.full((DAY_S // STEP_S, N_ROLES), np.nan, np.float16)
+            arr[(int(step_ts) % DAY_S) // STEP_S] = z
+
+    def _zday(self, service: str, day: int):
+        arr = self.zhot.get(service, {}).get(day)
+        if arr is not None:
+            return arr
+        f = self.root / "zseries" / service / f"{day}.npy"
+        return np.load(f, mmap_mode="r") if f.exists() else None
+
+    def z_window(self, service: str, end_ts: int) -> np.ndarray | None:
+        """(30, R) z-scores of the window ending at end_ts; missing steps are 0. None if no data."""
+        steps = int(end_ts) - np.arange(WINDOW_STEPS - 1, -1, -1) * STEP_S
+        out = np.full((WINDOW_STEPS, N_ROLES), np.nan, np.float32)
+        for day in np.unique(steps // DAY_S):
+            arr = self._zday(service, int(day))
+            if arr is None:
+                continue
+            sel = (steps // DAY_S) == day
+            out[sel] = np.asarray(arr[(steps[sel] % DAY_S) // STEP_S], np.float32)
+        if np.isnan(out).all():
+            return None
+        return np.nan_to_num(out)
+
+    def _flush_z(self, cutoff_day: int):
+        for svc, days in self.zhot.items():
+            for day in [d for d in days if d < cutoff_day]:
+                d = self.root / "zseries" / svc
+                d.mkdir(parents=True, exist_ok=True)
+                np.save(d / f"{day}.npy", days.pop(day))
+
     def seal(self, now: int) -> int:
         """Move hot windows from finished UTC days into daily segments."""
         made = 0
         with self.lock:
             cutoff = (now // DAY_S) * DAY_S
+            self._flush_z(cutoff // DAY_S)
             for svc, h in list(self.hot.items()):
                 ts, M, L, peak = h.take_before(cutoff)
                 if not ts:
@@ -193,6 +249,10 @@ class Store:
                     segs.remove(s); s.close(); shutil.rmtree(s.path)
                     self._view = None
                     dropped += 1
+            horizon_day = (now - self.cfg.retention_days * DAY_S) // DAY_S
+            for f in (self.root / "zseries").glob("*/*.npy"):
+                if int(f.stem) < horizon_day:
+                    f.unlink()
         return {"merged_weeks": merged, "dropped_segments": dropped}
 
     def _thin_mask(self, svc, ts, peak):
@@ -223,6 +283,14 @@ class Store:
             lib = self.library
             keep = lib.incident != inc.id if len(lib) else np.zeros(0, bool)
             n_new = sum(len(t) for t in ts_l)
+            new_ts = np.concatenate(ts_l) if ts_l else np.zeros(0, np.int64)
+            zw = [self.z_window(inc.service, int(t)) for t in new_ts]
+            zw = np.stack([w if w is not None else np.zeros((WINDOW_STEPS, N_ROLES), np.float32) for w in zw]) \
+                if n_new else np.zeros((0, WINDOW_STEPS, N_ROLES), np.float32)
+            from .rerank import window_size
+            mn = window_size(zw) if n_new else np.zeros(0, np.float32)
+            old_zw = lib.zwin if lib.zwin is not None else np.zeros((len(lib), WINDOW_STEPS, N_ROLES), np.float16)
+            old_mn = lib.mnorm if lib.mnorm is not None else np.zeros(len(lib), np.float16)
             self.library = ExactSegment(
                 np.concatenate([lib.ts[keep]] + ts_l),
                 np.concatenate([lib.M[keep]] + M_l) if n_new or len(lib) else np.zeros((0, METRIC_DIM)),
@@ -230,6 +298,8 @@ class Store:
                 np.concatenate([lib._peak[keep]] + P_l),
                 services=np.concatenate([lib.services[keep], np.full(n_new, inc.service, dtype=object)]),
                 incident=np.concatenate([np.asarray(lib.incident, dtype=object)[keep], np.full(n_new, inc.id, dtype=object)]),
+                zwin=np.concatenate([old_zw[keep], zw.astype(np.float16)]),
+                mnorm=np.concatenate([old_mn[keep], mn.astype(np.float16)]),
             )
             return n_new
 
@@ -270,5 +340,7 @@ class Store:
                 "segment_ram_bytes_per_window": ram / n_seg if n_seg else None,
                 "segment_disk_bytes": sum(s.disk_bytes() for s in segs),
                 "library_windows": len(self.library),
+                "library_ram_bytes_per_window": self.library.ram_bytes() / len(self.library) if len(self.library) else None,
+                "zseries_disk_bytes": sum(f.stat().st_size for f in (self.root / "zseries").glob("*/*.npy")),
                 "incidents": len(self.incidents),
             }

@@ -14,7 +14,7 @@ import numpy as np
 from ..config import WINDOW_STEPS
 from .rcaeval import _per_case_max, discover, evaluate, featurize_cases, load_case, run_darius
 from .run import log
-from ..config import EngineConfig
+from ..config import V02_SCORING, EngineConfig
 
 
 def _feat(w: np.ndarray, kind: str) -> np.ndarray:
@@ -60,7 +60,7 @@ def main(systems: dict[str, Path], out: Path):
         F = featurize_cases(cases)
         rows = {}
         variants = {
-            "darius (projection, levels+deltas, cosine, temporal)": run_darius(F, EngineConfig(w_metrics=1.0), 3),
+            "darius (projection, levels+deltas, cosine, temporal)": run_darius(F, EngineConfig(**V02_SCORING, w_metrics=1.0), 3),
             "levels+deltas, cosine": run_vec(F, "levels+deltas", "cosine"),
             "levels only, cosine": run_vec(F, "levels", "cosine"),
             "levels+0.3 deltas, cosine": run_vec(F, "levels+0.3 deltas", "cosine"),
