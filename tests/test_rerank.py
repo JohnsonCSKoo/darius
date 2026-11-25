@@ -100,3 +100,51 @@ def test_label_stores_z_windows_and_sizes(tmp_path):
     again = Store(tmp_path, EngineConfig())
     np.testing.assert_array_equal(again.library.zwin, lib.zwin)
     assert z_window(np.zeros((5, N_ROLES)), 4) is None    # too short for a window
+
+
+def test_novelty_term_lowers_decision_by_relative_distance():
+    raw = {"x": 0.9, "y": 0.6}
+    rr = {"x": 4.0, "y": 2.0}
+    base = HybridParams(penalty=0.0, k=2)
+    _, d0, _ = decide_and_rank(raw, 0.0, set(raw), base, rr, None, qnorm=8.0)
+    _, d1, _ = decide_and_rank(raw, 0.0, set(raw), HybridParams(penalty=0.0, k=2, novelty_gamma=0.5), rr, None, qnorm=8.0)
+    assert d0 == 0.9
+    assert abs(d1 - (0.9 - 0.5 * 2.0 / 8.0)) < 1e-9          # closest shortlisted incident, relative to |z|
+    _, d2, _ = decide_and_rank(raw, 0.0, set(raw), HybridParams(penalty=0.0, k=1, novelty_gamma=0.5), rr, None, 8.0)
+    assert abs(d2 - (0.9 - 0.5 * 4.0 / 8.0)) < 1e-9          # shortlist of 1: only x counts
+    _, d3, _ = decide_and_rank(raw, 0.0, set(raw), HybridParams(novelty_gamma=0.5), None, None, 8.0)
+    assert d3 == 0.9                                          # no distances: no novelty term
+
+
+def test_novelty_term_in_product_path_without_reranker(tmp_path):
+    from darius.query import QueryWindow, find_matches
+    rng = np.random.default_rng(3)
+    st = Store(tmp_path, EngineConfig())
+    for i in range(240):
+        t = T0 + i * STEP_S
+        st.add_z("api", t, rng.standard_normal(N_ROLES).astype(np.float32) * (6 if 120 <= i < 180 else 1))
+        if i >= 29 and (i + 1) % 3 == 0:
+            v = rng.standard_normal(256).astype(np.float32)
+            st.add_window("api", t, v / np.linalg.norm(v), np.zeros(128, np.float32), 1.0)
+    st.label(Incident("INC-1", "api", T0 + 1200, T0 + 1800))
+    lib = st.library
+    q = [QueryWindow(T0 + DAY_S, lib.M[3].astype(np.float32), np.zeros(128, np.float32),
+                     z=lib.zwin[3].astype(np.float32) * 3, size=None)]
+    off = find_matches(st, "other", q, EngineConfig(rerank="none", novelty_gamma=0.0, background_penalty=0.0))
+    on = find_matches(st, "other", q, EngineConfig(rerank="none", novelty_gamma=1.0, background_penalty=0.0))
+    assert off["matches"][0]["incident"] == on["matches"][0]["incident"] == "INC-1"
+    assert on["best_score"] < off["best_score"]               # 3x the size: relative mismatch penalised
+
+
+def test_late_steps_after_flush_merge_with_disk(tmp_path):
+    st = Store(tmp_path, EngineConfig())
+    day_end = T0 + DAY_S
+    for i in range(60):                                        # first 50 steps, then a seal, then 10 late steps
+        if i == 50:
+            st.seal(day_end + 10)                              # another service crossed midnight
+        st.add_z("api", day_end - (60 - i) * STEP_S, np.full(N_ROLES, i, np.float32))
+    w = st.z_window("api", day_end - 11 * STEP_S)              # window spans flushed and late steps
+    assert w is not None and w[-1, 0] == 49 and w[0, 0] == 20
+    st.seal(day_end + DAY_S)
+    w2 = st.z_window("api", day_end - STEP_S)
+    assert w2[-1, 0] == 59 and w2[0, 0] == 30

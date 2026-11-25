@@ -196,17 +196,21 @@ def rerank_distances(library, qz: np.ndarray, kind: str, band: int, candidates, 
 def hybrid_params(cfg: EngineConfig):
     from .rerank import HybridParams
     return HybridParams(penalty=cfg.background_penalty, mode=cfg.background_mode, rerank=cfg.rerank,
-                        k=cfg.rerank_k, alpha=cfg.rerank_alpha, c=cfg.rerank_rrf_c, ratio_max=cfg.rerank_ratio_max)
+                        k=cfg.rerank_k, alpha=cfg.rerank_alpha, c=cfg.rerank_rrf_c, ratio_max=cfg.rerank_ratio_max,
+                        novelty_gamma=cfg.novelty_gamma)
 
 
 def find_matches(store, service: str, windows: list[QueryWindow], cfg: EngineConfig,
                  ts_max: int | None = None, exclude=None, top: int = 3) -> dict:
-    containers = [c for c in store.searchables() if c is not store.library]
+    with store.lock:                                  # consistent snapshot while labelling may run
+        containers = [c for c in store.searchables() if c is not store.library]
+        incs = list(store.incidents.values())
+        incidents = dict(store.incidents)
+        library = store.library
     hits = search_windows(containers, windows, cfg, ts_max, exclude)
-    incs = list(store.incidents.values())
-    lib = score_library(store.library, windows, cfg, ts_max, exclude)
+    lib = score_library(library, windows, cfg, ts_max, exclude)
     hist = {k: (s, t, p) for k, s, t, p in rank_incidents(hits, incs, cfg.incident_pad_s)}
-    ranked = [r for r in merge_rankings(lib, hist) if r[0] in store.incidents]
+    ranked = [r for r in merge_rankings(lib, hist) if r[0] in incidents]
     loose = unlabelled_clusters(hits, incs, cfg.incident_pad_s)
     bg = background_score(hits, incs, cfg.incident_pad_s)
     info = {r[0]: r[1:] for r in ranked}
@@ -214,22 +218,24 @@ def find_matches(store, service: str, windows: list[QueryWindow], cfg: EngineCon
     p = hybrid_params(cfg)
     rr, rr_bg = None, None
     qz = windows[0].z if windows else None
-    if p.rerank != "none" and qz is not None:
+    kind = p.rerank if p.rerank != "none" else "dtw"
+    if (p.rerank != "none" or p.novelty_gamma > 0) and qz is not None:
         shortlist = sorted(raw_scores, key=lambda k: -raw_scores[k])[: p.k]
-        rr = rerank_distances(store.library, qz, p.rerank, cfg.rerank_band, shortlist, ts_max, exclude)
-        if np.isfinite(p.ratio_max):
+        rr = rerank_distances(library, qz, kind, cfg.rerank_band, shortlist, ts_max, exclude)
+        if np.isfinite(p.ratio_max) and p.rerank != "none":
             from .rerank import distances
             ids = map_incidents(hits, incs, cfg.incident_pad_s)
             zs = [store.z_window(s, int(t)) for s, t, i in zip(hits.service, hits.ts, ids) if i is None]
             zs = [z for z in zs if z is not None]
             if zs:
-                rr_bg = float(distances(p.rerank, qz, np.stack(zs), cfg.rerank_band).min())
+                rr_bg = float(distances(kind, qz, np.stack(zs), cfg.rerank_band).min())
     from .rerank import decide_and_rank
-    order, decision, vetoed = decide_and_rank(raw_scores, bg, set(raw_scores), p, rr, rr_bg)
+    qnorm = float(np.linalg.norm(qz)) if qz is not None else None
+    order, decision, vetoed = decide_and_rank(raw_scores, bg, set(raw_scores), p, rr, rr_bg, qnorm)
     gate = decision >= cfg.threshold and not vetoed
     matches = []
     for i, inc_id in enumerate(order[:top]):
-        inc = store.incidents[inc_id]
+        inc = incidents[inc_id]
         raw, ts, peak = info[inc_id]
         score = contrast(raw, bg, cfg.background_penalty, cfg.background_mode)
         m = {"incident": inc_id, "title": inc.title, "url": inc.url, "service": inc.service,
@@ -243,6 +249,7 @@ def find_matches(store, service: str, windows: list[QueryWindow], cfg: EngineCon
         "service": service,
         "at": windows[0].ts if windows else None,
         "best_score": round(best, 4),
+        "threshold": round(float(cfg.threshold), 4),
         "background_score": round(bg, 4),
         "novel": not gate,
         "rerank": p.rerank,

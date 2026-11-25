@@ -39,22 +39,23 @@ class EngineConfig:
     view_candidates: int = 1000     # RaBitQ candidates per modality across all flat segments
     top_windows: int = 200          # windows kept after rerank, before incident grouping
     nprobe: int = 8
-    threshold: float = -0.04        # contrast score below this: "no confident match" (dev p10 of repeats)
+    threshold: float = -0.63        # decision score below this: "no confident match" (RE1-OB dev p10; self-calibration replaces it)
     unlabelled_min_score: float = 0.6  # raw score for listing similar *unlabelled* history
     # Self-calibration: score a sample of this deployment's own anomalous-but-unlabelled
     # windows (peak |z| >= 3 outside labelled incidents: deploys, surges, oddities) against
     # the incident library and set threshold to their `calibration_quantile`, so roughly
     # (1 - quantile) of such events would be called a repeat. Runs after labelling and at
     # each daily seal; the static threshold above is only the fallback.
-    # v0.3 hybrid (darius gates, a magnitude-aware reranker orders the shortlist); see rerank.py.
-    # Defaults = the variant chosen on the synthetic dev split (results/report.md, v0.3 section).
-    rerank: str = "euclid"          # none | dtw | euclid
-    rerank_k: int = 5               # shortlist size
-    rerank_alpha: float = 0.75      # rank-fusion weight on darius's order
-    rerank_rrf_c: float = 1.0       # rank-fusion offset: score = alpha/(c+rank) + (1-alpha)/(c+rank')
+    # Hybrid (darius gates, a magnitude-aware reranker orders the shortlist); see rerank.py.
+    # v0.4 defaults were chosen on a real dev system, RCAEval RE1-OB (results/v04/report.md).
+    rerank: str = "dtw"             # none | dtw | euclid
+    rerank_k: int = 20              # shortlist size
+    rerank_alpha: float = 0.25      # rank-fusion weight on darius's order
+    rerank_rrf_c: float = 5.0       # rank-fusion offset: score = alpha/(c+rank) + (1-alpha)/(c+rank')
     rerank_band: int = 3            # DTW Sakoe-Chiba band
     rerank_ratio_max: float = 1.25  # extra B: veto when d(best incident)/d(nearest history) exceeds this (inf = off)
-    magnitude_beta: float = 0.1     # extra A: x exp(-beta |log(size_alert / size_incident)|) (0 = off)
+    magnitude_beta: float = 0.5     # extra A: x exp(-beta |log(size_alert / size_incident)|) (0 = off)
+    novelty_gamma: float = 2.0      # v0.4: decision -= gamma * d(best shortlisted incident) / |z_alert| (0 = off)
     auto_threshold: bool = True
     calibration_quantile: float = 0.95
     calibration_samples: int = 200
@@ -76,4 +77,5 @@ class EngineConfig:
 
 # Scoring knobs as they were in v0.2 (no magnitude term, no reranker, no veto). The
 # benchmarks use this so the "v0.2" rows stay reproducible after v0.3 defaults changed.
-V02_SCORING = {"magnitude_beta": 0.0, "rerank": "none", "rerank_ratio_max": float("inf")}
+V02_SCORING = {"magnitude_beta": 0.0, "rerank": "none", "rerank_ratio_max": float("inf"), "novelty_gamma": 0.0}
+# (the benchmarks pass the background penalty explicitly to their scorers)

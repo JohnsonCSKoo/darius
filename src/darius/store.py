@@ -158,11 +158,17 @@ class Store:
             arr[(int(step_ts) % DAY_S) // STEP_S] = z
 
     def _zday(self, service: str, day: int):
+        """A day's z series. Late steps of an already-flushed day (another service crossed
+        midnight first and triggered the seal) live in memory and are merged over the file."""
         arr = self.zhot.get(service, {}).get(day)
-        if arr is not None:
-            return arr
         f = self.root / "zseries" / service / f"{day}.npy"
-        return np.load(f, mmap_mode="r") if f.exists() else None
+        disk = np.load(f, mmap_mode="r") if f.exists() else None
+        if arr is None or disk is None:
+            return arr if arr is not None else disk
+        out = np.array(disk)
+        have = ~np.isnan(arr)
+        out[have] = arr[have]
+        return out
 
     def z_window(self, service: str, end_ts: int) -> np.ndarray | None:
         """(30, R) z-scores of the window ending at end_ts; missing steps are 0. None if no data."""
@@ -183,7 +189,14 @@ class Store:
             for day in [d for d in days if d < cutoff_day]:
                 d = self.root / "zseries" / svc
                 d.mkdir(parents=True, exist_ok=True)
-                np.save(d / f"{day}.npy", days.pop(day))
+                arr = days.pop(day)
+                f = d / f"{day}.npy"
+                if f.exists():                                # merge late steps into the flushed day
+                    disk = np.load(f)
+                    have = ~np.isnan(arr)
+                    disk[have] = arr[have]
+                    arr = disk
+                np.save(f, arr)
 
     def seal(self, now: int) -> int:
         """Move hot windows from finished UTC days into daily segments."""

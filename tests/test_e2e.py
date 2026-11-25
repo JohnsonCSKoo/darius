@@ -106,3 +106,19 @@ def test_hybrid_rerank_and_veto_end_to_end(tmp_path):
             assert "rerank_distance" in res["matches"][0]
             assert res["novel"] is expect_novel and res["vetoed"] is expect_novel
             assert app.state.engine.store.stats()["library_ram_bytes_per_window"] > 1500
+
+
+def test_calibration_scores_windows_like_live_alerts(tmp_path):
+    """Calibration samples must carry the raw z window and size, or the reranker, novelty
+    and magnitude terms silently drop out of the threshold (a v0.3 bug)."""
+    import numpy as np
+    ds, svc, events = _scenario()
+    app = create_app(str(tmp_path))
+    with TestClient(app) as client:
+        for a in range(0, 2 * 8640, 720):
+            _post_range(client, ds, a, a + 720)
+        samples = app.state.engine._normal_samples(10, np.random.default_rng(0), anomalous=False)
+        assert samples
+        for _, wins in samples:
+            assert wins[0].z is not None and wins[0].z.shape == (30, 8)
+            assert wins[0].size is not None and wins[0].size > 0

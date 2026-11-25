@@ -39,12 +39,14 @@ class Precomputed:
         P, lib = S.P, S.lib
         self.inc = {b: [] for b in betas}
         self.hits, self.rr, self.hit_d = [], {k: [] for k in KINDS}, {k: [] for k in KINDS}
+        self.qnorm = []
         ids = np.asarray(lib.incident)
         for q in S.queries:
             wins = query_windows(P, q, 3)
             for b in betas:
                 cfg = EngineConfig(w_metrics=w_metrics, magnitude_beta=b)
                 self.inc[b].append({k: v[0] for k, v in score_library(lib, wins, cfg, q["wts"], q["exclude"]).items()})
+            self.qnorm.append(float(np.linalg.norm(wins[0].z)))
             hits = search_windows(S.tiered, wins, EngineConfig(w_metrics=w_metrics), q["wts"], q["exclude"])
             self.hits.append(hits)
             mask = lib.ts_mask(q["wts"], q["exclude"])
@@ -85,8 +87,8 @@ def score_v3(D: Precomputed, p: HybridParams, beta: float, tau: float | None = N
         bg = float(max(0.0, hits.score[free].max())) if free.any() else 0.0
         hd = D.hit_d[kind][qi]
         rr_bg = float(hd[free].min()) if (free.any() and len(hd)) else None
-        rr = D.rr[kind][qi] if (p.rerank != "none" or p.rr_only) else None
-        order, dec, veto = decide_and_rank(D.inc[beta][qi], bg, elig, p, rr, rr_bg)
+        rr = D.rr[kind][qi] if (p.rerank != "none" or p.rr_only or p.novelty_gamma > 0) else None
+        order, dec, veto = decide_and_rank(D.inc[beta][qi], bg, elig, p, rr, rr_bg, D.qnorm[qi])
         return order, dec, veto
 
     rec = {1: [], 3: [], 5: []}; mrr = []; x1 = []; svc5 = []; b5 = []
@@ -167,7 +169,7 @@ def latency(S: Split, cfg: EngineConfig, p: HybridParams, n: int = 80) -> dict:
         bg = background_score(hits, kn, PAD)
         rr = rr_bg = None
         kind = p.rerank if p.rerank != "none" else "dtw"
-        if p.rerank != "none" or p.rr_only:
+        if p.rerank != "none" or p.rr_only or p.novelty_gamma > 0:
             cand = sorted(raw, key=lambda k: -raw[k])[: p.k] if not p.rr_only else set(raw)
             rr = rerank_distances(lib, wins[0].z, kind, cfg.rerank_band, cand, q["wts"], q["exclude"])
         if math.isfinite(p.ratio_max) or p.rr_only_ratio:
@@ -175,7 +177,7 @@ def latency(S: Split, cfg: EngineConfig, p: HybridParams, n: int = 80) -> dict:
             hz = [zwin_at(P, s, int((t - P.ds.ts0) // STEP_S)) for s, t, i in zip(hits.service, hits.ts, ids) if i is None]
             if hz:
                 rr_bg = float(distances(kind, wins[0].z, np.stack(hz)).min())
-        decide_and_rank(raw, bg, {i.id for i in kn}, p, rr, rr_bg)
+        decide_and_rank(raw, bg, {i.id for i in kn}, p, rr, rr_bg, float(np.linalg.norm(wins[0].z)))
         lat.append(time.perf_counter() - a)
     return {"query_ms_p50": float(np.percentile(lat, 50) * 1000), "query_ms_p99": float(np.percentile(lat, 99) * 1000)}
 

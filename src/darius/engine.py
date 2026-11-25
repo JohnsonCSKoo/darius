@@ -231,6 +231,7 @@ class Engine:
         pools = []
         with self.store.lock:
             segs = [s for v in self.store.segments.values() for s in v]
+            incidents = list(self.store.incidents.values())       # snapshot: labelling may run concurrently
             segs += [h.segment(svc) for svc, h in self.store.hot.items() if h.ts]
         for seg in segs:
             if len(seg) < 3:
@@ -240,7 +241,7 @@ class Engine:
             ok = (ts[rows] - ts[rows - 2]) == 2 * STRIDE_S
             pk = seg.peak(rows)
             ok &= (pk >= 3.0) if anomalous else (pk < 3.0)
-            for inc in self.store.incidents.values():
+            for inc in incidents:
                 if inc.service == seg.service:
                     ok &= ~((ts[rows] >= inc.start - 3600) & (ts[rows] <= inc.end + pad + 3600))
             rows = rows[ok]
@@ -258,7 +259,14 @@ class Engine:
             r = int(rows[p - offsets[i]])
             m, l = seg.vectors(np.array([r, r - 1, r - 2]))
             ts = seg.ts
-            out.append((seg.service, [QueryWindow(int(ts[r - k]), m[k], l[k]) for k in range(3)]))
+            wins = [QueryWindow(int(ts[r - k]), m[k], l[k]) for k in range(3)]
+            # The live query path scores window 0 with its raw z window (reranker, novelty
+            # term) and size (magnitude term); calibration must score the same way.
+            z = self.store.z_window(seg.service, int(ts[r]))
+            if z is not None:
+                from .rerank import window_size
+                wins[0].z, wins[0].size = z, float(window_size(z))
+            out.append((seg.service, wins))
         return out
 
     def calibrate(self, seed: int = 0, blocking: bool = True) -> dict:

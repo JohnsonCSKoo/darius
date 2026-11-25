@@ -13,6 +13,10 @@ Shared by the product query path and both benchmarks so they cannot drift apart.
   extra B   ratio veto: d(alert, best shortlisted incident) / d(alert, nearest unlabelled
             history window) > ratio_max -> "looks new". (Dividing by a per-query constant
             cannot re-order candidates, so the ratio only acts on the decision.)
+  novelty   (v0.4) decision -= gamma * d_best / |z_alert|: the relative magnitude-aware
+            mismatch to the closest shortlisted incident. A never-seen fault type tends
+            to match a known incident's direction but not its size or shape in z units.
+            Needs no fault-type labels, so self-calibration still applies.
 """
 
 from __future__ import annotations
@@ -107,6 +111,7 @@ class HybridParams:
     ratio_max: float = math.inf    # extra B veto; inf = off
     rr_only: bool = False          # reranker ranks and decides alone (DTW-kNN baselines)
     rr_only_ratio: bool = False    # ... deciding by the ratio test instead of raw distance
+    novelty_gamma: float = 0.0     # v0.4: decision -= gamma * d_best / |z_alert|
 
 
 VETO_DROP = 100.0                  # vetoed answers are pushed below every real score
@@ -124,12 +129,15 @@ def blend(order: list, dist: dict, k: int, alpha: float, c: float) -> list:
 
 
 def decide_and_rank(inc_raw: dict, bg: float, eligible, p: HybridParams,
-                    rr: dict | None = None, rr_bg: float | None = None) -> tuple[list, float, bool]:
+                    rr: dict | None = None, rr_bg: float | None = None,
+                    qnorm: float | None = None) -> tuple[list, float, bool]:
     """-> (ordered incident ids, decision score, vetoed).
 
     inc_raw: darius score per incident (magnitude already applied when enabled).
     rr: reranker distance per incident; rr_bg: distance to nearest unlabelled history window.
-    The decision score is darius's contrast score (or, for rr_only, minus distance/ratio).
+    qnorm: Frobenius norm of the alert's z window (novelty term).
+    The decision score is darius's contrast score (or, for rr_only, minus distance/ratio),
+    minus the novelty term when gamma > 0.
     """
     from .query import contrast
     if p.rr_only:
@@ -147,6 +155,10 @@ def decide_and_rank(inc_raw: dict, bg: float, eligible, p: HybridParams,
         return [], -1e9, False
     decision = scores[order[0]]
     vetoed = False
+    if p.novelty_gamma > 0 and rr and qnorm:
+        short = [x for x in order[: p.k] if x in rr]
+        if short:
+            decision -= p.novelty_gamma * min(rr[x] for x in short) / max(qnorm, 1e-6)
     if p.rerank != "none" and rr:
         order = blend(order, rr, p.k, p.alpha, p.c)
         if math.isfinite(p.ratio_max) and rr_bg is not None and rr_bg > 0:

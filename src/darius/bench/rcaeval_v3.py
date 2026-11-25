@@ -39,11 +39,13 @@ class Pre:
         self.F = F
         self.inc = {b: {} for b in betas}
         self.bg, self.rr, self.hit_d = {}, {k: {} for k in KINDS}, {k: {} for k in KINDS}
+        self.qnorm = {}
         ids = np.asarray(F.lib.incident)
         for c in F.cases:
             for qk, wins in F.query[c.id].items():
                 ex = (c.service, c.t0, c.end)
                 key = (c.id, qk)
+                self.qnorm[key] = float(np.linalg.norm(wins[0].z))
                 for b in betas:
                     cfg = EngineConfig(w_metrics=w_metrics, magnitude_beta=b)
                     self.inc[b][key] = {k: v[0] for k, v in score_library(F.lib, wins, cfg, None, ex).items() if k != c.id}
@@ -69,8 +71,8 @@ def evaluate(D: Pre, p: HybridParams, beta: float, tau: float | None = None) -> 
         key = (c.id, qk)
         if key not in D.bg:
             return None
-        rr = D.rr[kind][key] if (p.rerank != "none" or p.rr_only) else None
-        return decide_and_rank(D.inc[beta][key], D.bg[key], elig, p, rr, D.hit_d[kind][key])
+        rr = D.rr[kind][key] if (p.rerank != "none" or p.rr_only or p.novelty_gamma > 0) else None
+        return decide_and_rank(D.inc[beta][key], D.bg[key], elig, p, rr, D.hit_d[kind][key], D.qnorm[key])
 
     all_ids = {c.id for c in F.cases}
     r1, r5, mrr, x1, kd, kv, nd = [], [], [], [], [], [], []
@@ -130,14 +132,14 @@ def latency(F: Featurized, cfg: EngineConfig, p: HybridParams, n: int = 80) -> d
         hits = search_windows([F.bg], wins, cfg, None, ex)
         bg = float(max(0.0, hits.score.max())) if len(hits.score) else 0.0
         rr = rr_bg = None
-        if p.rerank != "none" or p.rr_only:
+        if p.rerank != "none" or p.rr_only or p.novelty_gamma > 0:
             cand = sorted(raw, key=lambda k: -raw[k])[: p.k] if not p.rr_only else set(raw)
             rr = rerank_distances(F.lib, wins[0].z, kind, cfg.rerank_band, cand, None, ex)
         if math.isfinite(p.ratio_max) or p.rr_only_ratio:
             hz = [F.z_bg[F.bg_index[(s, int(t))]] for s, t in zip(hits.service, hits.ts) if (s, int(t)) in F.bg_index]
             if hz:
                 rr_bg = float(distances(kind, wins[0].z, np.stack(hz)).min())
-        decide_and_rank(raw, bg, all_ids - {c.id}, p, rr, rr_bg)
+        decide_and_rank(raw, bg, all_ids - {c.id}, p, rr, rr_bg, float(np.linalg.norm(wins[0].z)))
         lat.append(time.perf_counter() - a)
     return {"query_ms_p50": float(np.percentile(lat, 50) * 1000), "query_ms_p99": float(np.percentile(lat, 99) * 1000)}
 
@@ -166,11 +168,11 @@ def run_systems(feats: dict, variants: dict, w_metrics: float) -> dict:
         res = {}
         for v, (p, b) in variants.items():
             r = evaluate(pre[name], p, b, tau=own[donor][v]["tau_own_p10"])
-            cfg = EngineConfig(w_metrics=w_metrics, magnitude_beta=b, rerank_k=p.k)
+            cfg = EngineConfig(w_metrics=w_metrics, magnitude_beta=b, rerank_k=p.k, rerank_band=3)
             r.update(latency(F, cfg, p))
             lib = F.lib
             base = lib.M.nbytes + lib.L.nbytes + lib.ts.nbytes + lib._peak.nbytes
-            extra = (lib.zwin.nbytes if (p.rerank != "none" or p.rr_only) else 0) + (lib.mnorm.nbytes if b > 0 else 0)
+            extra = (lib.zwin.nbytes if (p.rerank != "none" or p.rr_only or p.novelty_gamma > 0) else 0)                 + (lib.mnorm.nbytes if b > 0 else 0)
             r["library_bytes_per_window"] = (base + extra) / len(lib)
             r["tau_from"] = donor
             res[v] = r

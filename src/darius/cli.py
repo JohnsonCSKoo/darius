@@ -147,6 +147,17 @@ def cmd_bench_rcaeval(a):
     run(systems, Path(a.out), penalty=pen, w_metrics=w, mode=mode, v03_params=v03)
 
 
+def cmd_bench_realdev(a):
+    """darius bench-realdev --dev RE1-OB=path RE1-SS=path RE2-SS=path"""
+    from .bench.realdev import main as realdev
+    name, _, path = a.dev.partition("=")
+    tests = {}
+    for spec in a.tests:
+        n, _, pth = spec.partition("=")
+        tests[n] = Path(pth)
+    realdev((name, Path(path)), tests, Path(a.out), synthetic=not a.no_synthetic)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="darius", description="telemetry deja vu engine")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -179,6 +190,12 @@ def main(argv=None):
                                                               help="take penalty/weights chosen on the synthetic dev split")
     s.add_argument("--penalty", type=float, default=0.0); s.add_argument("--w-metrics", type=float, default=0.6)
     s.add_argument("--mode", default="subtract"); s.set_defaults(fn=cmd_bench_rcaeval)
+
+    s = sub.add_parser("bench-realdev", help="v0.4: tune on one RCAEval system, score the others")
+    s.add_argument("--dev", required=True, help="NAME=DIR of the dev system, e.g. RE1-OB=data/RE1-OB")
+    s.add_argument("tests", nargs="+", help="NAME=DIR test systems")
+    s.add_argument("--out", default="results/v04"); s.add_argument("--no-synthetic", action="store_true")
+    s.set_defaults(fn=cmd_bench_realdev)
 
     a = p.parse_args(argv)
     a.fn(a)

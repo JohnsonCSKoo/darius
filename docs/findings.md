@@ -201,3 +201,90 @@ On synthetic data the same number is 3–6%. The synthetic fault types are more 
 
 1. **Tune on real data.** Hold one RCAEval system out as the dev split (e.g. tune on RE1-OB, score RE1-SS and RE2-SS). The synthetic dev split cannot choose reranker weights because it lacks the magnitude structure that makes the reranker useful.
 2. **Work on new-vs-known separation.** For example, require the best incident to beat the second-best fault *type* by a margin, or calibrate τ per fault type.
+
+---
+
+# v0.4: tuned on real data, plus a novelty term
+
+Numbers: [results/v04/report.md](../results/v04/report.md) (raw: `results/v04/v04.json`).
+
+## What changed
+
+- **Real dev split.** Every v0.4 parameter is chosen on **RE1-OB** (Online Boutique, leave-one-case-out). RE1-SS and RE2-SS (Sock Shop, a different application) and the synthetic test fleet are only scored.
+
+  Caveat: RE1-OB and RE1-SS were used for the v0.2 delta-weight diagnostics, and RE2-SS results had been looked at in v0.2 and v0.3 (never tuned on). RE2-SS remains the cleanest test.
+
+- **Novelty term:** `decision -= gamma · d_best / ‖z_alert‖`, where `d_best` is the reranker distance to the closest shortlisted incident. It is the relative magnitude-aware mismatch, and needs no fault-type labels.
+
+- **Tuning, in order:**
+  1. Reranker kind, K, alpha and c, by RE1-OB MRR.
+  2. Background penalty, beta, gamma and ratio_max, by the RE1-OB objective, with RE1-OB repeat-pass ≥ 0.88.
+  3. The product's self-calibrated threshold must still pass ≥ 85% of repeats on the synthetic **dev** fleet (seed 7).
+
+**Why step 3 exists (added after the first v0.4 run):** the unconstrained RE1-OB pick (penalty 0, beta 0.25, gamma 4, ratio_max 1.25) looked good on RCAEval's label-based threshold. Under the product's self-calibrated threshold it passed only **46%** of synthetic test repeats.
+
+RE1-OB has almost no anomalous unlabelled windows, so it cannot exercise the product's threshold mechanism. I saw the failure on the synthetic test fleet and in the demo, then added the constraint, measured on the synthetic dev fleet only. 85 RE1-OB settings failed it before one passed.
+
+**Chosen (now the defaults):**
+
+| Setting | Value |
+| --- | --- |
+| Reranker | `dtw`, K = 20, alpha = 0.25, c = 5 |
+| Background penalty | 1.0 |
+| beta | 0.5 |
+| gamma | 2.0 |
+| ratio_max | 1.25 |
+
+## Results
+
+| Held out | v0.3 default | v0.4 | DTW-kNN |
+| --- | --- | --- | --- |
+| RE1-SS R@1 / R@5 / cross-svc R@1 | 0.704 / 0.952 / 0.584 | **0.768** / 0.928 / **0.608** | 0.752 / 0.936 / 0.608 |
+| RE1-SS open-set AUROC / new faults pass | 0.582 / 0.87 | **0.680** / 0.85 | 0.684 / 0.59 |
+| RE2-SS R@1 / R@5 / cross-svc R@1 | 0.578 / 0.922 / 0.567 | **0.622** / 0.933 / **0.622** | 0.656 / 0.944 / 0.611 |
+| RE2-SS open-set AUROC / new faults pass / look-alikes | 0.634 / 0.84 / 0.00 | 0.616 / **0.74** / 0.00 | 0.607 / 0.73 / 0.98 |
+| Synthetic test R@1 / open-set AUROC / look-alikes | 0.956 / 0.982 / 0.014 | 0.933 / 0.952 / 0.014 | 0.933 / 0.912 / 0.436 |
+| Synthetic test repeats passing the self-calibrated τ | 0.90 | **0.81** | - |
+| p99 query latency (RE1-SS / RE2-SS / synthetic) | 3 / 6 / 41 ms | 6 / 11 / 56 ms | 13 / 23 / 141 ms |
+
+RCAEval thresholds are each system's own p10 repeat score. A threshold carried over from RE1-OB passes 72% of RE2-SS repeats; per-deployment calibration is still needed.
+
+## What helped, what did not
+
+1. **The real dev split chose a reranker that actually moves results.**
+   - Setting: DTW, top 20, darius weight 0.25, against synthetic dev's 0.75.
+   - R@1: +6.4 points on RE1-SS (now above DTW-kNN), +4.4 on RE2-SS.
+   - Cross-service R@1 on RE2-SS (0.622) now beats DTW-kNN (0.611).
+   - Cost: R@5 drops on RE1-SS (0.952 → 0.928) and on synthetic (0.989 → 0.967), because the reranker now reorders deeper.
+
+2. **The novelty term is mixed on held-out data.** Open-set AUROC with and without it:
+
+   | | Without | With |
+   | --- | --- | --- |
+   | RE1-SS | 0.593 | 0.680 (+0.087) |
+   | RE2-SS | 0.646 | 0.616 (−0.030) |
+   | Synthetic | 0.976 | 0.952 (−0.024) |
+
+   It does cut never-labelled fault types passing on RE2-SS (0.79 → 0.74). New-vs-known on real data is still mostly unsolved: 74–85% of never-labelled RCAEval fault types clear the threshold.
+
+3. **The RE2-SS R@1 target (0.656) is still not met.** It reached 0.622.
+
+4. **The synthetic fleet regresses:**
+   - R@1: 0.956 → 0.933.
+   - Open-set AUROC: 0.982 → 0.952.
+   - Self-calibrated repeat-pass: 0.90 → 0.81. In the product, about one repeat in five is called "may be new", against one in ten before.
+
+   The demo shows exactly this: its real repeat (INC-008) ranks first but misses the threshold (decision −0.21 < τ −0.11).
+
+   **If your fleet behaves more like the simulator than like RCAEval, set `novelty_gamma = 0`.** Without the term, synthetic self-calibrated repeat-pass is 0.87 and open-set AUROC is 0.976.
+
+## Bugs found and fixed while doing this
+
+- **Self-calibration ignored the v0.3/v0.4 scoring.** The engine's calibration sample had no raw z windows or sizes, so the reranker, magnitude and novelty terms silently dropped out of the threshold. In v0.3 the product calibrated on v0.2-style scores while live alerts used the full scoring. Calibration windows now carry z and size, and a test covers it.
+- **Late z-score steps were lost across midnight.** When one service crossed midnight first, the seal flushed every service's z series for that day. Later steps from slower services went into a new in-memory array that hid the flushed file. Day lookups and flushes now merge memory and disk.
+- **A race between background calibration and labelling** ("dictionary changed size during iteration"). Calibration and the query path now take a snapshot of incidents and the library under the store lock.
+
+## Next
+
+- Measure the product's threshold mechanism on real data. RCAEval has no anomalous unlabelled windows; a longer real recording with deploys and traffic swings would let self-calibration be tested where it matters.
+- New-vs-known separation is the main open problem. The novelty term helped on one real system and hurt on the other.

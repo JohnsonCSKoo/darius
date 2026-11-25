@@ -29,7 +29,8 @@ def slack_text(alertname: str, result: dict) -> str:
     bg = result.get("background_score", 0.0)
     matches = [m for m in result.get("matches", []) if m.get("above_threshold")]
     if not matches:
-        lines = [head, f"darius  no confident match - may be new (normal history looks alike at {bg:.2f})"]
+        why = "vetoed: closer to normal history" if result.get("vetoed") else             f"decision {result.get('best_score', 0):.2f} < threshold {result.get('threshold', 0):.2f}"
+        lines = [head, f"darius  no confident match - may be new ({why}; normal history looks alike at {bg:.2f})"]
         for m in result.get("matches", [])[:1]:
             lines.append(f"        closest: {m['incident']}  {m.get('title') or '-'}  {m['service']}  "
                          f"{_when(m['matched_at'])}  (similarity {_sim(m)}, below threshold)")
