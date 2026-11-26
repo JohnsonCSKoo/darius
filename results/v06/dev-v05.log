@@ -1,0 +1,139 @@
+[17:35:44] replay: 17 runs on 6 processes
+[17:36:15]   [gaia holdout=None] day 1: 7 queries, 16 labels, tau=-0.630, repeats correct+pass 3/7, 12s
+[17:36:15]   [gaia holdout=memory] day 1: 7 queries, 0 labels, tau=-0.630, repeats correct+pass 0/0, 12s
+[17:36:15]   [gaia holdout=file moving] day 1: 7 queries, 16 labels, tau=-0.630, repeats correct+pass 3/7, 12s
+[17:36:15]   [gaia holdout=access denied] day 1: 7 queries, 16 labels, tau=-0.630, repeats correct+pass 3/7, 12s
+[17:36:36]   [gaia holdout=memory] day 2: 26 queries, 1 labels, tau=-0.630, repeats correct+pass 0/0, 32s
+[17:36:39]   [gaia holdout=None] day 2: 26 queries, 38 labels, tau=-0.798, repeats correct+pass 19/26, 36s
+[17:36:39]   [gaia holdout=access denied] day 2: 26 queries, 38 labels, tau=-0.798, repeats correct+pass 19/26, 36s
+[17:36:40]   [gaia holdout=file moving] day 2: 26 queries, 37 labels, tau=-0.798, repeats correct+pass 19/26, 36s
+[17:37:09]   [gaia holdout=memory] day 3: 30 queries, 1 labels, tau=-102.728, repeats correct+pass 0/0, 66s
+[17:37:17]   [gaia holdout=None] day 3: 30 queries, 51 labels, tau=-0.221, repeats correct+pass 21/28, 74s
+[17:37:17]   [gaia holdout=access denied] day 3: 30 queries, 51 labels, tau=-0.221, repeats correct+pass 21/28, 73s
+[17:37:18]   [gaia holdout=file moving] day 3: 30 queries, 50 labels, tau=-0.221, repeats correct+pass 21/28, 74s
+[17:37:44]   [gaia holdout=memory] day 4: 52 queries, 5 labels, tau=-100.420, repeats correct+pass 2/4, 100s
+[17:38:01]   [gaia holdout=None] day 4: 52 queries, 76 labels, tau=-0.216, repeats correct+pass 23/45, 118s
+[17:38:02]   [gaia holdout=access denied] day 4: 52 queries, 76 labels, tau=-0.216, repeats correct+pass 23/45, 118s
+[17:38:02]   [gaia holdout=file moving] day 4: 52 queries, 71 labels, tau=-0.196, repeats correct+pass 23/41, 118s
+[17:38:15]   [openrca-market-1 holdout=container CPU load] day 1: 33 queries, 29 labels, tau=-0.630, repeats correct+pass 0/14, 150s
+[17:38:16]   [gaia holdout=memory] day 5: 63 queries, 6 labels, tau=-100.393, repeats correct+pass 2/5, 132s
+[17:38:19]   [openrca-market-1 holdout=None] day 1: 33 queries, 33 labels, tau=-0.630, repeats correct+pass 1/17, 154s
+[17:38:50]   [gaia holdout=access denied] day 5: 63 queries, 96 labels, tau=-0.204, repeats correct+pass 24/56, 166s
+[17:38:50]   [gaia holdout=None] day 5: 63 queries, 96 labels, tau=-0.204, repeats correct+pass 24/56, 167s
+[17:38:51]   [gaia holdout=file moving] day 5: 63 queries, 90 labels, tau=-0.200, repeats correct+pass 24/51, 167s
+[17:38:59]   [gaia holdout=memory] day 6: 83 queries, 8 labels, tau=-100.726, repeats correct+pass 2/7, 175s
+[17:39:53]   [gaia holdout=memory] day 7: 110 queries, 9 labels, tau=-0.911, repeats correct+pass 2/8, 230s
+[17:39:56]   [gaia holdout=access denied] day 6: 83 queries, 113 labels, tau=-0.212, repeats correct+pass 25/73, 232s
+[17:39:56]   [gaia holdout=file moving] day 6: 83 queries, 105 labels, tau=-0.191, repeats correct+pass 25/66, 232s
+[17:39:58]   [gaia holdout=None] day 6: 83 queries, 113 labels, tau=-0.212, repeats correct+pass 25/73, 235s
+[17:40:44]   [gaia holdout=memory] day 8: 142 queries, 11 labels, tau=-100.230, repeats correct+pass 3/10, 280s
+[17:40:58]   [gaia holdout=file moving] day 7: 110 queries, 128 labels, tau=-0.200, repeats correct+pass 25/89, 294s
+[17:40:58]   [gaia holdout=access denied] day 7: 110 queries, 137 labels, tau=-0.197, repeats correct+pass 25/97, 295s
+[17:41:01]   [gaia holdout=None] day 7: 110 queries, 137 labels, tau=-0.197, repeats correct+pass 25/97, 298s
+[17:41:18]   [openrca-market-1] holdout=None: 81 queries in 334s
+[17:41:19]   [openrca-market-1] holdout=container CPU load: 81 queries in 334s
+[17:41:39]   [gaia holdout=memory] day 9: 170 queries, 12 labels, tau=-100.158, repeats correct+pass 4/11, 335s
+[17:42:07]   [gaia holdout=file moving] day 8: 142 queries, 152 labels, tau=-0.289, repeats correct+pass 32/113, 363s
+[17:42:09]   [gaia holdout=access denied] day 8: 142 queries, 163 labels, tau=-0.175, repeats correct+pass 25/123, 365s
+[17:42:12]   [gaia holdout=None] day 8: 142 queries, 163 labels, tau=-0.175, repeats correct+pass 25/123, 369s
+[17:42:33]   [gaia holdout=memory] day 10: 198 queries, 14 labels, tau=-100.274, repeats correct+pass 5/13, 390s
+[17:43:19]   [gaia holdout=file moving] day 9: 170 queries, 172 labels, tau=-0.182, repeats correct+pass 32/134, 435s
+[17:43:21]   [gaia holdout=access denied] day 9: 170 queries, 184 labels, tau=-0.175, repeats correct+pass 25/145, 438s
+[17:43:25]   [gaia holdout=None] day 9: 170 queries, 184 labels, tau=-0.175, repeats correct+pass 25/145, 442s
+[17:43:30]   [gaia holdout=memory] day 11: 228 queries, 14 labels, tau=-100.306, repeats correct+pass 5/13, 446s
+[17:43:48]   [openrca-market-1 holdout=container memory load] day 1: 33 queries, 29 labels, tau=-0.630, repeats correct+pass 1/14, 149s
+[17:43:52]   [openrca-market-1 holdout=container network latency] day 1: 33 queries, 30 labels, tau=-0.630, repeats correct+pass 1/16, 152s
+[17:44:34]   [gaia holdout=memory] day 12: 266 queries, 14 labels, tau=-95.245, repeats correct+pass 5/13, 510s
+[17:44:40]   [gaia holdout=file moving] day 10: 198 queries, 194 labels, tau=-0.181, repeats correct+pass 32/156, 516s
+[17:44:43]   [gaia holdout=access denied] day 10: 198 queries, 208 labels, tau=-0.211, repeats correct+pass 25/169, 519s
+[17:44:46]   [gaia holdout=None] day 10: 198 queries, 208 labels, tau=-0.211, repeats correct+pass 25/169, 523s
+[17:45:37]   [gaia holdout=memory] day 13: 291 queries, 17 labels, tau=-0.527, repeats correct+pass 6/15, 573s
+[17:46:08]   [gaia holdout=file moving] day 11: 228 queries, 218 labels, tau=-0.212, repeats correct+pass 32/180, 604s
+[17:46:11]   [gaia holdout=access denied] day 11: 228 queries, 232 labels, tau=-0.211, repeats correct+pass 25/193, 608s
+[17:46:13]   [gaia holdout=None] day 11: 228 queries, 232 labels, tau=-0.211, repeats correct+pass 25/193, 610s
+[17:46:44]   [gaia holdout=memory] day 14: 322 queries, 22 labels, tau=-100.239, repeats correct+pass 6/20, 641s
+[17:46:52]   [openrca-market-1] holdout=container memory load: 81 queries in 333s
+[17:46:55]   [openrca-market-1] holdout=container network latency: 81 queries in 335s
+[17:47:42]   [gaia holdout=file moving] day 12: 266 queries, 250 labels, tau=-0.235, repeats correct+pass 32/211, 698s
+[17:47:45]   [gaia holdout=access denied] day 12: 266 queries, 264 labels, tau=-0.199, repeats correct+pass 25/224, 701s
+[17:47:46]   [gaia holdout=None] day 12: 266 queries, 264 labels, tau=-0.199, repeats correct+pass 25/224, 703s
+[17:47:52]   [gaia holdout=memory] day 15: 359 queries, 23 labels, tau=-1.165, repeats correct+pass 6/21, 708s
+[17:49:05]   [gaia holdout=memory] day 16: 390 queries, 24 labels, tau=-1.307, repeats correct+pass 6/22, 781s
+[17:49:15]   [gaia holdout=file moving] day 13: 291 queries, 269 labels, tau=-0.185, repeats correct+pass 33/229, 791s
+[17:49:18]   [gaia holdout=access denied] day 13: 291 queries, 284 labels, tau=-0.209, repeats correct+pass 26/244, 795s
+[17:49:20]   [gaia holdout=None] day 13: 291 queries, 285 labels, tau=-0.209, repeats correct+pass 26/244, 797s
+[17:49:21]   [openrca-market-1 holdout=container network packet corruption] day 1: 33 queries, 30 labels, tau=-0.630, repeats correct+pass 1/15, 148s
+[17:49:26]   [openrca-market-1 holdout=container network packet retransmission] day 1: 33 queries, 31 labels, tau=-0.630, repeats correct+pass 1/16, 151s
+[17:50:21]   [gaia holdout=memory] day 17: 417 queries, 26 labels, tau=-100.173, repeats correct+pass 7/24, 857s
+[17:51:08]   [gaia holdout=file moving] day 14: 322 queries, 292 labels, tau=-0.211, repeats correct+pass 34/253, 904s
+[17:51:11]   [gaia holdout=access denied] day 14: 322 queries, 306 labels, tau=-0.207, repeats correct+pass 27/267, 908s
+[17:51:14]   [gaia holdout=None] day 14: 322 queries, 310 labels, tau=-0.203, repeats correct+pass 27/270, 911s
+[17:51:37]   [gaia holdout=memory] day 18: 440 queries, 28 labels, tau=-0.899, repeats correct+pass 8/26, 934s
+[17:52:25]   [openrca-market-1] holdout=container network packet corruption: 81 queries in 332s
+[17:52:29]   [openrca-market-1] holdout=container network packet retransmission: 81 queries in 333s
+[17:53:00]   [gaia holdout=file moving] day 15: 359 queries, 318 labels, tau=-0.204, repeats correct+pass 34/279, 1017s
+[17:53:03]   [gaia holdout=access denied] day 15: 359 queries, 333 labels, tau=-0.222, repeats correct+pass 27/294, 1019s
+[17:53:07]   [gaia holdout=None] day 15: 359 queries, 337 labels, tau=-0.159, repeats correct+pass 27/297, 1024s
+[17:53:42]   [gaia holdout=memory] day 19: 442 queries, 28 labels, tau=-100.251, repeats correct+pass 8/26, 1059s
+[17:53:55]   [gaia holdout=memory] day 20: 455 queries, 30 labels, tau=-100.251, repeats correct+pass 9/28, 1071s
+[17:54:54]   [openrca-market-1 holdout=container process termination] day 1: 33 queries, 30 labels, tau=-0.630, repeats correct+pass 1/15, 149s
+[17:54:57]   [gaia holdout=file moving] day 16: 390 queries, 345 labels, tau=-0.209, repeats correct+pass 38/305, 1134s
+[17:55:01]   [gaia holdout=access denied] day 16: 390 queries, 359 labels, tau=-0.222, repeats correct+pass 32/319, 1137s
+[17:55:02]   [openrca-market-1 holdout=container read I/O load] day 1: 33 queries, 31 labels, tau=-0.630, repeats correct+pass 1/16, 152s
+[17:55:05]   [gaia holdout=None] day 16: 390 queries, 364 labels, tau=-0.218, repeats correct+pass 31/323, 1142s
+[17:55:18]   [gaia holdout=memory] day 21: 489 queries, 34 labels, tau=-0.794, repeats correct+pass 9/32, 1154s
+[17:56:53]   [gaia holdout=memory] day 22: 524 queries, 37 labels, tau=-0.777, repeats correct+pass 9/35, 1250s
+[17:57:02]   [gaia holdout=file moving] day 17: 417 queries, 367 labels, tau=-0.171, repeats correct+pass 42/327, 1259s
+[17:57:04]   [gaia holdout=access denied] day 17: 417 queries, 381 labels, tau=-0.195, repeats correct+pass 35/341, 1260s
+[17:57:15]   [gaia holdout=None] day 17: 417 queries, 387 labels, tau=-0.207, repeats correct+pass 35/346, 1272s
+[17:58:00]   [openrca-market-1] holdout=container process termination: 81 queries in 334s
+[17:58:08]   [openrca-market-1] holdout=container read I/O load: 81 queries in 339s
+[17:58:19]   [gaia holdout=memory] day 23: 546 queries, 39 labels, tau=-1.636, repeats correct+pass 10/37, 1335s
+[17:59:04]   [gaia holdout=file moving] day 18: 440 queries, 386 labels, tau=-0.184, repeats correct+pass 44/346, 1380s
+[17:59:05]   [gaia holdout=access denied] day 18: 440 queries, 398 labels, tau=-0.224, repeats correct+pass 39/358, 1381s
+[17:59:16]   [gaia holdout=None] day 18: 440 queries, 406 labels, tau=-0.180, repeats correct+pass 37/365, 1393s
+[17:59:47]   [gaia holdout=memory] day 24: 577 queries, 41 labels, tau=-100.131, repeats correct+pass 12/39, 1423s
+[18:00:27]   [openrca-market-1 holdout=node CPU load] day 1: 33 queries, 31 labels, tau=-0.630, repeats correct+pass 1/17, 147s
+[18:00:37]   [openrca-market-1 holdout=node disk read I/O consumption] day 1: 33 queries, 30 labels, tau=-0.630, repeats correct+pass 1/15, 148s
+[18:01:22]   [gaia holdout=memory] day 25: 607 queries, 42 labels, tau=-1.137, repeats correct+pass 12/40, 1519s
+[18:02:37]   [gaia holdout=access denied] day 19: 442 queries, 410 labels, tau=-0.248, repeats correct+pass 39/358, 1593s
+[18:02:42]   [gaia holdout=file moving] day 19: 442 queries, 398 labels, tau=-0.245, repeats correct+pass 44/346, 1598s
+[18:02:55]   [gaia holdout=access denied] day 20: 455 queries, 420 labels, tau=-0.248, repeats correct+pass 40/368, 1612s
+[18:02:58]   [gaia holdout=None] day 19: 442 queries, 418 labels, tau=-0.167, repeats correct+pass 37/365, 1615s
+[18:03:00]   [gaia holdout=file moving] day 20: 455 queries, 408 labels, tau=-0.245, repeats correct+pass 45/356, 1616s
+[18:03:01]   [gaia holdout=memory] day 26: 638 queries, 42 labels, tau=-1.083, repeats correct+pass 12/40, 1617s
+[18:03:16]   [gaia holdout=None] day 20: 455 queries, 429 labels, tau=-0.167, repeats correct+pass 37/376, 1633s
+[18:03:27]   [openrca-market-1] holdout=node CPU load: 81 queries in 327s
+[18:03:44]   [openrca-market-1] holdout=node disk read I/O consumption: 81 queries in 334s
+[18:04:34]   [gaia holdout=memory] day 27: 674 queries, 43 labels, tau=-0.772, repeats correct+pass 13/41, 1711s
+[18:05:17]   [gaia holdout=access denied] day 21: 489 queries, 447 labels, tau=-0.249, repeats correct+pass 42/395, 1753s
+[18:05:23]   [gaia holdout=file moving] day 21: 489 queries, 433 labels, tau=-0.234, repeats correct+pass 47/381, 1760s
+[18:05:42]   [gaia holdout=None] day 21: 489 queries, 457 labels, tau=-0.178, repeats correct+pass 38/404, 1779s
+[18:05:57]   [openrca-market-1 holdout=node disk space consumption] day 1: 33 queries, 32 labels, tau=-0.630, repeats correct+pass 1/17, 148s
+[18:06:10]   [gaia] holdout=memory: 709 queries in 1808s
+[18:06:15]   [openrca-market-1 holdout=node disk write I/O consumption] day 1: 33 queries, 31 labels, tau=-0.630, repeats correct+pass 1/16, 150s
+[18:07:47]   [gaia holdout=access denied] day 22: 524 queries, 475 labels, tau=-0.230, repeats correct+pass 45/423, 1903s
+[18:07:52]   [gaia holdout=file moving] day 22: 524 queries, 458 labels, tau=-0.193, repeats correct+pass 50/406, 1909s
+[18:08:15]   [gaia holdout=None] day 22: 524 queries, 485 labels, tau=-0.234, repeats correct+pass 40/432, 1932s
+[18:08:53]   [openrca-market-1 holdout=node memory consumption] day 1: 33 queries, 31 labels, tau=-0.630, repeats correct+pass 1/16, 160s
+[18:08:59]   [openrca-market-1] holdout=node disk space consumption: 81 queries in 331s
+[18:09:13]   [openrca-market-1] holdout=node disk write I/O consumption: 81 queries in 329s
+[18:09:50]   [gaia holdout=access denied] day 23: 546 queries, 496 labels, tau=-0.285, repeats correct+pass 48/442, 2026s
+[18:09:56]   [gaia holdout=file moving] day 23: 546 queries, 479 labels, tau=-0.211, repeats correct+pass 51/425, 2032s
+[18:10:18]   [gaia holdout=None] day 23: 546 queries, 507 labels, tau=-0.236, repeats correct+pass 41/452, 2055s
+[18:11:21]   [openrca-market-1] holdout=node memory consumption: 81 queries in 308s
+[18:11:46]   [gaia holdout=access denied] day 24: 577 queries, 521 labels, tau=-0.218, repeats correct+pass 51/467, 2143s
+[18:11:52]   [gaia holdout=file moving] day 24: 577 queries, 502 labels, tau=-0.257, repeats correct+pass 52/448, 2148s
+[18:12:15]   [gaia holdout=None] day 24: 577 queries, 532 labels, tau=-0.231, repeats correct+pass 42/477, 2172s
+[18:13:37]   [gaia holdout=access denied] day 25: 607 queries, 543 labels, tau=-0.236, repeats correct+pass 51/489, 2254s
+[18:13:43]   [gaia holdout=file moving] day 25: 607 queries, 523 labels, tau=-0.224, repeats correct+pass 52/469, 2260s
+[18:14:09]   [gaia holdout=None] day 25: 607 queries, 554 labels, tau=-0.180, repeats correct+pass 42/499, 2286s
+[18:15:33]   [gaia holdout=access denied] day 26: 638 queries, 570 labels, tau=-0.226, repeats correct+pass 52/516, 2370s
+[18:15:41]   [gaia holdout=file moving] day 26: 638 queries, 550 labels, tau=-0.208, repeats correct+pass 53/496, 2377s
+[18:16:10]   [gaia holdout=None] day 26: 638 queries, 581 labels, tau=-0.225, repeats correct+pass 43/526, 2407s
+[18:17:38]   [gaia holdout=access denied] day 27: 674 queries, 600 labels, tau=-0.277, repeats correct+pass 55/546, 2494s
+[18:17:47]   [gaia holdout=file moving] day 27: 674 queries, 581 labels, tau=-0.282, repeats correct+pass 56/527, 2503s
+[18:18:19]   [gaia holdout=None] day 27: 674 queries, 612 labels, tau=-0.307, repeats correct+pass 47/557, 2536s
+[18:19:47]   [gaia] holdout=access denied: 709 queries in 2625s
+[18:19:56]   [gaia] holdout=file moving: 709 queries in 2634s
+[18:20:23]   [gaia] holdout=None: 709 queries in 2662s

@@ -1,0 +1,14 @@
+
+== test, baseline v05
+variant                                                                               gaia                       openrca-bank                   openrca-market-2   mean J  mean AUROC
+v0.6 default                                            R1 0.981 rp 0.88 new 0.01 bg 0.04 J +0.87 A 0.995 | R1 0.305 rp 0.11 new 0.14 bg 0.16 J -0.04 A 0.635 | R1 0.365 rp 0.19 new 0.43 bg 0.10 J -0.24 A 0.632   +0.200  0.754
+v0.5 default                                            R1 0.981 rp 0.32 new 0.03 bg 0.04 J +0.29 A 0.987 | R1 0.312 rp 0.07 new 0.13 bg 0.12 J -0.06 A 0.616 | R1 0.365 rp 0.03 new 0.03 bg 0.00 J +0.00 A 0.691   +0.079  0.764
+novelty off                                             R1 0.981 rp 0.85 new 0.01 bg 0.01 J +0.84 A 0.994 | R1 0.312 rp 0.12 new 0.18 bg 0.16 J -0.06 A 0.625 | R1 0.365 rp 0.17 new 0.43 bg 0.00 J -0.25 A 0.626   +0.177  0.748
+novelty for ranking only                                R1 0.981 rp 0.85 new 0.01 bg 0.01 J +0.84 A 0.987 | R1 0.312 rp 0.12 new 0.18 bg 0.16 J -0.06 A 0.616 | R1 0.365 rp 0.17 new 0.43 bg 0.00 J -0.25 A 0.691   +0.177  0.764
+
+== test, baseline shift
+variant                                                                               gaia                       openrca-bank                   openrca-market-2   mean J  mean AUROC
+v0.6 default                                            R1 0.982 rp 0.93 new 0.00 bg 0.06 J +0.93 A 0.995 | R1 0.312 rp 0.14 new 0.17 bg 0.10 J -0.03 A 0.624 | R1 0.381 rp 0.24 new 0.43 bg 0.00 J -0.19 A 0.636   +0.238  0.752
+v0.5 default                                            R1 0.984 rp 0.76 new 0.03 bg 0.06 J +0.73 A 0.983 | R1 0.305 rp 0.12 new 0.15 bg 0.15 J -0.03 A 0.608 | R1 0.381 rp 0.05 new 0.04 bg 0.00 J +0.01 A 0.701   +0.235  0.764
+novelty off                                             R1 0.984 rp 0.92 new 0.01 bg 0.07 J +0.91 A 0.995 | R1 0.305 rp 0.16 new 0.18 bg 0.08 J -0.03 A 0.616 | R1 0.381 rp 0.22 new 0.43 bg 0.00 J -0.21 A 0.625   +0.224  0.745
+novelty for ranking only                                R1 0.984 rp 0.92 new 0.01 bg 0.07 J +0.91 A 0.983 | R1 0.305 rp 0.16 new 0.18 bg 0.08 J -0.03 A 0.608 | R1 0.381 rp 0.22 new 0.43 bg 0.00 J -0.21 A 0.701   +0.224  0.764

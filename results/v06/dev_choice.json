@@ -1,0 +1,24 @@
+{
+ "written": "2026-11-26, after the dev replays and before any test replay was started",
+ "rule": "results/v06/dev_protocol.md",
+ "dev_mean_J": {
+  "baseline v05": {"v0.5 default": 0.068, "novelty off": 0.228, "novelty off + history magnitude (size)": 0.227, "novelty off + history magnitude (peak)": 0.221},
+  "baseline shift": {"v0.5 default": 0.219, "novelty off": 0.320, "novelty off + history magnitude (size)": 0.332, "novelty off + history magnitude (peak)": 0.320}
+ },
+ "dev_mean_open_set_auroc": {
+  "baseline v05": {"novelty off": 0.841, "novelty for ranking only": 0.840},
+  "baseline shift": {"novelty off": 0.844, "novelty for ranking only": 0.842}
+ },
+ "choice": {
+  "novelty": "off (novelty_gamma = 0): higher dev AUROC than ranking-only on both baselines, by 0.001-0.002",
+  "history_magnitude": "size: highest dev J (0.332, baseline shift); the margin is small (+0.012 over off with shift, -0.001 with the v05 baseline)",
+  "baseline": "shift: dev J 0.332 vs 0.227 with the chosen scoring"
+ },
+ "default": {"baseline": "shift", "novelty_gamma": 0.0, "novelty_mode": "gate", "history_magnitude": "size"},
+ "variants": {
+  "v0.6 default": {"novelty_gamma": 0.0, "novelty_mode": "gate", "history_magnitude": "size"},
+  "v0.5 default": {"novelty_gamma": 2.0, "novelty_mode": "gate", "history_magnitude": "off"},
+  "novelty off": {"novelty_gamma": 0.0, "novelty_mode": "gate", "history_magnitude": "off"}
+ },
+ "test_runs": "both baselines (shift and v05) with these three variants, so each change can be read separately on test"
+}

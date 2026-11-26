@@ -56,13 +56,22 @@ def _bucket_stats(values: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return med, mad
 
 
-def baseline_for_bucket(b: int, stats: dict[int, tuple[np.ndarray, np.ndarray]]):
-    """Seasonal baseline for hour-bucket b, using only buckets strictly before b.
+# v0.6 baseline options (EngineConfig.baseline). "v05" is the v0.5 behaviour.
+#   between  scale also covers how much the hour medians that form the baseline differ
+#            from each other (sqrt(within^2 + between^2)); within-hour MAD alone is tiny
+#            for smooth metrics, so ordinary hour-to-hour drift z-scored at the clip.
+#   shift    level correction after a sustained shift (restart, redeploy): when each of
+#            the last SHIFT_HOURS complete hours sat more than SHIFT_K seasonal scales
+#            away from its own seasonal baseline on the same side, the role's median
+#            becomes the median of those hours. Deviations are always measured against
+#            the seasonal (uncorrected) baseline, so the correction holds for as long as
+#            the shift does and stops once the seasonal baseline has caught up.
+BASELINE_MODES = ("v05", "between", "shift", "between+shift")
+SHIFT_HOURS = 3
+SHIFT_K = 3.0
 
-    Preference, per role: same hour-of-week over the previous 4 weeks, then same
-    hour-of-day over the previous 3 days, then the previous 3 hours. Returns
-    (median, scale) with NaN for roles that have no baseline yet, or None.
-    """
+
+def _seasonal(b: int, stats: dict, between: bool):
     med = scale = None
     for lags in ((168, 336, 504, 672), (24, 48, 72), (1, 2, 3)):
         found = [stats[b - lag] for lag in lags if (b - lag) in stats]
@@ -70,9 +79,13 @@ def baseline_for_bucket(b: int, stats: dict[int, tuple[np.ndarray, np.ndarray]])
             continue
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", RuntimeWarning)
-            m = np.nanmedian(np.stack([f[0] for f in found]), axis=0)
+            meds = np.stack([f[0] for f in found])
+            m = np.nanmedian(meds, axis=0)
             d = np.nanmedian(np.stack([f[1] for f in found]), axis=0)
-        sc = _scale(m, d)
+            sc = _scale(m, d)
+            if between and len(found) > 1:
+                spread = np.nan_to_num(MAD_K * np.nanmedian(np.abs(meds - m), axis=0))
+                sc = np.sqrt(sc * sc + spread * spread)
         if med is None:
             med, scale = m, sc
         else:
@@ -83,6 +96,44 @@ def baseline_for_bucket(b: int, stats: dict[int, tuple[np.ndarray, np.ndarray]])
     if med is None:
         return None
     return med, scale
+
+
+def _shifted(b: int, base, stats: dict, devs: dict):
+    """Apply the sustained-shift level correction to a seasonal baseline (see above)."""
+    lags = range(1, SHIFT_HOURS + 1)
+    if base is None or any((b - k) not in devs or (b - k) not in stats for k in lags):
+        return base
+    D = np.stack([devs[b - k] for k in lags])
+    move = np.all(D > SHIFT_K, axis=0) | np.all(D < -SHIFT_K, axis=0)
+    if not move.any():
+        return base
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        recent = np.nanmedian(np.stack([stats[b - k][0] for k in lags]), axis=0)
+    return np.where(move & np.isfinite(recent), recent, base[0]), base[1]
+
+
+def _deviation(med_b: np.ndarray, seasonal) -> np.ndarray:
+    """How far a finished hour's median sat from its seasonal baseline, in scales."""
+    if seasonal is None:
+        return np.zeros_like(med_b)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.nan_to_num((med_b - seasonal[0]) / seasonal[1])
+
+
+def baseline_for_bucket(b: int, stats: dict[int, tuple[np.ndarray, np.ndarray]], mode: str = "v05",
+                        devs: dict | None = None):
+    """Seasonal baseline for hour-bucket b, using only buckets strictly before b.
+
+    Preference, per role: same hour-of-week over the previous 4 weeks, then same
+    hour-of-day over the previous 3 days, then the previous 3 hours. Returns
+    (median, scale) with NaN for roles that have no baseline yet, or None.
+    mode: see BASELINE_MODES; "shift" needs devs (bucket -> deviation, see _deviation).
+    """
+    base = _seasonal(b, stats, "between" in mode)
+    if "shift" in mode and devs is not None:
+        base = _shifted(b, base, stats, devs)
+    return base
 
 
 def _scale(med: np.ndarray, mad: np.ndarray) -> np.ndarray:
@@ -96,7 +147,7 @@ def _z(values: np.ndarray, base) -> np.ndarray:
     return np.clip(np.nan_to_num(z, nan=0.0, posinf=Z_CLIP, neginf=-Z_CLIP), -Z_CLIP, Z_CLIP)
 
 
-def robust_z_batch(ts0: int, values: np.ndarray) -> np.ndarray:
+def robust_z_batch(ts0: int, values: np.ndarray, mode: str = "v05") -> np.ndarray:
     """Seasonal robust z-scores for a contiguous series sampled every STEP_S.
 
     values: (T, R). NaN marks a missing role and becomes z = 0.
@@ -114,8 +165,13 @@ def robust_z_batch(ts0: int, values: np.ndarray) -> np.ndarray:
         if e - s == SAMPLES_PER_HOUR:          # only complete hours feed the baseline
             stats[b] = _bucket_stats(values[s:e])
     z = np.empty_like(values)
-    for b, (s, e) in bounds.items():
-        base = baseline_for_bucket(b, stats)
+    devs: dict[int, np.ndarray] = {}
+    between = "between" in mode
+    for b, (s, e) in bounds.items():            # time order
+        seasonal = _seasonal(b, stats, between)
+        base = _shifted(b, seasonal, stats, devs) if "shift" in mode else seasonal
+        if b in stats:
+            devs[b] = _deviation(stats[b][0], seasonal)
         if base is None:                        # first hour of history: self-baseline
             med, mad = _bucket_stats(values[s:e])
             base = (med, _scale(med, mad))
@@ -126,11 +182,16 @@ def robust_z_batch(ts0: int, values: np.ndarray) -> np.ndarray:
 class StreamingBaseline:
     """Per-service streaming version of robust_z_batch."""
 
-    def __init__(self, keep_hours: int = 24 * 7 * 5):
+    def __init__(self, keep_hours: int = 24 * 7 * 5, mode: str = "v05"):
+        if mode not in BASELINE_MODES:
+            raise ValueError(f"unknown baseline mode {mode!r}")
+        self.mode = mode
         self.stats: dict[int, tuple[np.ndarray, np.ndarray]] = {}
+        self.devs: dict[int, np.ndarray] = {}
         self.keep_hours = keep_hours
         self._cur_bucket: int | None = None
         self._cur: list[np.ndarray] = []
+        self._seasonal = None             # seasonal baseline of the current hour (for its deviation)
         self._base = None                 # baseline for the current hour (stats only change at hour edges)
 
     def z(self, ts: int, values: np.ndarray) -> np.ndarray:
@@ -138,11 +199,16 @@ class StreamingBaseline:
         b = ts // HOUR_S
         if b != self._cur_bucket:
             if self._cur_bucket is not None and len(self._cur) == SAMPLES_PER_HOUR:
-                self.stats[self._cur_bucket] = _bucket_stats(np.stack(self._cur))
+                st = self.stats[self._cur_bucket] = _bucket_stats(np.stack(self._cur))
+                self.devs[self._cur_bucket] = _deviation(st[0], self._seasonal)
                 for old in [k for k in self.stats if k < b - self.keep_hours]:
                     del self.stats[old]
+                for old in [k for k in self.devs if k < b - self.keep_hours]:
+                    del self.devs[old]
             self._cur_bucket, self._cur = b, []
-            self._base = baseline_for_bucket(b, self.stats)
+            self._seasonal = _seasonal(b, self.stats, "between" in self.mode)
+            self._base = (_shifted(b, self._seasonal, self.stats, self.devs) if "shift" in self.mode
+                          else self._seasonal)
         self._cur.append(values)
         base = self._base
         if base is None:

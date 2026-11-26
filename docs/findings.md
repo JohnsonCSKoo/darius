@@ -295,6 +295,8 @@ RCAEval thresholds are each system's own p10 repeat score. A threshold carried o
 
 Numbers: [results/v05/report.md](../results/v05/report.md) (raw: `results/v05/replay.json`, one JSON per run in `results/v05/runs/`).
 
+**Correction (v0.6):** the GAIA column below counts 215 repeat alerts that fired inside recording gaps, with no data in the 5 minutes before the alert. Without them, GAIA R@1 is 0.965, and right-and-pass is 0.21 for the v0.4 default and 0.78 without the novelty term. See v0.6, "Bugs found and fixed". Bank and Market are unaffected.
+
 v0.4 left one question open: does the product's own threshold work on a long real recording? RCAEval clips are 70 minutes long and have no anomalous unlabelled history, so they cannot test it. v0.5 replays multi-week public recordings through the real engine. Nothing was tuned on them; the defaults are still v0.4's.
 
 ## How the replay works
@@ -420,3 +422,144 @@ The v0.2–v0.4 RCAEval and synthetic tables were produced before the missing-sa
 3. **Fix the z scale for quiet-then-shifting metrics.** Count between-period spread, and adapt the level after a sustained shift (a deploy or restart).
 4. **Exclude gap-edge windows** from history search and calibration.
 5. **Re-run this replay after each change.** It is now the benchmark that exercises the product's threshold, on GAIA, Bank and Market.
+
+---
+
+# v0.6: the v0.5 next steps, chosen on a dev split of the replays
+
+Numbers: [dev, v0.5 baseline](../results/v06/dev-v05/report.md), [dev, level-corrected baseline](../results/v06/dev-shift/report.md), [test, v0.5 baseline](../results/v06/test-v05/report.md), [test, level-corrected baseline](../results/v06/test-shift/report.md). Raw: `replay.json` and `runs/` in each folder.
+
+v0.5 ran every replay as test data and changed nothing. v0.6 acts on its next steps, so it needs replays to choose on. They are split first, and every setting is chosen on dev only.
+
+| Split | Recordings | Repeats |
+| --- | --- | --- |
+| dev | GAIA weeks 1–4 (July, replayed for 28 days), OpenRCA Market cloudbed-1 | 584 + 53 |
+| test | GAIA weeks 5–9 (August, from a full 62-day replay, queries from day 28 on), OpenRCA Bank, OpenRCA Market cloudbed-2 | 670 + 128 + 63 |
+
+- The selection rule was written down before any v0.6 replay finished: [results/v06/dev_protocol.md](../results/v06/dev_protocol.md).
+- The choice was recorded in [results/v06/dev_choice.json](../results/v06/dev_choice.json) before any test replay was started.
+- Test was scored once, with the chosen setting and the two settings it replaces, under both baselines.
+
+**Selection score.** J = (repeats whose top match is the right type and pass τ) − (never-labelled failures that pass τ), at the product's own self-calibrated τ. It is Youden's J at the product's threshold, so it counts both mistakes the gate can make. The dev score is the mean J over GAIA-dev and Market-1.
+
+## What changed
+
+1. **The novelty term is out of the gate** (`novelty_gamma = 0`). The alternative, keeping it only to order alerts (`novelty_mode = "rank"`), gives the same gate and τ, so J cannot separate them. Dev open-set AUROC was 0.844 off vs 0.842 rank-only (0.841 vs 0.840 on the v0.5 baseline), so the term is off. Every query result still reports `novelty`, and `novelty_mode = "rank"` remains available.
+2. **The magnitude term now applies to history hits** (`history_magnitude = "size"`). Each stored window now keeps its pre-normalisation size as fp16 (2 B per window, on disk, memory-mapped; RAM per window unchanged at 60 B). History hits are discounted by exp(−β |log(size_alert / size_hit)|), as library hits already were. Windows stored before v0.6 fall back to the peak |z| ratio.
+   - This also fixes a bypass. A labelled incident's windows live both in the library and in the history segments. Only library hits had the magnitude term, and the two rankings are merged by taking the maximum, so the history copy carried the unadjusted score and the magnitude term mostly did nothing.
+3. **Baseline level correction** (`baseline = "shift"`). When each of the last 3 complete hours sat more than 3 seasonal scales from its own seasonal baseline on the same side, that role's median becomes the median of those 3 hours. Deviations are always measured against the uncorrected seasonal baseline, so the correction lasts as long as the shift does and stops once the seasonal baseline catches up. A short fault is not absorbed (it needs 3 shifted hours), and the shift itself still shows for those 3 hours. Both constants were fixed before the first measurement and were not tuned.
+
+**The baseline was measured offline first** (`scripts/zscale_probe.py`, dev split, [zscale_dev.json](../results/v06/zscale_dev.json)). The probe counts normal steps (no fault within an hour on that service) and alert windows:
+
+| Dev recording, baseline | Normal steps with any \|z\| ≥ 3 | At the clip | Alert windows reaching \|z\| ≥ 3 | AUROC alert vs normal window, by size / by peak |
+| --- | --- | --- | --- | --- |
+| GAIA weeks 1–4, v0.5 | 0.544 | 0.176 | 0.99 | 0.814 / 0.851 |
+| GAIA weeks 1–4, between-hour spread | 0.398 | 0.138 | 0.95 | 0.806 / 0.836 |
+| GAIA weeks 1–4, level correction | **0.250** | **0.049** | 0.98 | **0.926 / 0.931** |
+| GAIA weeks 1–4, both | 0.175 | 0.037 | 0.94 | 0.904 / 0.905 |
+| Market-1, v0.5 | 0.548 | 0.197 | 0.97 | 0.819 / 0.808 |
+| Market-1, between-hour spread | 0.519 | 0.191 | 0.96 | 0.820 / 0.808 |
+| Market-1, level correction | 0.425 | 0.164 | 0.97 | 0.839 / 0.824 |
+| Market-1, both | 0.396 | 0.158 | 0.96 | **0.846** / 0.826 |
+
+Counting the spread between comparison hours does quiet normal steps, but it costs as much fault signal as it removes noise (AUROC falls on GAIA). Level correction was the only option that cut normal |z| ≥ 3 without losing separation, so it was the only one replayed.
+
+The same probe on the test split was run after the choice, for the record ([zscale_test.json](../results/v06/zscale_test.json)):
+
+| Test recording | Normal steps with any \|z\| ≥ 3: v0.5 / level correction | Alert windows reaching \|z\| ≥ 3 | AUROC by size: v0.5 / between / level / both |
+| --- | --- | --- | --- |
+| GAIA weeks 5–9 | 0.434 / **0.114** | 0.98 / 0.97 | 0.762 / 0.804 / 0.947 / **0.952** |
+| Bank | 0.685 / 0.499 | 0.94 / **0.88** | 0.668 / 0.670 / 0.685 / 0.686 |
+| Market-2 | 0.533 / 0.366 | 0.99 / 0.99 | 0.865 / 0.865 / 0.902 / 0.903 |
+
+Level correction holds up on test. Two differences from dev:
+- Between-hour spread helps on GAIA test (AUROC 0.762 → 0.804), where it hurt on dev.
+- On Bank, level correction absorbs some faults: alerts reaching |z| ≥ 3 drop from 0.94 to 0.88. Bank faults have no recorded end (taken as 10 minutes), so some of them may be longer than 3 hours.
+
+## Dev results
+
+Each cell is the mean J over GAIA-dev and Market-1.
+
+| Scoring | v0.5 baseline | Level-corrected baseline |
+| --- | --- | --- |
+| v0.5 default (novelty in the gate) | 0.068 | 0.219 |
+| novelty off | 0.228 | 0.320 |
+| novelty off + history magnitude (size) | 0.227 | **0.332** |
+| novelty off + history magnitude (peak) | 0.221 | 0.320 |
+
+The choice was novelty off, history magnitude by size, and level correction. The size margin is small: +0.012 with level correction, −0.001 without it.
+
+## Test results (scored once)
+
+Mean J over GAIA-test, Bank and Market-2:
+
+| Scoring | v0.5 baseline | Level-corrected baseline |
+| --- | --- | --- |
+| v0.5 default | 0.079 (the v0.5 product) | 0.235 |
+| novelty off | 0.177 | 0.224 |
+| **v0.6 default** (novelty off + history magnitude) | 0.200 | **0.238** |
+
+Per recording, v0.5 product vs v0.6 default:
+
+| | GAIA weeks 5–9 | Bank | Market-2 |
+| --- | --- | --- | --- |
+| Repeats | 670 | 128 | 63 |
+| R@1 | 0.981 → 0.982 | 0.312 → 0.312 | 0.365 → **0.381** |
+| Right match and passes τ | 0.32 → **0.93** | 0.07 → 0.14 | 0.03 → 0.24 |
+| New failures passing τ | 0.03 → 0.00 | 0.13 → 0.17 | 0.03 → **0.43** |
+| J | +0.29 → **+0.93** | −0.06 → −0.03 | +0.00 → −0.19 |
+| Open-set AUROC | 0.987 → 0.995 | 0.616 → 0.624 | **0.691** → 0.636 |
+| Look-alikes passing τ | 0.00 → 0.17 (2 of 12) | - | - |
+| Background anomaly alerts passing τ | 0.04 → 0.06 | 0.12 → 0.10 | 0.00 → 0.00 (n = 8–10) |
+
+On GAIA, 93% of repeats in weeks 5–9 now come back with the right incident type and pass the product's own threshold, against 32% for v0.5. Week by week it stays between 0.90 and 0.95.
+
+## Where test agrees with dev, and where it does not
+
+1. **Level correction: agrees.** With v0.6 scoring, test J goes from 0.200 to 0.238. R@1 rises on every test recording (GAIA 0.981 → 0.982, Bank 0.305 → 0.312, Market-2 0.365 → 0.381), as it did on dev (GAIA 0.947 → 0.957, Market-1 0.396 → 0.472).
+2. **History magnitude: agrees, and the gain is a little larger on test.** J +0.014 with level correction and +0.023 without (dev: +0.012 and −0.001).
+3. **Taking novelty out of the gate: it helps one system and hurts another, on both splits; on test, with the new baseline, the two cancel.**
+   - GAIA: right-and-pass rises from 0.76 to 0.92 and new failures passing falls from 0.03 to 0.01. J +0.18.
+   - Market-2: right-and-pass rises from 0.05 to 0.22, but new failures passing jumps from 0.04 to 0.43. J −0.22.
+   - Bank: no change in J (−0.03 both).
+   - Mean test J with level correction: 0.235 with the term in the gate, 0.224 without it. Dev said +0.10 for taking it out. On the v0.5 baseline, test still shows a gain (+0.10).
+   - The term worked on Market by rejecting almost everything: with it, 17% of repeats pass (5% with the right type), and 4% of new failures.
+4. **Rank-only vs off: test disagrees with dev.** Dev preferred off by 0.002 AUROC. On test, ranking-only has higher mean AUROC (0.764 vs 0.745 with level correction). That comes entirely from Market-2 (0.701 vs 0.625); on GAIA (0.983 vs 0.995) and Bank (0.608 vs 0.616) off is ahead. The dev rule chose off, and that stays the default; `novelty_mode = "rank"` is the setting to try on a system shaped like Market.
+
+## What did not help
+
+- **Between-hour spread in the z scale.** It reduced normal |z| ≥ 3 less than level correction did and cost fault signal (GAIA dev AUROC by window size 0.814 → 0.806). Both together were worse than level correction alone on GAIA (AUROC 0.904 vs 0.926) and only slightly better on Market-1 (0.846 vs 0.839). Not replayed.
+- **Peak |z| as the size of a history window.** Dev J 0.320, the same as no history magnitude at all and below stored size (0.332). The fp16 size column is worth its 2 B.
+- **Novelty for ranking only.** No dev AUROC gain (−0.001 to −0.002). See point 4 above for test.
+- **History magnitude makes background alerts pass a little more often.** It lowers the normal-history score for every alert, not just repeats. On Market-1 dev, background anomaly alerts passing rose from 0.22 to 0.33 (n = 9). On test it is mixed (GAIA 0.07 → 0.06, Bank 0.08 → 0.10). On GAIA, look-alikes passing went from 1 of 12 to 2 of 12.
+- **Nothing here improves ranking on host-level metrics.** R@1 on Bank and Market stays at 0.31–0.47, and on Market, 43–46% of never-labelled failure types still pass τ with the novelty term out of the gate. J on Market is negative under every v0.6 setting. New vs known on systems without latency signals remains the main open problem.
+
+## Query latency, measured alone
+
+Measured with `scripts/latency_probe.py` after the replays, with nothing else running ([latency.json](../results/v06/latency.json)). The two scoring settings were interleaved on the same store.
+
+| | GAIA (62 days) | Bank (22 days) |
+| --- | --- | --- |
+| Stored history windows | 1.11 M (v0.5: 1.29 M) | 0.60 M (v0.5: 0.63 M) |
+| v0.5 scoring, p50 / p99 | 135 / 152 ms | 36 / 51 ms |
+| v0.6 default, p50 / p99 | 135 / 153 ms | 35 / 50 ms |
+| v0.5 release (v0.5 store), p50 / p99 | 139 / 165 ms | 32 / 50 ms |
+
+- History magnitude costs nothing measurable: the stored sizes are read only for the 200 hits.
+- The store is 14% smaller on GAIA. Weekly thinning keeps every window with peak |z| ≥ 3; with level correction, fewer normal windows reach that, so more of them are thinned.
+- GAIA p99 is still over the 100 ms target.
+
+## Bugs found and fixed
+
+- **The magnitude term was bypassed for history hits** (see "What changed", item 2).
+- **The published v0.5 GAIA table counted 215 alerts that fired inside recording gaps.** In each case, no data at all reached the service in the 5 minutes before the alert. The replay code in the v0.5 commit skips such alerts (it needs a window that closed within 2 minutes and has data), but the published v0.5 runs were produced by an earlier revision that did not. The same code on the same cache (the v0.6 runs with v0.5 baseline and scoring) skips 223 repeat queries on GAIA, against 8 in the published runs.
+  - Most of those alerts scored exactly 0, and a decision of 0 clears a slightly negative τ. So with the v0.4 novelty term, which pushes real repeats below τ, they inflated right-and-pass.
+  - Corrected v0.5 GAIA numbers: R@1 0.961 → 0.965; right-and-pass for the v0.4 default 0.32 → **0.21**; without the novelty term 0.79 → 0.78. The v0.5 conclusion stands and is stronger.
+  - Bank and Market have no such gaps and are unaffected. All v0.6 numbers exclude these alerts, for every variant.
+
+## Next
+
+1. **New vs known on Market-like systems.** Never-labelled failures pass at 43–46% on Market. The novelty term held them to 2–6% only by rejecting almost every repeat too. A per-deployment choice between `novelty_mode` gate and rank, made by self-calibration rather than by hand, is the next experiment; the replay can measure it on dev first.
+2. **Latency.** The history scan is still linear in windows. IVF on merged weeks, or more scan threads.
+3. **Exclude gap-edge windows** from history search and calibration (v0.5 item 4, not done).
+4. **A held-out real system for ranking.** R@1 on host-level metrics has not moved since v0.4.

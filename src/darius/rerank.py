@@ -17,6 +17,8 @@ Shared by the product query path and both benchmarks so they cannot drift apart.
             mismatch to the closest shortlisted incident. A never-seen fault type tends
             to match a known incident's direction but not its size or shape in z units.
             Needs no fault-type labels, so self-calibration still applies.
+            v0.6: novelty_mode "rank" keeps the term out of the gate; it then only
+            lowers the reported confidence (see query.find_matches).
 """
 
 from __future__ import annotations
@@ -138,6 +140,7 @@ class HybridParams:
     rr_only: bool = False          # reranker ranks and decides alone (DTW-kNN baselines)
     rr_only_ratio: bool = False    # ... deciding by the ratio test instead of raw distance
     novelty_gamma: float = 0.0     # v0.4: decision -= gamma * d_best / |z_alert|
+    novelty_mode: str = "gate"     # v0.6: gate | rank (rank: the decision is left alone)
 
 
 VETO_DROP = 100.0                  # vetoed answers are pushed below every real score
@@ -152,6 +155,16 @@ def blend(order: list, dist: dict, k: int, alpha: float, c: float) -> list:
     r_rank = {x: i + 1 for i, x in enumerate(by_r)}
     score = {x: alpha / (c + i + 1) + (1 - alpha) / (c + r_rank[x]) for i, x in enumerate(short)}
     return sorted(short, key=lambda x: (-score[x], short.index(x))) + order[k:]
+
+
+def novelty_term(order: list, rr: dict | None, k: int, qnorm: float | None) -> float | None:
+    """d(alert, closest of the first k candidates) / |z_alert|, or None when not computable."""
+    if not rr or not qnorm:
+        return None
+    short = [x for x in order[:k] if x in rr]
+    if not short:
+        return None
+    return min(rr[x] for x in short) / max(qnorm, 1e-6)
 
 
 def decide_and_rank(inc_raw: dict, bg: float, eligible, p: HybridParams,
@@ -181,10 +194,10 @@ def decide_and_rank(inc_raw: dict, bg: float, eligible, p: HybridParams,
         return [], -1e9, False
     decision = scores[order[0]]
     vetoed = False
-    if p.novelty_gamma > 0 and rr and qnorm:
-        short = [x for x in order[: p.k] if x in rr]
-        if short:
-            decision -= p.novelty_gamma * min(rr[x] for x in short) / max(qnorm, 1e-6)
+    if p.novelty_gamma > 0 and p.novelty_mode == "gate":
+        nov = novelty_term(order, rr, p.k, qnorm)
+        if nov is not None:
+            decision -= p.novelty_gamma * nov
     if p.rerank != "none" and rr:
         order = blend(order, rr, p.k, p.alpha, p.c)
         if math.isfinite(p.ratio_max) and rr_bg is not None and rr_bg > 0:

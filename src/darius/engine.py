@@ -37,8 +37,8 @@ class _Step:
 
 
 class _ServiceState:
-    def __init__(self):
-        self.baseline = StreamingBaseline()
+    def __init__(self, baseline: str = "v05"):
+        self.baseline = StreamingBaseline(mode=baseline)
         self.step: int | None = None             # start ts of the next step to close
         self.pending: dict[int, _Step] = {}
         self.max_ts = 0
@@ -93,7 +93,7 @@ class Engine:
     # ---------------------------------------------------------------- ingest
     def _st(self, service: str) -> _ServiceState:
         if service not in self.state:
-            self.state[service] = _ServiceState()
+            self.state[service] = _ServiceState(self.cfg.baseline)
         return self.state[service]
 
     def _bucket(self, st: _ServiceState, ts: int) -> _Step | None:
@@ -183,9 +183,10 @@ class Engine:
             for c in st.log_steps:
                 counts.update(c)
             l = self.logvec.vector(counts)
-            self.store.add_window(service, st.step, m, l, peak)
             from .rerank import window_size
-            st.recent.appendleft(QueryWindow(st.step, m, l, z=zwin.astype(np.float32), size=float(window_size(zwin))))
+            size = float(window_size(zwin))
+            self.store.add_window(service, st.step, m, l, peak, size)
+            st.recent.appendleft(QueryWindow(st.step, m, l, z=zwin.astype(np.float32), size=size))
         day = st.step // DAY_S
         if self._last_day is not None and day > self._last_day:
             self.store.seal(st.step)

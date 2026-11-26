@@ -26,6 +26,11 @@ Ground truth for a fault query
   new        no labelled incident of that type yet (first occurrence, or a held-out type)
 
 Variants are scored against the same store, so they differ only in scoring and tau.
+
+v0.6: variants are explicit (VARIANTS_V06), the baseline mode is a run option (it changes
+the store, so each mode is its own replay), every query records the novelty term so the
+"rank-only" variants are derived exactly from their gamma = 0 runs (same gate, same tau),
+and scoring can be restricted to a time span (dev/test split inside one recording).
 """
 
 from __future__ import annotations
@@ -56,13 +61,27 @@ FRESH_S = 120                  # a query needs a window that closed at most this
 
 V03_SCORING = {"rerank": "euclid", "rerank_k": 5, "rerank_alpha": 0.75, "rerank_rrf_c": 1.0,
                "rerank_ratio_max": 1.25, "magnitude_beta": 0.1, "novelty_gamma": 0.0}
-VARIANTS = {
+VARIANTS_V05 = {
     "v0.4 default": {},
     "v0.4 without novelty term": {"novelty_gamma": 0.0},
     "v0.3 default": V03_SCORING,
     "v0.2 scoring": V02_SCORING,
 }
-PRODUCT = "v0.4 default"
+V05_DEFAULT = {"novelty_gamma": 2.0, "novelty_mode": "gate", "history_magnitude": "off"}
+VARIANTS_V06 = {
+    "v0.5 default": V05_DEFAULT,
+    "novelty off": {**V05_DEFAULT, "novelty_gamma": 0.0},
+    "novelty off + history magnitude (size)": {**V05_DEFAULT, "novelty_gamma": 0.0, "history_magnitude": "size"},
+    "novelty off + history magnitude (peak)": {**V05_DEFAULT, "novelty_gamma": 0.0, "history_magnitude": "peak"},
+}
+# variant -> (gamma = 0 source variant, gamma): same gate and tau as the source, confidence
+# (AUROC) = decision - gamma * novelty, i.e. novelty_mode = "rank"
+DERIVED_RANK = {
+    "novelty for ranking only": ("novelty off", 2.0),
+    "novelty for ranking only + history magnitude (size)": ("novelty off + history magnitude (size)", 2.0),
+}
+VARIANTS = VARIANTS_V06
+PRODUCT = "v0.5 default"
 
 
 @dataclass
@@ -106,6 +125,7 @@ def _summary(res: dict, tau: float) -> dict:
     m = res.get("matches") or []
     dec = float(res.get("best_score", 0.0)) - (VETO_DROP if res.get("vetoed") else 0.0)
     return {"decision": dec, "pass": bool(m) and not res.get("novel", True), "tau": tau,
+            "novelty": res.get("novelty"),
             "top": [x["title"] for x in m], "vetoed": bool(res.get("vetoed")),
             "raw": m[0]["raw_score"] if m else None, "background": res.get("background_score"),
             "nearest_unlabelled": (res.get("unlabelled") or [None])[0]}
@@ -115,15 +135,26 @@ def _has_signal(q: dict) -> bool:
     """False for an alert whose window carried no data at all (all z = 0, e.g. just after a
     recording gap): nothing matches and the decision is exactly 0. Such queries say nothing
     about matching and are counted separately."""
-    r = q["results"][PRODUCT]
+    r = next(iter(q["results"].values()))
     return bool(r["top"]) or r["decision"] != 0.0
 
 
-def _cfgs(base: EngineConfig) -> dict[str, EngineConfig]:
-    out = {}
-    for name, kw in VARIANTS.items():
-        out[name] = base if name == PRODUCT else replace(base, **kw, extra=dict(base.extra))
-    return out
+def _cfgs(base: EngineConfig, variants: dict) -> dict[str, EngineConfig]:
+    return {name: replace(base, **kw, extra=dict(base.extra)) for name, kw in variants.items()}
+
+
+def _derive(runs: list[dict]) -> None:
+    """Add the DERIVED_RANK variants to every query in place."""
+    for r in runs:
+        for q in r["queries"]:
+            for name, (src, gamma) in DERIVED_RANK.items():
+                x = q["results"].get(src)
+                if x is None or "decision" not in x:
+                    continue
+                y = dict(x)
+                if x.get("novelty") is not None:
+                    y["decision"] = x["decision"] - gamma * float(x["novelty"])
+                q["results"][name] = y
 
 
 def _dtw_knn(eng: Engine, qz, ts_max: int, exclude) -> str | None:
@@ -139,9 +170,12 @@ def _dtw_knn(eng: Engine, qz, ts_max: int, exclude) -> str | None:
 
 
 def replay(rec: Recording, out_dir: Path, holdout: str | None = None, cfg: EngineConfig | None = None,
-           seed: int = 0, max_days: float | None = None, workdir: Path | None = None) -> dict:
+           seed: int = 0, max_days: float | None = None, workdir: Path | None = None,
+           variants: dict | None = None) -> dict:
+    variants = variants or VARIANTS
+    product = next(iter(variants))
     base = cfg or EngineConfig()
-    cfgs = _cfgs(base)
+    cfgs = _cfgs(base, variants)
     taus = {n: base.threshold for n in cfgs}
     wd = Path(tempfile.mkdtemp(prefix=f"darius-replay-{rec.name}-", dir=workdir))
     eng = Engine(wd, base)
@@ -239,7 +273,7 @@ def replay(rec: Recording, out_dir: Path, holdout: str | None = None, cfg: Engin
             for n, c in cfgs.items():
                 t0 = time.perf_counter()
                 res = eng.query(q.service, at=t, top=TOP, cfg=c)
-                if n == PRODUCT:
+                if n == product:
                     lat.append((time.perf_counter() - t0) * 1000)
                 if "error" in res:
                     break
@@ -261,9 +295,9 @@ def replay(rec: Recording, out_dir: Path, holdout: str | None = None, cfg: Engin
         stats["lines"] += len(lines)
         if ts >= next_report:
             done = [q for q in queries if q.kind == "repeat"]
-            ok = sum(1 for q in done if q.results[PRODUCT]["pass"] and q.results[PRODUCT]["top"][:1] == [q.fault_kind])
+            ok = sum(1 for q in done if q.results[product]["pass"] and q.results[product]["top"][:1] == [q.fault_kind])
             log(f"  [{rec.name} holdout={holdout}] day {(ts - rec.t0) / DAY_S:.0f}: {len(queries)} queries, "
-                f"{stats['labels']} labels, tau={taus[PRODUCT]:.3f}, repeats correct+pass {ok}/{len(done)}, "
+                f"{stats['labels']} labels, tau={taus[product]:.3f}, repeats correct+pass {ok}/{len(done)}, "
                 f"{time.time() - t_wall:.0f}s")
             next_report += DAY_S
     run_events(t_end)
@@ -273,6 +307,7 @@ def replay(rec: Recording, out_dir: Path, holdout: str | None = None, cfg: Engin
     shutil.rmtree(wd, ignore_errors=True)
 
     R = {"recording": rec.name, "holdout": holdout, "days": (t_end - rec.t0) / DAY_S, "services": rec.services,
+         "t0": rec.t0, "baseline": base.baseline, "variants": variants,
          "wall_s": wall, "stats": stats, "store": store_stats, "calibration": calib_log,
          "latency_ms": {"p50": float(np.percentile(lat, 50)) if lat else None,
                         "p99": float(np.percentile(lat, 99)) if lat else None},
@@ -283,19 +318,33 @@ def replay(rec: Recording, out_dir: Path, holdout: str | None = None, cfg: Engin
 
 
 # ------------------------------------------------------------------ scoring
-def score(runs: list[dict]) -> dict:
+def score(runs: list[dict], span: tuple[float, float | None] | None = None) -> dict:
     """Pool runs of one recording (one per holdout). Repeats and look-alikes come from the
-    run without a holdout; new failures from the holdout runs (plus first occurrences)."""
+    run without a holdout; new failures from the holdout runs (plus first occurrences).
+    span: (lo, hi) in days from the recording start; only queries at times in [lo, hi) count."""
     full = next((r for r in runs if r["holdout"] is None), runs[0])
-    variants = [n for n in VARIANTS] + ["DTW-kNN"]
+    if "variants" in full:
+        _derive(runs)
+        variants = list(full["variants"]) + [n for n, (src, _) in DERIVED_RANK.items() if src in full["variants"]]
+    else:
+        variants = list(VARIANTS_V05)
+    variants += ["DTW-kNN"]
+
+    def inside(q, r):
+        if span is None:
+            return True
+        d = (q["at"] - r.get("t0", 0)) / DAY_S
+        return d >= span[0] and (span[1] is None or d < span[1])
+
     out = {}
     for n in variants:
         m = {}
-        rep = [q for q in full["queries"] if q["kind"] == "repeat" and _has_signal(q)]
-        new = [q for r in runs for q in r["queries"] if q["kind"] == "new" and _has_signal(q)]
-        look = [q for q in full["queries"] if q["kind"] == "lookalike" and _has_signal(q)]
-        bg = [q for q in full["queries"] if q["kind"] == "background"]
-        m["no_signal_excluded"] = sum(1 for q in full["queries"] if not _has_signal(q))
+        fq = [q for q in full["queries"] if inside(q, full)]
+        rep = [q for q in fq if q["kind"] == "repeat" and _has_signal(q)]
+        new = [q for r in runs for q in r["queries"] if q["kind"] == "new" and _has_signal(q) and inside(q, r)]
+        look = [q for q in fq if q["kind"] == "lookalike" and _has_signal(q)]
+        bg = [q for q in fq if q["kind"] == "background"]
+        m["no_signal_excluded"] = sum(1 for q in fq if not _has_signal(q))
         if not rep:
             continue
         top = [q["results"][n]["top"] for q in rep]
@@ -323,8 +372,8 @@ def score(runs: list[dict]) -> dict:
                                "pass": float(np.mean([q["results"][n]["pass"] for q in qs]))}
             m["per_kind"] = per_kind
             weekly = []
-            t0 = min(q["at"] for q in full["queries"])
-            for w in range(int((max(q["at"] for q in full["queries"]) - t0) // (7 * DAY_S)) + 1):
+            t0 = full.get("t0") or min(q["at"] for q in full["queries"])
+            for w in range(int((max(q["at"] for q in fq) - t0) // (7 * DAY_S)) + 1):
                 qs = [q for q in rep if w * 7 * DAY_S <= q["at"] - t0 < (w + 1) * 7 * DAY_S]
                 bw = [q for q in bg if w * 7 * DAY_S <= q["at"] - t0 < (w + 1) * 7 * DAY_S]
                 weekly.append({"week": w + 1, "repeats": len(qs),
@@ -340,18 +389,22 @@ MIN_HOLDOUT = 4                 # hold out a fault type only if it occurs at lea
 
 
 def _run_one(args):
-    kind, cache, out, holdout, max_days = args
+    kind, cache, out, holdout, max_days, baseline, variants = args
     from .recordings import GridRecording
     rec = GridRecording.load(Path(cache))
     t = time.time()
-    R = replay(rec, Path(out) / "runs", holdout=holdout, max_days=max_days)
+    R = replay(rec, Path(out) / "runs", holdout=holdout, max_days=max_days, cfg=EngineConfig(baseline=baseline),
+               variants=variants)
     log(f"  [{kind}] holdout={holdout}: {len(R['queries'])} queries in {time.time() - t:.0f}s")
     return kind, holdout
 
 
 def main(specs: dict[str, Path], cache_root: Path, out: Path, jobs: int = 4, holdouts: bool = True,
-         max_days: float | None = None):
-    """specs: recording kind -> raw data root (gaia, openrca-bank, openrca-market-1, openrca-market-2)."""
+         max_days: float | None = None, baseline: str = "v05", variants: dict | None = None,
+         spans: dict | None = None, title: str = "darius replay benchmark (v0.6)", run: bool = True):
+    """specs: recording kind -> raw data root (gaia, openrca-bank, openrca-market-1, openrca-market-2).
+    max_days: float, or {kind: float} per recording. spans: {kind: (lo_days, hi_days)} to score."""
+    variants = variants or VARIANTS
     from concurrent.futures import ProcessPoolExecutor
     from collections import Counter
     from .recordings import load_or_build
@@ -362,23 +415,29 @@ def main(specs: dict[str, Path], cache_root: Path, out: Path, jobs: int = 4, hol
         recs[kind] = rec
         counts = Counter(f.kind for f in rec.faults if not f.lookalike)
         hs = [None] + ([k for k, n in sorted(counts.items()) if n >= MIN_HOLDOUT] if holdouts else [])
-        tasks += [(kind, str(Path(cache_root) / kind), str(out), h, max_days) for h in hs
+        md = max_days.get(kind) if isinstance(max_days, dict) else max_days
+        tasks += [(kind, str(Path(cache_root) / kind), str(out), h, md, baseline, variants) for h in hs
                   if not (out / "runs" / run_file(rec.name, h)).exists()]      # resumable
         del rec.grid, rec.logs
-    log(f"replay: {len(tasks)} runs on {jobs} processes")
-    with ProcessPoolExecutor(jobs) as ex:
-        for kind, h in ex.map(_run_one, tasks):
-            pass
+    if run and tasks:
+        # longest first: the long recordings are the critical path
+        tasks.sort(key=lambda t: -(recs[t[0]].steps if t[4] is None else min(recs[t[0]].steps, t[4] * DAY_S / 10)))
+        log(f"replay: {len(tasks)} runs on {jobs} processes")
+        with ProcessPoolExecutor(jobs) as ex:
+            for kind, h in ex.map(_run_one, tasks):
+                pass
     summary = {}
     for kind, rec in recs.items():
         runs = [json.loads(p.read_text()) for p in sorted((out / "runs").glob(f"{rec.name}-*.json"))]
-        summary[kind] = {"scores": score(runs), "runs": [{k: r[k] for k in ("holdout", "days", "wall_s", "stats", "store",
-                                                                              "latency_ms")} for r in runs],
+        span = (spans or {}).get(kind)
+        summary[kind] = {"scores": score(runs, span), "span_days": span, "baseline": runs[0].get("baseline", "v05"),
+                         "runs": [{k: r[k] for k in ("holdout", "days", "wall_s", "stats", "store",
+                                                     "latency_ms")} for r in runs],
                          "calibration": next(r for r in runs if r["holdout"] is None)["calibration"],
                          "faults": dict(Counter(f.kind for f in rec.faults)), "services": len(rec.services),
                          "notes": rec.notes}
     (out / "replay.json").write_text(json.dumps(summary, indent=1, default=float))
-    write_report(summary, out / "report.md")
+    write_report(summary, out / "report.md", title)
     return summary
 
 
@@ -391,8 +450,8 @@ def _table(headers, rows):
     return "\n".join(out + ["| " + " | ".join(str(c) for c in r) + " |" for r in rows])
 
 
-def write_report(S: dict, path: Path):
-    L = ["# darius replay benchmark (v0.5)", "",
+def write_report(S: dict, path: Path, title: str = "darius replay benchmark (v0.5)"):
+    L = [f"# {title}", "",
          "Each recording is streamed through the real engine in time order: watermark ingest, daily seal and "
          "compaction, the incident library, and the self-calibrated threshold all evolve as it plays. Faults are "
          f"queried {ALERT_DELAY_S} s after they start and labelled {LABEL_DELAY_S} s after they end. "
@@ -400,12 +459,15 @@ def write_report(S: dict, path: Path):
          "runs that hold one fault type out (never labelled) plus first occurrences. Background alerts are random "
          f"times ({BACKGROUND_PER_DAY}/day) where the service's newest window has peak |z| >= 3 and no fault is within "
          "an hour. Every variant gets its own self-calibrated threshold from the same calibration sample.", "",
-         "Latency below is measured inside the replays, with many replays running in parallel, so it is inflated. "
-         "Measured alone (scripts/latency_probe.py, latency.json next to this report), queries on the full stores "
-         "take p50 139 ms / p99 165 ms on GAIA (1.29 M windows) and p50 32 ms / p99 50 ms on Bank (0.63 M windows).", ""]
+         "Latency below is measured inside the replays, with many replays running in parallel, so it is inflated; "
+         "see scripts/latency_probe.py for latency measured alone.", "",
+         "Rank-only variants share the gate and tau of their gamma = 0 source; only the confidence that orders "
+         "alerts (open-set AUROC) includes the novelty term.", ""]
     for kind, s in S.items():
         full = next(r for r in s["runs"] if r["holdout"] is None)
-        L += [f"## {kind}", "",
+        sp = s.get("span_days")
+        span_txt = "" if not sp else f" (queries on days {sp[0]}-{sp[1] if sp[1] is not None else 'end'})"
+        L += [f"## {kind}{span_txt}", "", f"Baseline: {s.get('baseline', 'v05')}.", "",
               f"{full['days']:.1f} days, {s['services']} services, faults: "
               + ", ".join(f"{k} {v}" for k, v in sorted(s["faults"].items(), key=lambda x: -x[1])) + ".", "",
               f"Runs: {len(s['runs'])} (holdouts: {', '.join(str(r['holdout']) for r in s['runs'] if r['holdout'])}). "
@@ -425,20 +487,23 @@ def write_report(S: dict, path: Path):
                          f"{_f(m.get('background_pass'), 2)} (n={m.get('background', '-')})"])
         L.append(_table(["Variant", "Repeats", "R@1", "R@3", "Repeats pass tau", "Right match and pass",
                          "New failures pass", "Open-set AUROC", "Look-alikes pass", "Background alerts pass"], rows))
-        p = s["scores"].get(PRODUCT, {})
+        prod = next(iter(s["scores"]))
+        p = s["scores"].get(prod, {})
         if p.get("per_kind"):
-            L += ["", f"Per fault type ({PRODUCT}):", ""]
+            L += ["", f"Per fault type ({prod}):", ""]
             L.append(_table(["Fault type", "Repeats", "R@1", "Pass tau"],
                             [[k, v["n"], _f(v["recall@1"]), _f(v["pass"], 2)] for k, v in p["per_kind"].items()]))
         if p.get("weekly") and len(p["weekly"]) > 1:
             cal = s["calibration"]
-            L += ["", f"Week by week ({PRODUCT}):", ""]
+            L += ["", f"Week by week ({prod}):", ""]
             rows = []
             for w in p["weekly"]:
                 t_hi = (min((c["at"] for c in cal), default=0)) + w["week"] * 7 * DAY_S
                 cw = [c for c in cal if c["at"] < t_hi and c["tau"]]
+                if not w["repeats"] and w["background_pass"] is None:
+                    continue
                 rows.append([w["week"], w["repeats"], _f(w["correct_and_pass"], 2), _f(w["background_pass"], 2),
-                             _f(cw[-1]["tau"].get(PRODUCT) if cw else None), cw[-1]["sample"] if cw else "-"])
+                             _f(cw[-1]["tau"].get(prod) if cw else None), cw[-1]["sample"] if cw else "-"])
             L.append(_table(["Week", "Repeats", "Right match and pass", "Background alerts pass", "tau at week end",
                              "Calibration sample"], rows))
         L.append("")

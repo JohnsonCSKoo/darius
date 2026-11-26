@@ -55,7 +55,21 @@ class EngineConfig:
     rerank_band: int = 3            # DTW Sakoe-Chiba band
     rerank_ratio_max: float = 1.25  # extra B: veto when d(best incident)/d(nearest history) exceeds this (inf = off)
     magnitude_beta: float = 0.5     # extra A: x exp(-beta |log(size_alert / size_incident)|) (0 = off)
-    novelty_gamma: float = 2.0      # v0.4: decision -= gamma * d(best shortlisted incident) / |z_alert| (0 = off)
+    # v0.4: decision -= gamma * d(best shortlisted incident) / |z_alert| (0 = off). v0.4 set 2.0;
+    # v0.6 turns it off: under the product's own threshold it rejected most real repeats on
+    # every multi-week replay, and keeping it for ranking only did not raise dev AUROC
+    # (results/v06/dev_choice.json).
+    novelty_gamma: float = 0.0
+    # v0.6: "gate" = the novelty term lowers the decision that is compared with tau (v0.4);
+    # "rank" = it only lowers the reported confidence (orders alerts), never the gate.
+    novelty_mode: str = "gate"
+    # v0.6: magnitude term on history hits too (normal and incident windows found in the
+    # segments, not only the library): "size" = each window's stored pre-normalisation norm
+    # (falls back to peak |z| for windows stored before v0.6), "peak" = peak |z| ratio, "off".
+    history_magnitude: str = "size"
+    # v0.6: seasonal baseline variant, see featurize.BASELINE_MODES ("shift" = level
+    # correction after a sustained shift; chosen on the v0.6 dev replays)
+    baseline: str = "shift"
     auto_threshold: bool = True
     calibration_quantile: float = 0.95
     calibration_samples: int = 200
@@ -77,5 +91,6 @@ class EngineConfig:
 
 # Scoring knobs as they were in v0.2 (no magnitude term, no reranker, no veto). The
 # benchmarks use this so the "v0.2" rows stay reproducible after v0.3 defaults changed.
-V02_SCORING = {"magnitude_beta": 0.0, "rerank": "none", "rerank_ratio_max": float("inf"), "novelty_gamma": 0.0}
+V02_SCORING = {"magnitude_beta": 0.0, "rerank": "none", "rerank_ratio_max": float("inf"), "novelty_gamma": 0.0,
+               "history_magnitude": "off"}
 # (the benchmarks pass the background penalty explicitly to their scorers)

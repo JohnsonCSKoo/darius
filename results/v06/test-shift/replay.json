@@ -1,0 +1,3741 @@
+{
+ "gaia": {
+  "scores": {
+   "v0.6 default": {
+    "no_signal_excluded": 0,
+    "repeats": 670,
+    "recall@1": 0.982089552238806,
+    "recall@3": 0.9955223880597015,
+    "repeat_pass": 0.9402985074626866,
+    "repeat_correct_and_pass": 0.9298507462686567,
+    "new": 670,
+    "new_pass": 0.0029850746268656717,
+    "lookalikes": 12,
+    "lookalike_pass": 0.16666666666666666,
+    "background": 67,
+    "background_pass": 0.05970149253731343,
+    "open_set_auroc": 0.9951358877255514,
+    "per_kind": {
+     "access denied": {
+      "n": 16,
+      "recall@1": 0.5625,
+      "pass": 0.75
+     },
+     "file moving": {
+      "n": 33,
+      "recall@1": 0.8787878787878788,
+      "pass": 0.8787878787878788
+     },
+     "memory": {
+      "n": 621,
+      "recall@1": 0.998389694041868,
+      "pass": 0.9484702093397746
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 2,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 3,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 4,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 5,
+      "repeats": 126,
+      "correct_and_pass": 0.9047619047619048,
+      "background_pass": 0.0625
+     },
+     {
+      "week": 6,
+      "repeats": 143,
+      "correct_and_pass": 0.9230769230769231,
+      "background_pass": 0.0
+     },
+     {
+      "week": 7,
+      "repeats": 134,
+      "correct_and_pass": 0.9328358208955224,
+      "background_pass": 0.0
+     },
+     {
+      "week": 8,
+      "repeats": 129,
+      "correct_and_pass": 0.9457364341085271,
+      "background_pass": 0.07142857142857142
+     },
+     {
+      "week": 9,
+      "repeats": 138,
+      "correct_and_pass": 0.9420289855072463,
+      "background_pass": 0.2
+     }
+    ]
+   },
+   "v0.5 default": {
+    "no_signal_excluded": 0,
+    "repeats": 670,
+    "recall@1": 0.9835820895522388,
+    "recall@3": 0.9955223880597015,
+    "repeat_pass": 0.7597014925373134,
+    "repeat_correct_and_pass": 0.755223880597015,
+    "new": 670,
+    "new_pass": 0.026865671641791045,
+    "lookalikes": 12,
+    "lookalike_pass": 0.0,
+    "background": 67,
+    "background_pass": 0.05970149253731343,
+    "open_set_auroc": 0.9827645355312987,
+    "per_kind": {
+     "access denied": {
+      "n": 16,
+      "recall@1": 0.625,
+      "pass": 0.625
+     },
+     "file moving": {
+      "n": 33,
+      "recall@1": 0.8787878787878788,
+      "pass": 0.30303030303030304
+     },
+     "memory": {
+      "n": 621,
+      "recall@1": 0.998389694041868,
+      "pass": 0.7874396135265701
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 2,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 3,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 4,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 5,
+      "repeats": 126,
+      "correct_and_pass": 0.6111111111111112,
+      "background_pass": 0.0
+     },
+     {
+      "week": 6,
+      "repeats": 143,
+      "correct_and_pass": 0.7272727272727273,
+      "background_pass": 0.0
+     },
+     {
+      "week": 7,
+      "repeats": 134,
+      "correct_and_pass": 0.7686567164179104,
+      "background_pass": 0.0
+     },
+     {
+      "week": 8,
+      "repeats": 129,
+      "correct_and_pass": 0.813953488372093,
+      "background_pass": 0.07142857142857142
+     },
+     {
+      "week": 9,
+      "repeats": 138,
+      "correct_and_pass": 0.8478260869565217,
+      "background_pass": 0.3
+     }
+    ]
+   },
+   "novelty off": {
+    "no_signal_excluded": 0,
+    "repeats": 670,
+    "recall@1": 0.9835820895522388,
+    "recall@3": 0.9955223880597015,
+    "repeat_pass": 0.926865671641791,
+    "repeat_correct_and_pass": 0.917910447761194,
+    "new": 670,
+    "new_pass": 0.005970149253731343,
+    "lookalikes": 12,
+    "lookalike_pass": 0.08333333333333333,
+    "background": 67,
+    "background_pass": 0.07462686567164178,
+    "open_set_auroc": 0.9947482735575852,
+    "per_kind": {
+     "access denied": {
+      "n": 16,
+      "recall@1": 0.625,
+      "pass": 0.8125
+     },
+     "file moving": {
+      "n": 33,
+      "recall@1": 0.8787878787878788,
+      "pass": 0.7272727272727273
+     },
+     "memory": {
+      "n": 621,
+      "recall@1": 0.998389694041868,
+      "pass": 0.9404186795491143
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 2,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 3,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 4,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 5,
+      "repeats": 126,
+      "correct_and_pass": 0.9047619047619048,
+      "background_pass": 0.0625
+     },
+     {
+      "week": 6,
+      "repeats": 143,
+      "correct_and_pass": 0.916083916083916,
+      "background_pass": 0.0
+     },
+     {
+      "week": 7,
+      "repeats": 134,
+      "correct_and_pass": 0.9402985074626866,
+      "background_pass": 0.0
+     },
+     {
+      "week": 8,
+      "repeats": 129,
+      "correct_and_pass": 0.9147286821705426,
+      "background_pass": 0.07142857142857142
+     },
+     {
+      "week": 9,
+      "repeats": 138,
+      "correct_and_pass": 0.9130434782608695,
+      "background_pass": 0.3
+     }
+    ]
+   },
+   "novelty for ranking only": {
+    "no_signal_excluded": 0,
+    "repeats": 670,
+    "recall@1": 0.9835820895522388,
+    "recall@3": 0.9955223880597015,
+    "repeat_pass": 0.926865671641791,
+    "repeat_correct_and_pass": 0.917910447761194,
+    "new": 670,
+    "new_pass": 0.005970149253731343,
+    "lookalikes": 12,
+    "lookalike_pass": 0.08333333333333333,
+    "background": 67,
+    "background_pass": 0.07462686567164178,
+    "open_set_auroc": 0.9827645355312987,
+    "per_kind": {
+     "access denied": {
+      "n": 16,
+      "recall@1": 0.625,
+      "pass": 0.8125
+     },
+     "file moving": {
+      "n": 33,
+      "recall@1": 0.8787878787878788,
+      "pass": 0.7272727272727273
+     },
+     "memory": {
+      "n": 621,
+      "recall@1": 0.998389694041868,
+      "pass": 0.9404186795491143
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 2,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 3,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 4,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 5,
+      "repeats": 126,
+      "correct_and_pass": 0.9047619047619048,
+      "background_pass": 0.0625
+     },
+     {
+      "week": 6,
+      "repeats": 143,
+      "correct_and_pass": 0.916083916083916,
+      "background_pass": 0.0
+     },
+     {
+      "week": 7,
+      "repeats": 134,
+      "correct_and_pass": 0.9402985074626866,
+      "background_pass": 0.0
+     },
+     {
+      "week": 8,
+      "repeats": 129,
+      "correct_and_pass": 0.9147286821705426,
+      "background_pass": 0.07142857142857142
+     },
+     {
+      "week": 9,
+      "repeats": 138,
+      "correct_and_pass": 0.9130434782608695,
+      "background_pass": 0.3
+     }
+    ]
+   },
+   "DTW-kNN": {
+    "no_signal_excluded": 0,
+    "repeats": 670,
+    "recall@1": 0.9701492537313433,
+    "recall@3": 0.9701492537313433
+   }
+  },
+  "span_days": [
+   28,
+   null
+  ],
+  "baseline": "shift",
+  "runs": [
+   {
+    "holdout": "access denied",
+    "days": 62.0,
+    "wall_s": 7569.375134706497,
+    "stats": {
+     "labels": 1446,
+     "background_skipped": 345,
+     "samples": 4469611,
+     "lines": 25077717,
+     "no_data": {
+      "new": 8,
+      "repeat": 217,
+      "lookalike": 5
+     }
+    },
+    "store": {
+     "services": [
+      "dbservice1",
+      "dbservice2",
+      "logservice1",
+      "logservice2",
+      "mobservice1",
+      "mobservice2",
+      "redisservice1",
+      "redisservice2",
+      "webservice1",
+      "webservice2"
+     ],
+     "hot_windows": 19198,
+     "segment_windows": 1123097,
+     "segments": 214,
+     "segment_ram_bytes": 67721372,
+     "segment_ram_bytes_per_window": 60.29877383698825,
+     "segment_disk_bytes": 935196974,
+     "library_windows": 43147,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 84404480,
+     "incidents": 1446
+    },
+    "latency_ms": {
+     "p50": 123.93459999998413,
+     "p99": 276.5628199996173
+    }
+   },
+   {
+    "holdout": null,
+    "days": 62.0,
+    "wall_s": 7770.665077447891,
+    "stats": {
+     "labels": 1481,
+     "background_skipped": 345,
+     "samples": 4469611,
+     "lines": 25077717,
+     "no_data": {
+      "new": 2,
+      "repeat": 223,
+      "lookalike": 5
+     }
+    },
+    "store": {
+     "services": [
+      "dbservice1",
+      "dbservice2",
+      "logservice1",
+      "logservice2",
+      "mobservice1",
+      "mobservice2",
+      "redisservice1",
+      "redisservice2",
+      "webservice1",
+      "webservice2"
+     ],
+     "hot_windows": 19198,
+     "segment_windows": 1124376,
+     "segments": 214,
+     "segment_ram_bytes": 67798112,
+     "segment_ram_bytes_per_window": 60.29843397582304,
+     "segment_disk_bytes": 936261102,
+     "library_windows": 47697,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 84404480,
+     "incidents": 1481
+    },
+    "latency_ms": {
+     "p50": 132.74599999977,
+     "p99": 289.9373299999752
+    }
+   },
+   {
+    "holdout": "file moving",
+    "days": 62.0,
+    "wall_s": 7650.194054365158,
+    "stats": {
+     "labels": 1402,
+     "background_skipped": 345,
+     "samples": 4469611,
+     "lines": 25077717,
+     "no_data": {
+      "new": 14,
+      "repeat": 211,
+      "lookalike": 5
+     }
+    },
+    "store": {
+     "services": [
+      "dbservice1",
+      "dbservice2",
+      "logservice1",
+      "logservice2",
+      "mobservice1",
+      "mobservice2",
+      "redisservice1",
+      "redisservice2",
+      "webservice1",
+      "webservice2"
+     ],
+     "hot_windows": 19198,
+     "segment_windows": 1123581,
+     "segments": 214,
+     "segment_ram_bytes": 67750412,
+     "segment_ram_bytes_per_window": 60.2986451355087,
+     "segment_disk_bytes": 935599662,
+     "library_windows": 45327,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 84404480,
+     "incidents": 1402
+    },
+    "latency_ms": {
+     "p50": 123.53780000012193,
+     "p99": 272.92414000012286
+    }
+   },
+   {
+    "holdout": "memory",
+    "days": 62.0,
+    "wall_s": 6573.473930835724,
+    "stats": {
+     "labels": 114,
+     "background_skipped": 345,
+     "samples": 4469611,
+     "lines": 25077717,
+     "no_data": {
+      "new": 207,
+      "lookalike": 5,
+      "repeat": 18
+     }
+    },
+    "store": {
+     "services": [
+      "dbservice1",
+      "dbservice2",
+      "logservice1",
+      "logservice2",
+      "mobservice1",
+      "mobservice2",
+      "redisservice1",
+      "redisservice2",
+      "webservice1",
+      "webservice2"
+     ],
+     "hot_windows": 19198,
+     "segment_windows": 1115454,
+     "segments": 214,
+     "segment_ram_bytes": 67262792,
+     "segment_ram_bytes_per_window": 60.30082101099642,
+     "segment_disk_bytes": 928837996,
+     "library_windows": 6920,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 84404480,
+     "incidents": 114
+    },
+    "latency_ms": {
+     "p50": 121.35780000244267,
+     "p99": 381.4415800035935
+    }
+   }
+  ],
+  "calibration": [
+   {
+    "at": 1625133600,
+    "sample": "quiet windows (too few anomalous ones)",
+    "n": 0,
+    "labels": 9,
+    "tau": {}
+   },
+   {
+    "at": 1625184000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 23,
+    "tau": {
+     "v0.6 default": 0.0025049999999999985,
+     "v0.5 default": -0.7980500000000016,
+     "novelty off": -0.0033850000000000048
+    }
+   },
+   {
+    "at": 1625286240,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 45,
+    "tau": {
+     "v0.6 default": -0.0013200000000000273,
+     "v0.5 default": -0.26869000000000004,
+     "novelty off": -0.0018850000000000052
+    }
+   },
+   {
+    "at": 1625356800,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 64,
+    "tau": {
+     "v0.6 default": -0.0028650000000000116,
+     "v0.5 default": -0.25389500000000037,
+     "novelty off": -0.0029950000000000016
+    }
+   },
+   {
+    "at": 1625467020,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 86,
+    "tau": {
+     "v0.6 default": -0.0017900000000000034,
+     "v0.5 default": -0.2779300000000004,
+     "novelty off": -0.0014
+    }
+   },
+   {
+    "at": 1625529600,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 100,
+    "tau": {
+     "v0.6 default": 0.00044999999999998297,
+     "v0.5 default": -0.20593500000000006,
+     "novelty off": -0.0005
+    }
+   },
+   {
+    "at": 1625616000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 122,
+    "tau": {
+     "v0.6 default": 0.0009649999999999778,
+     "v0.5 default": -0.22329000000000007,
+     "novelty off": -0.0019900000000000035
+    }
+   },
+   {
+    "at": 1625702400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 144,
+    "tau": {
+     "v0.6 default": -0.0014700000000000104,
+     "v0.5 default": -0.3270600000000002,
+     "novelty off": -0.001580000000000007
+    }
+   },
+   {
+    "at": 1625788800,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 170,
+    "tau": {
+     "v0.6 default": -0.0014950000000000018,
+     "v0.5 default": -0.32428000000000007,
+     "novelty off": -0.0017600000000000135
+    }
+   },
+   {
+    "at": 1625875200,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 195,
+    "tau": {
+     "v0.6 default": 0.0001049999999999983,
+     "v0.5 default": -0.3109,
+     "novelty off": -0.0009850000000000052
+    }
+   },
+   {
+    "at": 1625961600,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 216,
+    "tau": {
+     "v0.6 default": -0.001430000000000024,
+     "v0.5 default": -0.32078000000000023,
+     "novelty off": -0.0013900000000000034
+    }
+   },
+   {
+    "at": 1626048000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 241,
+    "tau": {
+     "v0.6 default": -0.0018350000000000222,
+     "v0.5 default": -0.38466000000000045,
+     "novelty off": -0.006045000000000019
+    }
+   },
+   {
+    "at": 1626134400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 269,
+    "tau": {
+     "v0.6 default": -0.004065000000000012,
+     "v0.5 default": -0.3385150000000002,
+     "novelty off": -0.001185000000000005
+    }
+   },
+   {
+    "at": 1626220800,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 293,
+    "tau": {
+     "v0.6 default": -0.002350000000000017,
+     "v0.5 default": -0.2974000000000004,
+     "novelty off": -0.001285000000000005
+    }
+   },
+   {
+    "at": 1626307200,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 322,
+    "tau": {
+     "v0.6 default": -0.0024750000000000084,
+     "v0.5 default": -0.27288500000000016,
+     "novelty off": -0.0017800000000000068
+    }
+   },
+   {
+    "at": 1626393600,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 348,
+    "tau": {
+     "v0.6 default": -0.0051950000000000355,
+     "v0.5 default": -0.3106250000000005,
+     "novelty off": -0.002085000000000005
+    }
+   },
+   {
+    "at": 1626480000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 371,
+    "tau": {
+     "v0.6 default": 0.0009,
+     "v0.5 default": -0.37652,
+     "novelty off": -0.0009
+    }
+   },
+   {
+    "at": 1626566400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 392,
+    "tau": {
+     "v0.6 default": -0.0039050000000000326,
+     "v0.5 default": -0.47601000000000127,
+     "novelty off": -0.0046
+    }
+   },
+   {
+    "at": 1626652800,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 406,
+    "tau": {
+     "v0.6 default": -0.0005700000000000102,
+     "v0.5 default": -0.35850500000000046,
+     "novelty off": 0.0008099999999999966
+    }
+   },
+   {
+    "at": 1626748080,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 418,
+    "tau": {
+     "v0.6 default": 0.00020499999999999832,
+     "v0.5 default": -0.440280000000001,
+     "novelty off": -0.004435000000000022
+    }
+   },
+   {
+    "at": 1626825600,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 437,
+    "tau": {
+     "v0.6 default": 0.0007649999999999778,
+     "v0.5 default": -0.3245500000000004,
+     "novelty off": 0.0004599999999999796
+    }
+   },
+   {
+    "at": 1626912000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 472,
+    "tau": {
+     "v0.6 default": -0.0004,
+     "v0.5 default": -0.35904000000000014,
+     "novelty off": -0.0002850000000000051
+    }
+   },
+   {
+    "at": 1626998400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 490,
+    "tau": {
+     "v0.6 default": -0.00611000000000003,
+     "v0.5 default": -0.47028000000000014,
+     "novelty off": -0.001915000000000029
+    }
+   },
+   {
+    "at": 1627084800,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 517,
+    "tau": {
+     "v0.6 default": -0.005855000000000016,
+     "v0.5 default": -0.30507500000000015,
+     "novelty off": -0.0036900000000000036
+    }
+   },
+   {
+    "at": 1627171200,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 536,
+    "tau": {
+     "v0.6 default": 0.0006649999999999778,
+     "v0.5 default": -0.3023850000000008,
+     "novelty off": -0.0007200000000000273
+    }
+   },
+   {
+    "at": 1627257600,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 562,
+    "tau": {
+     "v0.6 default": -0.013325000000000026,
+     "v0.5 default": -0.5884900000000001,
+     "novelty off": -0.012980000000000005
+    }
+   },
+   {
+    "at": 1627344000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 591,
+    "tau": {
+     "v0.6 default": -0.0008700000000000102,
+     "v0.5 default": -0.4378900000000002,
+     "novelty off": -0.0030800000000000068
+    }
+   },
+   {
+    "at": 1627430400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 622,
+    "tau": {
+     "v0.6 default": -0.003335000000000022,
+     "v0.5 default": -0.4097900000000005,
+     "novelty off": -0.0011700000000000102
+    }
+   },
+   {
+    "at": 1627633020,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 675,
+    "tau": {
+     "v0.6 default": 9.99999999999659e-06,
+     "v0.5 default": -0.4428900000000006,
+     "novelty off": -0.005790000000000003
+    }
+   },
+   {
+    "at": 1627689600,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 692,
+    "tau": {
+     "v0.6 default": -0.0019350000000000222,
+     "v0.5 default": -0.4952300000000004,
+     "novelty off": -0.0034900000000000035
+    }
+   },
+   {
+    "at": 1627776000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 716,
+    "tau": {
+     "v0.6 default": -0.001315000000000029,
+     "v0.5 default": -0.4570650000000006,
+     "novelty off": -0.004915000000000029
+    }
+   },
+   {
+    "at": 1627862400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 745,
+    "tau": {
+     "v0.6 default": -0.007595000000000002,
+     "v0.5 default": -0.45896000000000065,
+     "novelty off": -0.008505000000000101
+    }
+   },
+   {
+    "at": 1627948800,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 768,
+    "tau": {
+     "v0.6 default": -0.0013850000000000052,
+     "v0.5 default": -0.4183900000000001,
+     "novelty off": -0.0036
+    }
+   },
+   {
+    "at": 1628035200,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 795,
+    "tau": {
+     "v0.6 default": -0.001235000000000022,
+     "v0.5 default": -0.5275950000000006,
+     "novelty off": -0.0013350000000000221
+    }
+   },
+   {
+    "at": 1628121600,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 821,
+    "tau": {
+     "v0.6 default": -0.0009850000000000052,
+     "v0.5 default": -0.4186950000000002,
+     "novelty off": -0.002280000000000007
+    }
+   },
+   {
+    "at": 1628208000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 851,
+    "tau": {
+     "v0.6 default": -0.00427000000000001,
+     "v0.5 default": -0.6059550000000002,
+     "novelty off": -0.0025450000000000186
+    }
+   },
+   {
+    "at": 1628294400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 879,
+    "tau": {
+     "v0.6 default": 0.0012649999999999777,
+     "v0.5 default": -0.35232,
+     "novelty off": 0.0002099999999999966
+    }
+   },
+   {
+    "at": 1628380800,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 897,
+    "tau": {
+     "v0.6 default": -0.002820000000000027,
+     "v0.5 default": -0.4662400000000001,
+     "novelty off": -0.0025800000000000068
+    }
+   },
+   {
+    "at": 1628467200,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 922,
+    "tau": {
+     "v0.6 default": -0.0061550000000000155,
+     "v0.5 default": -0.48247000000000034,
+     "novelty off": -0.004940000000000021
+    }
+   },
+   {
+    "at": 1628553600,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 944,
+    "tau": {
+     "v0.6 default": -0.003285000000000005,
+     "v0.5 default": -0.4705000000000003,
+     "novelty off": -0.003485000000000005
+    }
+   },
+   {
+    "at": 1628640000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 965,
+    "tau": {
+     "v0.6 default": 0.00014999999999998294,
+     "v0.5 default": -0.508445000000002,
+     "novelty off": -0.0033450000000000185
+    }
+   },
+   {
+    "at": 1628726400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 999,
+    "tau": {
+     "v0.6 default": 0.003974999999999974,
+     "v0.5 default": -0.59377,
+     "novelty off": -0.004500000000000034
+    }
+   },
+   {
+    "at": 1628812800,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 1018,
+    "tau": {
+     "v0.6 default": -0.0011600000000000135,
+     "v0.5 default": -0.40793500000000044,
+     "novelty off": -0.0034750000000000085
+    }
+   },
+   {
+    "at": 1628899200,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 1041,
+    "tau": {
+     "v0.6 default": 0.0035399999999999863,
+     "v0.5 default": -0.6669500000000017,
+     "novelty off": -0.007375000000000042
+    }
+   },
+   {
+    "at": 1628985600,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 1060,
+    "tau": {
+     "v0.6 default": -0.001635000000000022,
+     "v0.5 default": -0.3983950000000003,
+     "novelty off": -0.0024750000000000084
+    }
+   },
+   {
+    "at": 1629090420,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 1071,
+    "tau": {
+     "v0.6 default": -0.001635000000000022,
+     "v0.5 default": -0.4035200000000004,
+     "novelty off": 0.0007
+    }
+   },
+   {
+    "at": 1629158400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 1093,
+    "tau": {
+     "v0.6 default": -0.003765000000000012,
+     "v0.5 default": -0.4176500000000004,
+     "novelty off": -0.0038450000000000185
+    }
+   },
+   {
+    "at": 1629244800,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 1116,
+    "tau": {
+     "v0.6 default": 0.0001049999999999983,
+     "v0.5 default": -0.40873000000000004,
+     "novelty off": -0.0019750000000000084
+    }
+   },
+   {
+    "at": 1629331200,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 1145,
+    "tau": {
+     "v0.6 default": -0.008190000000000005,
+     "v0.5 default": -0.5116950000000002,
+     "novelty off": -0.0017800000000000068
+    }
+   },
+   {
+    "at": 1629417600,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 1170,
+    "tau": {
+     "v0.6 default": -0.0019650000000000457,
+     "v0.5 default": -0.515455,
+     "novelty off": -0.009805000000000032
+    }
+   },
+   {
+    "at": 1629504000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 1194,
+    "tau": {
+     "v0.6 default": -0.0031500000000000174,
+     "v0.5 default": -0.48552500000000026,
+     "novelty off": -0.0038800000000000067
+    }
+   },
+   {
+    "at": 1629590400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 1225,
+    "tau": {
+     "v0.6 default": -0.005165000000000012,
+     "v0.5 default": -0.5101500000000013,
+     "novelty off": -0.004875000000000009
+    }
+   },
+   {
+    "at": 1629676800,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 1253,
+    "tau": {
+     "v0.6 default": -0.01204500000000002,
+     "v0.5 default": -0.4503850000000001,
+     "novelty off": -0.011035000000000057
+    }
+   },
+   {
+    "at": 1629763200,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 1282,
+    "tau": {
+     "v0.6 default": -0.0025950000000000014,
+     "v0.5 default": -0.4517250000000009,
+     "novelty off": -0.0024900000000000035
+    }
+   },
+   {
+    "at": 1629849600,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 1314,
+    "tau": {
+     "v0.6 default": -0.004950000000000085,
+     "v0.5 default": -0.5187900000000008,
+     "novelty off": -0.008635000000000058
+    }
+   },
+   {
+    "at": 1629936000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 1339,
+    "tau": {
+     "v0.6 default": -0.007215000000000029,
+     "v0.5 default": -0.45248000000000005,
+     "novelty off": -0.005255000000000016
+    }
+   },
+   {
+    "at": 1630022400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 1361,
+    "tau": {
+     "v0.6 default": -0.0033850000000000048,
+     "v0.5 default": -0.5167950000000002,
+     "novelty off": -0.005980000000000042
+    }
+   },
+   {
+    "at": 1630108800,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 1387,
+    "tau": {
+     "v0.6 default": -0.0032600000000000138,
+     "v0.5 default": -0.5206200000000009,
+     "novelty off": -0.00511000000000003
+    }
+   },
+   {
+    "at": 1630195200,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 1411,
+    "tau": {
+     "v0.6 default": -0.001265000000000046,
+     "v0.5 default": -0.69095,
+     "novelty off": -0.014525000000000095
+    }
+   },
+   {
+    "at": 1630281600,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 1436,
+    "tau": {
+     "v0.6 default": -0.02580000000000014,
+     "v0.5 default": -0.5378200000000007,
+     "novelty off": -0.022350000000000154
+    }
+   },
+   {
+    "at": 1630368000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 1462,
+    "tau": {
+     "v0.6 default": -0.010160000000000015,
+     "v0.5 default": -0.5626750000000003,
+     "novelty off": -0.0032050000000000325
+    }
+   }
+  ],
+  "faults": {
+   "memory": 1367,
+   "normal memory freed": 29,
+   "file moving": 79,
+   "access denied": 35
+  },
+  "services": 10,
+  "notes": {
+   "slots": {
+    "cpu": "docker_cpu_total_norm_pct",
+    "mem": "docker_memory_usage_pct",
+    "rps": "docker_network_in_packets",
+    "p50": "docker_network_out_packets",
+    "p95": "docker_diskio_summary_rate",
+    "p99": "docker_diskio_summary_wait_time",
+    "error_rate": "docker_network_in_dropped"
+   },
+   "hold_s": 60,
+   "log_lines_read": 103972959,
+   "log_lines_kept": 25077717
+  }
+ },
+ "openrca-bank": {
+  "scores": {
+   "v0.6 default": {
+    "no_signal_excluded": 1,
+    "repeats": 128,
+    "recall@1": 0.3125,
+    "recall@3": 0.6015625,
+    "repeat_pass": 0.3125,
+    "repeat_correct_and_pass": 0.140625,
+    "new": 180,
+    "new_pass": 0.16666666666666666,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 48,
+    "background_pass": 0.10416666666666667,
+    "open_set_auroc": 0.6242621527777777,
+    "per_kind": {
+     "JVM Out of Memory (OOM) Heap": {
+      "n": 6,
+      "recall@1": 0.16666666666666666,
+      "pass": 0.3333333333333333
+     },
+     "high CPU usage": {
+      "n": 32,
+      "recall@1": 0.59375,
+      "pass": 0.5
+     },
+     "high JVM CPU load": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "high disk I/O read usage": {
+      "n": 18,
+      "recall@1": 0.2777777777777778,
+      "pass": 0.6111111111111112
+     },
+     "high disk space usage": {
+      "n": 4,
+      "recall@1": 0.25,
+      "pass": 0.25
+     },
+     "high memory usage": {
+      "n": 9,
+      "recall@1": 0.4444444444444444,
+      "pass": 0.3333333333333333
+     },
+     "network latency": {
+      "n": 26,
+      "recall@1": 0.15384615384615385,
+      "pass": 0.11538461538461539
+     },
+     "network packet loss": {
+      "n": 31,
+      "recall@1": 0.1935483870967742,
+      "pass": 0.12903225806451613
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 72,
+      "correct_and_pass": 0.18055555555555555,
+      "background_pass": 0.07692307692307693
+     },
+     {
+      "week": 2,
+      "repeats": 13,
+      "correct_and_pass": 0.15384615384615385,
+      "background_pass": 0.16666666666666666
+     },
+     {
+      "week": 3,
+      "repeats": 24,
+      "correct_and_pass": 0.041666666666666664,
+      "background_pass": 0.0
+     },
+     {
+      "week": 4,
+      "repeats": 19,
+      "correct_and_pass": 0.10526315789473684,
+      "background_pass": 1.0
+     }
+    ]
+   },
+   "v0.5 default": {
+    "no_signal_excluded": 1,
+    "repeats": 128,
+    "recall@1": 0.3046875,
+    "recall@3": 0.6015625,
+    "repeat_pass": 0.2421875,
+    "repeat_correct_and_pass": 0.1171875,
+    "new": 180,
+    "new_pass": 0.15,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 48,
+    "background_pass": 0.14583333333333334,
+    "open_set_auroc": 0.608203125,
+    "per_kind": {
+     "JVM Out of Memory (OOM) Heap": {
+      "n": 6,
+      "recall@1": 0.16666666666666666,
+      "pass": 0.16666666666666666
+     },
+     "high CPU usage": {
+      "n": 32,
+      "recall@1": 0.59375,
+      "pass": 0.4375
+     },
+     "high JVM CPU load": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "high disk I/O read usage": {
+      "n": 18,
+      "recall@1": 0.2222222222222222,
+      "pass": 0.3333333333333333
+     },
+     "high disk space usage": {
+      "n": 4,
+      "recall@1": 0.25,
+      "pass": 0.0
+     },
+     "high memory usage": {
+      "n": 9,
+      "recall@1": 0.4444444444444444,
+      "pass": 0.3333333333333333
+     },
+     "network latency": {
+      "n": 26,
+      "recall@1": 0.15384615384615385,
+      "pass": 0.038461538461538464
+     },
+     "network packet loss": {
+      "n": 31,
+      "recall@1": 0.1935483870967742,
+      "pass": 0.1935483870967742
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 72,
+      "correct_and_pass": 0.125,
+      "background_pass": 0.11538461538461539
+     },
+     {
+      "week": 2,
+      "repeats": 13,
+      "correct_and_pass": 0.23076923076923078,
+      "background_pass": 0.16666666666666666
+     },
+     {
+      "week": 3,
+      "repeats": 24,
+      "correct_and_pass": 0.041666666666666664,
+      "background_pass": 0.07142857142857142
+     },
+     {
+      "week": 4,
+      "repeats": 19,
+      "correct_and_pass": 0.10526315789473684,
+      "background_pass": 1.0
+     }
+    ]
+   },
+   "novelty off": {
+    "no_signal_excluded": 1,
+    "repeats": 128,
+    "recall@1": 0.3046875,
+    "recall@3": 0.6015625,
+    "repeat_pass": 0.34375,
+    "repeat_correct_and_pass": 0.15625,
+    "new": 180,
+    "new_pass": 0.18333333333333332,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 48,
+    "background_pass": 0.08333333333333333,
+    "open_set_auroc": 0.6163194444444444,
+    "per_kind": {
+     "JVM Out of Memory (OOM) Heap": {
+      "n": 6,
+      "recall@1": 0.16666666666666666,
+      "pass": 0.3333333333333333
+     },
+     "high CPU usage": {
+      "n": 32,
+      "recall@1": 0.59375,
+      "pass": 0.5625
+     },
+     "high JVM CPU load": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "high disk I/O read usage": {
+      "n": 18,
+      "recall@1": 0.2222222222222222,
+      "pass": 0.6666666666666666
+     },
+     "high disk space usage": {
+      "n": 4,
+      "recall@1": 0.25,
+      "pass": 0.25
+     },
+     "high memory usage": {
+      "n": 9,
+      "recall@1": 0.4444444444444444,
+      "pass": 0.3333333333333333
+     },
+     "network latency": {
+      "n": 26,
+      "recall@1": 0.15384615384615385,
+      "pass": 0.07692307692307693
+     },
+     "network packet loss": {
+      "n": 31,
+      "recall@1": 0.1935483870967742,
+      "pass": 0.1935483870967742
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 72,
+      "correct_and_pass": 0.16666666666666666,
+      "background_pass": 0.07692307692307693
+     },
+     {
+      "week": 2,
+      "repeats": 13,
+      "correct_and_pass": 0.23076923076923078,
+      "background_pass": 0.16666666666666666
+     },
+     {
+      "week": 3,
+      "repeats": 24,
+      "correct_and_pass": 0.08333333333333333,
+      "background_pass": 0.0
+     },
+     {
+      "week": 4,
+      "repeats": 19,
+      "correct_and_pass": 0.15789473684210525,
+      "background_pass": 0.5
+     }
+    ]
+   },
+   "novelty for ranking only": {
+    "no_signal_excluded": 1,
+    "repeats": 128,
+    "recall@1": 0.3046875,
+    "recall@3": 0.6015625,
+    "repeat_pass": 0.34375,
+    "repeat_correct_and_pass": 0.15625,
+    "new": 180,
+    "new_pass": 0.18333333333333332,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 48,
+    "background_pass": 0.08333333333333333,
+    "open_set_auroc": 0.608203125,
+    "per_kind": {
+     "JVM Out of Memory (OOM) Heap": {
+      "n": 6,
+      "recall@1": 0.16666666666666666,
+      "pass": 0.3333333333333333
+     },
+     "high CPU usage": {
+      "n": 32,
+      "recall@1": 0.59375,
+      "pass": 0.5625
+     },
+     "high JVM CPU load": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "high disk I/O read usage": {
+      "n": 18,
+      "recall@1": 0.2222222222222222,
+      "pass": 0.6666666666666666
+     },
+     "high disk space usage": {
+      "n": 4,
+      "recall@1": 0.25,
+      "pass": 0.25
+     },
+     "high memory usage": {
+      "n": 9,
+      "recall@1": 0.4444444444444444,
+      "pass": 0.3333333333333333
+     },
+     "network latency": {
+      "n": 26,
+      "recall@1": 0.15384615384615385,
+      "pass": 0.07692307692307693
+     },
+     "network packet loss": {
+      "n": 31,
+      "recall@1": 0.1935483870967742,
+      "pass": 0.1935483870967742
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 72,
+      "correct_and_pass": 0.16666666666666666,
+      "background_pass": 0.07692307692307693
+     },
+     {
+      "week": 2,
+      "repeats": 13,
+      "correct_and_pass": 0.23076923076923078,
+      "background_pass": 0.16666666666666666
+     },
+     {
+      "week": 3,
+      "repeats": 24,
+      "correct_and_pass": 0.08333333333333333,
+      "background_pass": 0.0
+     },
+     {
+      "week": 4,
+      "repeats": 19,
+      "correct_and_pass": 0.15789473684210525,
+      "background_pass": 0.5
+     }
+    ]
+   },
+   "DTW-kNN": {
+    "no_signal_excluded": 1,
+    "repeats": 128,
+    "recall@1": 0.296875,
+    "recall@3": 0.296875
+   }
+  },
+  "span_days": null,
+  "baseline": "shift",
+  "runs": [
+   {
+    "holdout": null,
+    "days": 22.0,
+    "wall_s": 1434.6824123859406,
+    "stats": {
+     "labels": 136,
+     "background_skipped": 128,
+     "samples": 1207484,
+     "lines": 3687147,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "IG01",
+      "IG02",
+      "MG01",
+      "MG02",
+      "Mysql01",
+      "Mysql02",
+      "Redis01",
+      "Redis02",
+      "Tomcat01",
+      "Tomcat02",
+      "Tomcat03",
+      "Tomcat04",
+      "apache01",
+      "apache02"
+     ],
+     "hot_windows": 26852,
+     "segment_windows": 604582,
+     "segments": 218,
+     "segment_ram_bytes": 36616744,
+     "segment_ram_bytes_per_window": 60.56538897949327,
+     "segment_disk_bytes": 503805997,
+     "library_windows": 4080,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 42617344,
+     "incidents": 136
+    },
+    "latency_ms": {
+     "p50": 96.2763499992434,
+     "p99": 463.28613699195296
+    }
+   },
+   {
+    "holdout": "high CPU usage",
+    "days": 22.0,
+    "wall_s": 1425.8412528038025,
+    "stats": {
+     "labels": 103,
+     "background_skipped": 128,
+     "samples": 1207484,
+     "lines": 3687147,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "IG01",
+      "IG02",
+      "MG01",
+      "MG02",
+      "Mysql01",
+      "Mysql02",
+      "Redis01",
+      "Redis02",
+      "Tomcat01",
+      "Tomcat02",
+      "Tomcat03",
+      "Tomcat04",
+      "apache01",
+      "apache02"
+     ],
+     "hot_windows": 26852,
+     "segment_windows": 604492,
+     "segments": 218,
+     "segment_ram_bytes": 36611344,
+     "segment_ram_bytes_per_window": 60.56547315762657,
+     "segment_disk_bytes": 503731132,
+     "library_windows": 3090,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 42617344,
+     "incidents": 103
+    },
+    "latency_ms": {
+     "p50": 98.81244999996852,
+     "p99": 358.9869900020097
+    }
+   },
+   {
+    "holdout": "high disk I/O read usage",
+    "days": 22.0,
+    "wall_s": 1350.3425872325897,
+    "stats": {
+     "labels": 117,
+     "background_skipped": 128,
+     "samples": 1207484,
+     "lines": 3687147,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "IG01",
+      "IG02",
+      "MG01",
+      "MG02",
+      "Mysql01",
+      "Mysql02",
+      "Redis01",
+      "Redis02",
+      "Tomcat01",
+      "Tomcat02",
+      "Tomcat03",
+      "Tomcat04",
+      "apache01",
+      "apache02"
+     ],
+     "hot_windows": 26852,
+     "segment_windows": 604535,
+     "segments": 218,
+     "segment_ram_bytes": 36613924,
+     "segment_ram_bytes_per_window": 60.56543293605829,
+     "segment_disk_bytes": 503766909,
+     "library_windows": 3510,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 42617344,
+     "incidents": 117
+    },
+    "latency_ms": {
+     "p50": 84.87379999860423,
+     "p99": 278.550754003372
+    }
+   },
+   {
+    "holdout": "high disk space usage",
+    "days": 22.0,
+    "wall_s": 1364.4271411895752,
+    "stats": {
+     "labels": 131,
+     "background_skipped": 128,
+     "samples": 1207484,
+     "lines": 3687147,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "IG01",
+      "IG02",
+      "MG01",
+      "MG02",
+      "Mysql01",
+      "Mysql02",
+      "Redis01",
+      "Redis02",
+      "Tomcat01",
+      "Tomcat02",
+      "Tomcat03",
+      "Tomcat04",
+      "apache01",
+      "apache02"
+     ],
+     "hot_windows": 26852,
+     "segment_windows": 604554,
+     "segments": 218,
+     "segment_ram_bytes": 36615064,
+     "segment_ram_bytes_per_window": 60.56541516556007,
+     "segment_disk_bytes": 503782705,
+     "library_windows": 3930,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 42617344,
+     "incidents": 131
+    },
+    "latency_ms": {
+     "p50": 89.86684999399586,
+     "p99": 382.05482600038204
+    }
+   },
+   {
+    "holdout": "high memory usage",
+    "days": 22.0,
+    "wall_s": 1355.7533340454102,
+    "stats": {
+     "labels": 126,
+     "background_skipped": 128,
+     "samples": 1207484,
+     "lines": 3687147,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "IG01",
+      "IG02",
+      "MG01",
+      "MG02",
+      "Mysql01",
+      "Mysql02",
+      "Redis01",
+      "Redis02",
+      "Tomcat01",
+      "Tomcat02",
+      "Tomcat03",
+      "Tomcat04",
+      "apache01",
+      "apache02"
+     ],
+     "hot_windows": 26852,
+     "segment_windows": 604527,
+     "segments": 218,
+     "segment_ram_bytes": 36613444,
+     "segment_ram_bytes_per_window": 60.56544041870752,
+     "segment_disk_bytes": 503760237,
+     "library_windows": 3780,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 42617344,
+     "incidents": 126
+    },
+    "latency_ms": {
+     "p50": 85.61510000436101,
+     "p99": 333.3225710054099
+    }
+   },
+   {
+    "holdout": "JVM Out of Memory (OOM) Heap",
+    "days": 22.0,
+    "wall_s": 1434.4672169685364,
+    "stats": {
+     "labels": 129,
+     "background_skipped": 128,
+     "samples": 1207484,
+     "lines": 3687147,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "IG01",
+      "IG02",
+      "MG01",
+      "MG02",
+      "Mysql01",
+      "Mysql02",
+      "Redis01",
+      "Redis02",
+      "Tomcat01",
+      "Tomcat02",
+      "Tomcat03",
+      "Tomcat04",
+      "apache01",
+      "apache02"
+     ],
+     "hot_windows": 26852,
+     "segment_windows": 604542,
+     "segments": 218,
+     "segment_ram_bytes": 36614344,
+     "segment_ram_bytes_per_window": 60.56542638890267,
+     "segment_disk_bytes": 503772721,
+     "library_windows": 3870,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 42617344,
+     "incidents": 129
+    },
+    "latency_ms": {
+     "p50": 98.2729500028654,
+     "p99": 423.2646410001308
+    }
+   },
+   {
+    "holdout": "network latency",
+    "days": 22.0,
+    "wall_s": 1340.474629163742,
+    "stats": {
+     "labels": 109,
+     "background_skipped": 128,
+     "samples": 1207484,
+     "lines": 3687147,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "IG01",
+      "IG02",
+      "MG01",
+      "MG02",
+      "Mysql01",
+      "Mysql02",
+      "Redis01",
+      "Redis02",
+      "Tomcat01",
+      "Tomcat02",
+      "Tomcat03",
+      "Tomcat04",
+      "apache01",
+      "apache02"
+     ],
+     "hot_windows": 26852,
+     "segment_windows": 604424,
+     "segments": 218,
+     "segment_ram_bytes": 36607264,
+     "segment_ram_bytes_per_window": 60.56553677550858,
+     "segment_disk_bytes": 503674557,
+     "library_windows": 3270,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 42617344,
+     "incidents": 109
+    },
+    "latency_ms": {
+     "p50": 79.6337499996298,
+     "p99": 316.384281003411
+    }
+   },
+   {
+    "holdout": "network packet loss",
+    "days": 22.0,
+    "wall_s": 1324.2603216171265,
+    "stats": {
+     "labels": 104,
+     "background_skipped": 128,
+     "samples": 1207484,
+     "lines": 3687147,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "IG01",
+      "IG02",
+      "MG01",
+      "MG02",
+      "Mysql01",
+      "Mysql02",
+      "Redis01",
+      "Redis02",
+      "Tomcat01",
+      "Tomcat02",
+      "Tomcat03",
+      "Tomcat04",
+      "apache01",
+      "apache02"
+     ],
+     "hot_windows": 26878,
+     "segment_windows": 604345,
+     "segments": 218,
+     "segment_ram_bytes": 36602524,
+     "segment_ram_bytes_per_window": 60.56561070249609,
+     "segment_disk_bytes": 503608812,
+     "library_windows": 3120,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 42617344,
+     "incidents": 104
+    },
+    "latency_ms": {
+     "p50": 82.82019999751355,
+     "p99": 304.67833399583463
+    }
+   }
+  ],
+  "calibration": [
+   {
+    "at": 1614790440,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 1,
+    "tau": {
+     "v0.6 default": -0.3684550000000001,
+     "v0.5 default": -2.51145,
+     "novelty off": -0.5243250000000002
+    }
+   },
+   {
+    "at": 1614816000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 6,
+    "tau": {
+     "v0.6 default": -0.25895000000000173,
+     "v0.5 default": -1.381545000000002,
+     "novelty off": -0.37163500000000216
+    }
+   },
+   {
+    "at": 1614902400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 16,
+    "tau": {
+     "v0.6 default": -0.018880000000000008,
+     "v0.5 default": -0.7600300000000038,
+     "novelty off": -0.07892000000000034
+    }
+   },
+   {
+    "at": 1614988800,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 21,
+    "tau": {
+     "v0.6 default": -0.14361000000000215,
+     "v0.5 default": -0.61577,
+     "novelty off": -0.15061500000000164
+    }
+   },
+   {
+    "at": 1615075200,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 33,
+    "tau": {
+     "v0.6 default": -0.08855000000000043,
+     "v0.5 default": -0.9065200000000007,
+     "novelty off": -0.10346000000000022
+    }
+   },
+   {
+    "at": 1615219200,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 43,
+    "tau": {
+     "v0.6 default": -0.08097500000000071,
+     "v0.5 default": -1.0558550000000009,
+     "novelty off": -0.1419700000000009
+    }
+   },
+   {
+    "at": 1615248000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 45,
+    "tau": {
+     "v0.6 default": -0.09674000000000009,
+     "v0.5 default": -1.3477150000000022,
+     "novelty off": -0.09295000000000002
+    }
+   },
+   {
+    "at": 1615334400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 69,
+    "tau": {
+     "v0.6 default": -0.06467500000000008,
+     "v0.5 default": -0.8456400000000033,
+     "novelty off": -0.09385000000000049
+    }
+   },
+   {
+    "at": 1615478400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 80,
+    "tau": {
+     "v0.6 default": -0.36417500000000247,
+     "v0.5 default": -2.1065950000000138,
+     "novelty off": -0.4640000000000019
+    }
+   },
+   {
+    "at": 1615507200,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 80,
+    "tau": {
+     "v0.6 default": -0.01509500000000007,
+     "v0.5 default": -1.056285000000002,
+     "novelty off": -0.03145000000000008
+    }
+   },
+   {
+    "at": 1616428800,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 93,
+    "tau": {
+     "v0.6 default": -0.01576500000000018,
+     "v0.5 default": -0.9801150000000036,
+     "novelty off": -0.06142000000000013
+    }
+   },
+   {
+    "at": 1616457600,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 98,
+    "tau": {
+     "v0.6 default": -0.14877500000000032,
+     "v0.5 default": -1.275160000000003,
+     "novelty off": -0.15159500000000015
+    }
+   },
+   {
+    "at": 1616544000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 107,
+    "tau": {
+     "v0.6 default": -0.026825000000000026,
+     "v0.5 default": -1.0416400000000026,
+     "novelty off": -0.09741500000000085
+    }
+   },
+   {
+    "at": 1616630400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 122,
+    "tau": {
+     "v0.6 default": -0.13923500000000186,
+     "v0.5 default": -0.7317900000000009,
+     "novelty off": -0.05969000000000028
+    }
+   }
+  ],
+  "faults": {
+   "high memory usage": 10,
+   "high JVM CPU load": 3,
+   "JVM Out of Memory (OOM) Heap": 7,
+   "high CPU usage": 33,
+   "network latency": 27,
+   "high disk I/O read usage": 19,
+   "high disk space usage": 5,
+   "network packet loss": 32
+  },
+  "services": 14,
+  "notes": {
+   "slots": {
+    "cpu": [
+     "^OSLinux-CPU_CPU_CPUCpuUtil$"
+    ],
+    "mem": [
+     "^OSLinux-OSLinux_MEMORY_MEMORY_MEMUsedMemPerc$"
+    ],
+    "rps": [
+     "^OSLinux-OSLinux_NETWORK_ens160_NETPacketsIn$"
+    ],
+    "p50": [
+     "^OSLinux-OSLinux_NETWORK_ens160_NETPacketsOut$"
+    ],
+    "p95": [
+     "^OSLinux-OSLinux_LOCALDISK_LOCALDISK-sd._DSKRead$"
+    ],
+    "p99": [
+     "JVMMemoryUsedPercent$"
+    ],
+    "error_rate": [
+     "^OSLinux-OSLinux_NETWORK_ens160_NETInErrPrc$"
+    ],
+    "saturation": [
+     "^OSLinux-OSLinux_FILESYSTEM_.*_FSCapacity$"
+    ]
+   },
+   "hold_s": 300,
+   "fault_duration_s": 600,
+   "days": [
+    "2021_03_04",
+    "2021_03_05",
+    "2021_03_06",
+    "2021_03_07",
+    "2021_03_09",
+    "2021_03_10",
+    "2021_03_12",
+    "2021_03_23",
+    "2021_03_24",
+    "2021_03_25"
+   ],
+   "log_lines_read": 21356870,
+   "log_lines_kept": 3687147,
+   "faults_dropped_unknown_component": 0
+  }
+ },
+ "openrca-market-2": {
+  "scores": {
+   "v0.6 default": {
+    "no_signal_excluded": 2,
+    "repeats": 63,
+    "recall@1": 0.38095238095238093,
+    "recall@3": 0.6031746031746031,
+    "repeat_pass": 0.47619047619047616,
+    "repeat_correct_and_pass": 0.23809523809523808,
+    "new": 242,
+    "new_pass": 0.4256198347107438,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 8,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.6364620228256592,
+    "per_kind": {
+     "container CPU load": {
+      "n": 5,
+      "recall@1": 0.6,
+      "pass": 0.8
+     },
+     "container memory load": {
+      "n": 5,
+      "recall@1": 0.2,
+      "pass": 1.0
+     },
+     "container network latency": {
+      "n": 3,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.3333333333333333
+     },
+     "container network packet corruption": {
+      "n": 6,
+      "recall@1": 0.16666666666666666,
+      "pass": 0.3333333333333333
+     },
+     "container network packet retransmission": {
+      "n": 7,
+      "recall@1": 0.5714285714285714,
+      "pass": 0.42857142857142855
+     },
+     "container packet loss": {
+      "n": 5,
+      "recall@1": 0.2,
+      "pass": 0.0
+     },
+     "container process termination": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.5
+     },
+     "container read I/O load": {
+      "n": 8,
+      "recall@1": 0.375,
+      "pass": 0.75
+     },
+     "container write I/O load": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 1.0
+     },
+     "node CPU load": {
+      "n": 4,
+      "recall@1": 0.5,
+      "pass": 0.25
+     },
+     "node CPU spike": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk read I/O consumption": {
+      "n": 3,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.0
+     },
+     "node disk space consumption": {
+      "n": 4,
+      "recall@1": 0.25,
+      "pass": 0.25
+     },
+     "node disk write I/O consumption": {
+      "n": 4,
+      "recall@1": 0.5,
+      "pass": 0.5
+     },
+     "node memory consumption": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.3333333333333333
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 63,
+      "correct_and_pass": 0.23809523809523808,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "v0.5 default": {
+    "no_signal_excluded": 2,
+    "repeats": 63,
+    "recall@1": 0.38095238095238093,
+    "recall@3": 0.6031746031746031,
+    "repeat_pass": 0.1746031746031746,
+    "repeat_correct_and_pass": 0.047619047619047616,
+    "new": 242,
+    "new_pass": 0.0371900826446281,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 8,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.7008395644759281,
+    "per_kind": {
+     "container CPU load": {
+      "n": 5,
+      "recall@1": 0.6,
+      "pass": 0.0
+     },
+     "container memory load": {
+      "n": 5,
+      "recall@1": 0.2,
+      "pass": 0.6
+     },
+     "container network latency": {
+      "n": 3,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.0
+     },
+     "container network packet corruption": {
+      "n": 6,
+      "recall@1": 0.16666666666666666,
+      "pass": 0.0
+     },
+     "container network packet retransmission": {
+      "n": 7,
+      "recall@1": 0.5714285714285714,
+      "pass": 0.0
+     },
+     "container packet loss": {
+      "n": 5,
+      "recall@1": 0.2,
+      "pass": 0.2
+     },
+     "container process termination": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container read I/O load": {
+      "n": 8,
+      "recall@1": 0.375,
+      "pass": 0.625
+     },
+     "container write I/O load": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.6666666666666666
+     },
+     "node CPU load": {
+      "n": 4,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "node CPU spike": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk read I/O consumption": {
+      "n": 3,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.0
+     },
+     "node disk space consumption": {
+      "n": 4,
+      "recall@1": 0.25,
+      "pass": 0.0
+     },
+     "node disk write I/O consumption": {
+      "n": 4,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "node memory consumption": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.0
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 63,
+      "correct_and_pass": 0.047619047619047616,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "novelty off": {
+    "no_signal_excluded": 2,
+    "repeats": 63,
+    "recall@1": 0.38095238095238093,
+    "recall@3": 0.6031746031746031,
+    "repeat_pass": 0.4603174603174603,
+    "repeat_correct_and_pass": 0.2222222222222222,
+    "new": 242,
+    "new_pass": 0.43388429752066116,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 8,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.6248196248196248,
+    "per_kind": {
+     "container CPU load": {
+      "n": 5,
+      "recall@1": 0.6,
+      "pass": 0.8
+     },
+     "container memory load": {
+      "n": 5,
+      "recall@1": 0.2,
+      "pass": 0.8
+     },
+     "container network latency": {
+      "n": 3,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.3333333333333333
+     },
+     "container network packet corruption": {
+      "n": 6,
+      "recall@1": 0.16666666666666666,
+      "pass": 0.5
+     },
+     "container network packet retransmission": {
+      "n": 7,
+      "recall@1": 0.5714285714285714,
+      "pass": 0.42857142857142855
+     },
+     "container packet loss": {
+      "n": 5,
+      "recall@1": 0.2,
+      "pass": 0.0
+     },
+     "container process termination": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.5
+     },
+     "container read I/O load": {
+      "n": 8,
+      "recall@1": 0.375,
+      "pass": 0.75
+     },
+     "container write I/O load": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 1.0
+     },
+     "node CPU load": {
+      "n": 4,
+      "recall@1": 0.5,
+      "pass": 0.25
+     },
+     "node CPU spike": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk read I/O consumption": {
+      "n": 3,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.0
+     },
+     "node disk space consumption": {
+      "n": 4,
+      "recall@1": 0.25,
+      "pass": 0.25
+     },
+     "node disk write I/O consumption": {
+      "n": 4,
+      "recall@1": 0.5,
+      "pass": 0.5
+     },
+     "node memory consumption": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.0
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 63,
+      "correct_and_pass": 0.2222222222222222,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "novelty for ranking only": {
+    "no_signal_excluded": 2,
+    "repeats": 63,
+    "recall@1": 0.38095238095238093,
+    "recall@3": 0.6031746031746031,
+    "repeat_pass": 0.4603174603174603,
+    "repeat_correct_and_pass": 0.2222222222222222,
+    "new": 242,
+    "new_pass": 0.43388429752066116,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 8,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.7008395644759281,
+    "per_kind": {
+     "container CPU load": {
+      "n": 5,
+      "recall@1": 0.6,
+      "pass": 0.8
+     },
+     "container memory load": {
+      "n": 5,
+      "recall@1": 0.2,
+      "pass": 0.8
+     },
+     "container network latency": {
+      "n": 3,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.3333333333333333
+     },
+     "container network packet corruption": {
+      "n": 6,
+      "recall@1": 0.16666666666666666,
+      "pass": 0.5
+     },
+     "container network packet retransmission": {
+      "n": 7,
+      "recall@1": 0.5714285714285714,
+      "pass": 0.42857142857142855
+     },
+     "container packet loss": {
+      "n": 5,
+      "recall@1": 0.2,
+      "pass": 0.0
+     },
+     "container process termination": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.5
+     },
+     "container read I/O load": {
+      "n": 8,
+      "recall@1": 0.375,
+      "pass": 0.75
+     },
+     "container write I/O load": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 1.0
+     },
+     "node CPU load": {
+      "n": 4,
+      "recall@1": 0.5,
+      "pass": 0.25
+     },
+     "node CPU spike": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk read I/O consumption": {
+      "n": 3,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.0
+     },
+     "node disk space consumption": {
+      "n": 4,
+      "recall@1": 0.25,
+      "pass": 0.25
+     },
+     "node disk write I/O consumption": {
+      "n": 4,
+      "recall@1": 0.5,
+      "pass": 0.5
+     },
+     "node memory consumption": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.0
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 63,
+      "correct_and_pass": 0.2222222222222222,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "DTW-kNN": {
+    "no_signal_excluded": 2,
+    "repeats": 63,
+    "recall@1": 0.3968253968253968,
+    "recall@3": 0.3968253968253968
+   }
+  },
+  "span_days": null,
+  "baseline": "shift",
+  "runs": [
+   {
+    "holdout": null,
+    "days": 2.0,
+    "wall_s": 354.17168617248535,
+    "stats": {
+     "labels": 78,
+     "background_skipped": 8,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2342,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 78
+    },
+    "latency_ms": {
+     "p50": 64.58985000062967,
+     "p99": 706.518245006738
+    }
+   },
+   {
+    "holdout": "container CPU load",
+    "days": 2.0,
+    "wall_s": 351.88692593574524,
+    "stats": {
+     "labels": 72,
+     "background_skipped": 8,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2162,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 72
+    },
+    "latency_ms": {
+     "p50": 62.59955000859918,
+     "p99": 700.95051499593
+    }
+   },
+   {
+    "holdout": "container memory load",
+    "days": 2.0,
+    "wall_s": 347.3660547733307,
+    "stats": {
+     "labels": 72,
+     "background_skipped": 8,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2162,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 72
+    },
+    "latency_ms": {
+     "p50": 63.90429999737535,
+     "p99": 649.6374250040406
+    }
+   },
+   {
+    "holdout": "container network latency",
+    "days": 2.0,
+    "wall_s": 364.6566107273102,
+    "stats": {
+     "labels": 74,
+     "background_skipped": 8,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2222,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 74
+    },
+    "latency_ms": {
+     "p50": 64.15659999765921,
+     "p99": 622.6260999974338
+    }
+   },
+   {
+    "holdout": "container network packet corruption",
+    "days": 2.0,
+    "wall_s": 352.46198987960815,
+    "stats": {
+     "labels": 71,
+     "background_skipped": 8,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2132,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 71
+    },
+    "latency_ms": {
+     "p50": 59.311600009095855,
+     "p99": 621.5315299930825
+    }
+   },
+   {
+    "holdout": "container network packet retransmission",
+    "days": 2.0,
+    "wall_s": 355.1337523460388,
+    "stats": {
+     "labels": 70,
+     "background_skipped": 8,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2102,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 70
+    },
+    "latency_ms": {
+     "p50": 58.654499996919185,
+     "p99": 652.8644199999695
+    }
+   },
+   {
+    "holdout": "container packet loss",
+    "days": 2.0,
+    "wall_s": 356.17253375053406,
+    "stats": {
+     "labels": 72,
+     "background_skipped": 8,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2162,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 72
+    },
+    "latency_ms": {
+     "p50": 57.427799998549744,
+     "p99": 665.9574800032716
+    }
+   },
+   {
+    "holdout": "container read I/O load",
+    "days": 2.0,
+    "wall_s": 357.8845102787018,
+    "stats": {
+     "labels": 69,
+     "background_skipped": 8,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2072,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 69
+    },
+    "latency_ms": {
+     "p50": 56.42364999948768,
+     "p99": 630.253624999751
+    }
+   },
+   {
+    "holdout": "container write I/O load",
+    "days": 2.0,
+    "wall_s": 355.51541686058044,
+    "stats": {
+     "labels": 74,
+     "background_skipped": 8,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2221,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 74
+    },
+    "latency_ms": {
+     "p50": 57.8248000019812,
+     "p99": 526.8010400002834
+    }
+   },
+   {
+    "holdout": "node CPU load",
+    "days": 2.0,
+    "wall_s": 351.88506603240967,
+    "stats": {
+     "labels": 73,
+     "background_skipped": 8,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2192,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 73
+    },
+    "latency_ms": {
+     "p50": 59.260849993734155,
+     "p99": 611.8807200022278
+    }
+   },
+   {
+    "holdout": "node disk read I/O consumption",
+    "days": 2.0,
+    "wall_s": 354.4579198360443,
+    "stats": {
+     "labels": 74,
+     "background_skipped": 8,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2222,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 74
+    },
+    "latency_ms": {
+     "p50": 63.17420000414131,
+     "p99": 490.8817899973674
+    }
+   },
+   {
+    "holdout": "node disk space consumption",
+    "days": 2.0,
+    "wall_s": 356.4974489212036,
+    "stats": {
+     "labels": 73,
+     "background_skipped": 8,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2191,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 73
+    },
+    "latency_ms": {
+     "p50": 57.50469999475172,
+     "p99": 568.4851000085489
+    }
+   },
+   {
+    "holdout": "node disk write I/O consumption",
+    "days": 2.0,
+    "wall_s": 346.6619362831116,
+    "stats": {
+     "labels": 73,
+     "background_skipped": 8,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2192,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 73
+    },
+    "latency_ms": {
+     "p50": 56.04049999965355,
+     "p99": 571.9894549918548
+    }
+   },
+   {
+    "holdout": "node memory consumption",
+    "days": 2.0,
+    "wall_s": 296.17948746681213,
+    "stats": {
+     "labels": 74,
+     "background_skipped": 8,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2222,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 74
+    },
+    "latency_ms": {
+     "p50": 43.03354999865405,
+     "p99": 402.74879000135337
+    }
+   }
+  ],
+  "calibration": [
+   {
+    "at": 1647734400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 0,
+    "tau": {
+     "v0.6 default": -0.63,
+     "v0.5 default": -0.63,
+     "novelty off": -0.63
+    }
+   },
+   {
+    "at": 1647820800,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 47,
+    "tau": {
+     "v0.6 default": -0.03636000000000012,
+     "v0.5 default": -0.6240850000000003,
+     "novelty off": -0.012655000000000015
+    }
+   }
+  ],
+  "faults": {
+   "container write I/O load": 4,
+   "node CPU load": 5,
+   "container memory load": 6,
+   "container network packet corruption": 7,
+   "container read I/O load": 9,
+   "node disk read I/O consumption": 4,
+   "container CPU load": 6,
+   "container network packet retransmission": 8,
+   "container network latency": 4,
+   "node CPU spike": 2,
+   "node disk space consumption": 5,
+   "node disk write I/O consumption": 5,
+   "container process termination": 3,
+   "container packet loss": 6,
+   "node memory consumption": 4
+  },
+  "services": 48,
+  "notes": {
+   "slots": {
+    "cpu": [
+     "container_cpu_usage_seconds$",
+     "^system\\.cpu\\.pct_usage$"
+    ],
+    "mem": [
+     "container_memory_usage_MB$",
+     "^system\\.mem\\.pct_usage$"
+    ],
+    "rps": [
+     "container_network_receive_packets\\.eth0$",
+     "^system\\.net\\.packets_in\\.count$"
+    ],
+    "p50": [
+     "container_network_transmit_packets\\.eth0$",
+     "^system\\.net\\.packets_out\\.count$"
+    ],
+    "p95": [
+     "container_fs_reads_MB\\./dev/vda$",
+     "^system\\.io\\.r_s$"
+    ],
+    "p99": [
+     "container_fs_writes_MB\\./dev/vda$",
+     "^system\\.io\\.w_s$"
+    ],
+    "error_rate": [
+     "container_network_receive_errors\\.eth0$",
+     "^system\\.net\\.packets_in\\.error$"
+    ],
+    "saturation": [
+     "container_threads$",
+     "^system\\.disk\\.pct_usage$"
+    ]
+   },
+   "hold_s": 120,
+   "fault_duration_s": 600,
+   "days": [
+    "2022_03_20",
+    "2022_03_21"
+   ],
+   "log_lines_read": 12411694,
+   "log_lines_kept": 2424154,
+   "service_level_faults_alert_on": "<service>-0",
+   "faults_dropped_unknown_component": 0
+  }
+ }
+}

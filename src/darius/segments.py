@@ -68,6 +68,10 @@ class _Base:
     def peak(self, rows: np.ndarray) -> np.ndarray:
         raise NotImplementedError
 
+    def size(self, rows: np.ndarray) -> np.ndarray:
+        """Pre-normalisation metric norm per row (v0.6, magnitude term); NaN where unknown."""
+        return np.full(len(rows), np.nan, np.float32)
+
     def ts_mask(self, ts_max: int | None, exclude: tuple[str, int, int] | None = None) -> np.ndarray | None:
         """Rows allowed by a time cutoff and an optional (service, start, end) exclusion."""
         mask = None
@@ -145,11 +149,11 @@ class ExactSegment(_Base):
         self.mnorm = None if mnorm is None else np.asarray(mnorm, np.float16)[order]
 
     @classmethod
-    def presorted(cls, ts, M, L, peak, service=None):
+    def presorted(cls, ts, M, L, peak, service=None, mnorm=None):
         """Wrap arrays already in time order (one service) without copying them."""
         seg = cls.__new__(cls)
         seg.ts, seg.M, seg.L, seg._peak = ts, M, L, peak
-        seg.service, seg.services, seg.incident, seg.zwin, seg.mnorm = service, None, None, None, None
+        seg.service, seg.services, seg.incident, seg.zwin, seg.mnorm = service, None, None, None, mnorm
         return seg
 
     def vectors(self, rows):
@@ -157,6 +161,11 @@ class ExactSegment(_Base):
 
     def peak(self, rows):
         return self._peak[rows]
+
+    def size(self, rows):
+        if self.mnorm is None:
+            return np.full(len(rows), np.nan, np.float32)
+        return np.asarray(self.mnorm[rows], np.float32)
 
     def search(self, qm, ql, w, k, nprobe=None, ts_max=None, exclude=None):
         if len(self) == 0:
@@ -179,7 +188,10 @@ class ExactSegment(_Base):
 class RaBitQSegment(_Base):
     """Immutable segment directory:
         meta.json, ts.npy (uint32 s since TS_EPOCH), m_*.npy, l_*.npy, [order.npy]  -> RAM
-        vec_m.npy, vec_l.npy (float16), peak.npy (float16)                         -> mmap
+        vec_m.npy, vec_l.npy (float16), peak.npy (float16), [mnorm.npy (float16)]  -> mmap
+
+    mnorm (v0.6) is each window's pre-normalisation metric norm, for the magnitude term
+    against history; segments written before v0.6 have none (size() is NaN).
 
     Segments under IVF_MIN_ROWS rows are flat and zero-centred, which lets a FlatView
     scan many of them as one array with one lookup table per query. Larger segments
@@ -215,6 +227,8 @@ class RaBitQSegment(_Base):
         self.vec_m = np.load(self.path / "vec_m.npy", mmap_mode="r")
         self.vec_l = np.load(self.path / "vec_l.npy", mmap_mode="r")
         self._peak = np.load(self.path / "peak.npy", mmap_mode="r")
+        f = self.path / "mnorm.npy"
+        self._mnorm = np.load(f, mmap_mode="r") if f.exists() else None
 
     @property
     def ts(self) -> np.ndarray:
@@ -225,7 +239,8 @@ class RaBitQSegment(_Base):
 
     # ---------------------------------------------------------------- build
     @staticmethod
-    def build(path: Path, service: str, kind: str, ts, M, L, peak, nlist: int | None = None, seed: int = 7) -> "RaBitQSegment":
+    def build(path: Path, service: str, kind: str, ts, M, L, peak, nlist: int | None = None, seed: int = 7,
+              mnorm=None) -> "RaBitQSegment":
         path = Path(path)
         tmp = path.with_name(path.name + ".tmp")
         if tmp.exists():
@@ -236,6 +251,7 @@ class RaBitQSegment(_Base):
         M = np.asarray(M, np.float32)[order_t]
         L = np.asarray(L, np.float32)[order_t]
         peak = np.asarray(peak, np.float32)[order_t]
+        mnorm = None if mnorm is None else np.asarray(mnorm, np.float32)[order_t]
         rot_m, rot_l = rotations(seed)
         if nlist is None:
             nlist = 1 if len(ts) < IVF_MIN_ROWS else int(round(np.sqrt(len(ts)) / 2))
@@ -244,6 +260,8 @@ class RaBitQSegment(_Base):
         arrays = {"ts": (ts - TS_EPOCH).astype(np.uint32),
                   **m_index.to_arrays("m"), **l_index.to_arrays("l"),
                   "vec_m": M.astype(np.float16), "vec_l": L.astype(np.float16), "peak": peak.astype(np.float16)}
+        if mnorm is not None:
+            arrays["mnorm"] = mnorm.astype(np.float16)
         if nlist > 1:
             arrays["order"] = order.astype(np.uint32)
         for name, arr in arrays.items():
@@ -264,6 +282,11 @@ class RaBitQSegment(_Base):
 
     def peak(self, rows):
         return np.asarray(self._peak[np.asarray(rows)], np.float32)
+
+    def size(self, rows):
+        if self._mnorm is None:
+            return np.full(len(rows), np.nan, np.float32)
+        return np.asarray(self._mnorm[np.asarray(rows)], np.float32)
 
     def search(self, qm, ql, w, k, nprobe=8, ts_max=None, exclude=None):
         if len(self) == 0:
@@ -293,7 +316,7 @@ class RaBitQSegment(_Base):
 
     def close(self) -> None:
         """Release memory maps (Windows will not delete a mapped file)."""
-        for name in ("vec_m", "vec_l", "_peak"):
+        for name in ("vec_m", "vec_l", "_peak", "_mnorm"):
             arr = getattr(self, name, None)
             mm = getattr(arr, "_mmap", None)
             if mm is not None:
@@ -301,9 +324,9 @@ class RaBitQSegment(_Base):
             setattr(self, name, None)
 
     def raw(self):
-        """Full-precision copies for merges: (ts, M, L, peak)."""
+        """Full-precision copies for merges: (ts, M, L, peak, mnorm); mnorm is NaN when unknown."""
         return (self.ts, np.asarray(self.vec_m, np.float32), np.asarray(self.vec_l, np.float32),
-                np.asarray(self._peak, np.float32))
+                np.asarray(self._peak, np.float32), self.size(np.arange(len(self))))
 
 
 class FlatView:

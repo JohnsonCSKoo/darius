@@ -1,0 +1,18 @@
+
+== dev, baseline v05
+variant                                                                               gaia                   openrca-market-1   mean J  mean AUROC
+v0.5 default                                            R1 0.947 rp 0.09 new 0.02 bg 0.02 J +0.07 A 0.955 | R1 0.396 rp 0.09 new 0.02 bg 0.18 J +0.07 A 0.725   +0.068  0.840
+novelty off                                             R1 0.947 rp 0.70 new 0.03 bg 0.02 J +0.67 A 0.974 | R1 0.396 rp 0.25 new 0.46 bg 0.18 J -0.21 A 0.708   +0.228  0.841
+novelty off + history magnitude (size)                  R1 0.947 rp 0.69 new 0.03 bg 0.03 J +0.67 A 0.969 | R1 0.396 rp 0.25 new 0.46 bg 0.36 J -0.21 A 0.707   +0.227  0.838
+novelty off + history magnitude (peak)                  R1 0.947 rp 0.69 new 0.03 bg 0.02 J +0.66 A 0.975 | R1 0.396 rp 0.25 new 0.47 bg 0.27 J -0.22 A 0.714   +0.221  0.844
+novelty for ranking only                                R1 0.947 rp 0.70 new 0.03 bg 0.02 J +0.67 A 0.955 | R1 0.396 rp 0.25 new 0.46 bg 0.18 J -0.21 A 0.725   +0.228  0.840
+novelty for ranking only + history magnitude (size)     R1 0.947 rp 0.69 new 0.03 bg 0.03 J +0.67 A 0.955 | R1 0.396 rp 0.25 new 0.46 bg 0.36 J -0.21 A 0.723   +0.227  0.839
+
+== dev, baseline shift
+variant                                                                               gaia                   openrca-market-1   mean J  mean AUROC
+v0.5 default                                            R1 0.959 rp 0.38 new 0.02 bg 0.03 J +0.36 A 0.962 | R1 0.472 rp 0.13 new 0.06 bg 0.11 J +0.07 A 0.722   +0.219  0.842
+novelty off                                             R1 0.959 rp 0.79 new 0.01 bg 0.02 J +0.78 A 0.976 | R1 0.472 rp 0.32 new 0.46 bg 0.22 J -0.14 A 0.711   +0.320  0.844
+novelty off + history magnitude (size)                  R1 0.957 rp 0.82 new 0.02 bg 0.00 J +0.80 A 0.973 | R1 0.472 rp 0.32 new 0.46 bg 0.33 J -0.14 A 0.714   +0.332  0.843
+novelty off + history magnitude (peak)                  R1 0.957 rp 0.79 new 0.01 bg 0.02 J +0.78 A 0.977 | R1 0.472 rp 0.32 new 0.46 bg 0.22 J -0.14 A 0.720   +0.320  0.849
+novelty for ranking only                                R1 0.959 rp 0.79 new 0.01 bg 0.02 J +0.78 A 0.962 | R1 0.472 rp 0.32 new 0.46 bg 0.22 J -0.14 A 0.722   +0.320  0.842
+novelty for ranking only + history magnitude (size)     R1 0.957 rp 0.82 new 0.02 bg 0.00 J +0.80 A 0.963 | R1 0.472 rp 0.32 new 0.46 bg 0.33 J -0.14 A 0.715   +0.332  0.839

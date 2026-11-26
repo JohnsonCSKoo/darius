@@ -27,11 +27,12 @@ class Hits:
     score: np.ndarray       # float32
     incident: np.ndarray    # object, library hits carry their incident id, else None
     peak: np.ndarray        # float32
+    size: np.ndarray        # float32 pre-normalisation metric norm, NaN where unknown (v0.6)
 
     @staticmethod
     def empty() -> "Hits":
         return Hits(np.zeros(0, object), np.zeros(0, np.int64), np.zeros(0, np.float32),
-                    np.zeros(0, object), np.zeros(0, np.float32))
+                    np.zeros(0, object), np.zeros(0, np.float32), np.zeros(0, np.float32))
 
 
 def search_windows(containers, windows: list[QueryWindow], cfg: EngineConfig,
@@ -64,11 +65,37 @@ def search_windows(containers, windows: list[QueryWindow], cfg: EngineConfig,
         if len(windows) > 1:
             s = seg.chain(rows, qms, qls, cfg.w_metrics, cfg.temporal_slack_steps)
         inc = seg.incident[rows] if getattr(seg, "incident", None) is not None else np.full(len(rows), None, object)
+        size = seg.size(rows) if hasattr(seg, "size") else np.full(len(rows), np.nan, np.float32)
         parts.append(Hits(seg.service_of(rows), seg.ts[rows].astype(np.int64), s.astype(np.float32),
-                          np.asarray(inc, object), seg.peak(rows)))
+                          np.asarray(inc, object), seg.peak(rows), np.asarray(size, np.float32)))
     if not parts:
         return Hits.empty()
-    return Hits(*(np.concatenate([getattr(p, f) for p in parts]) for f in ("service", "ts", "score", "incident", "peak")))
+    return Hits(*(np.concatenate([getattr(p, f) for p in parts])
+                  for f in ("service", "ts", "score", "incident", "peak", "size")))
+
+
+def history_magnitude(hits: Hits, qwin: "QueryWindow | None", cfg: EngineConfig) -> Hits:
+    """v0.6: the magnitude term on history hits, as score_library applies it to the library.
+
+    Without it, a labelled incident's windows found in the history segments (they are kept
+    there too) and every normal window keep their unadjusted score, so a small wobble with
+    a fault's direction scores like the fault: it inflates the background score, and the
+    history copy of an incident can out-score its magnitude-adjusted library copy."""
+    mode = getattr(cfg, "history_magnitude", "off")
+    beta = getattr(cfg, "magnitude_beta", 0.0)
+    if mode == "off" or beta <= 0 or qwin is None or not len(hits.score):
+        return hits
+    from dataclasses import replace as _replace
+    from .rerank import apply_magnitude, magnitude_factor
+    qpeak = float(np.abs(qwin.z).max()) if qwin.z is not None else None
+    fac = np.ones(len(hits.score), np.float32)
+    by_size = np.isfinite(hits.size) if (mode == "size" and qwin.size is not None) else np.zeros(len(fac), bool)
+    if by_size.any():
+        fac[by_size] = magnitude_factor(qwin.size, hits.size[by_size], beta)
+    rest = ~by_size
+    if rest.any() and qpeak is not None:
+        fac[rest] = magnitude_factor(qpeak, hits.peak[rest], beta)
+    return _replace(hits, score=apply_magnitude(hits.score, fac).astype(np.float32))
 
 
 def map_incidents(hits: Hits, incidents: list[Incident], pad: int) -> np.ndarray:
@@ -197,7 +224,7 @@ def hybrid_params(cfg: EngineConfig):
     from .rerank import HybridParams
     return HybridParams(penalty=cfg.background_penalty, mode=cfg.background_mode, rerank=cfg.rerank,
                         k=cfg.rerank_k, alpha=cfg.rerank_alpha, c=cfg.rerank_rrf_c, ratio_max=cfg.rerank_ratio_max,
-                        novelty_gamma=cfg.novelty_gamma)
+                        novelty_gamma=cfg.novelty_gamma, novelty_mode=cfg.novelty_mode)
 
 
 def find_matches(store, service: str, windows: list[QueryWindow], cfg: EngineConfig,
@@ -207,11 +234,12 @@ def find_matches(store, service: str, windows: list[QueryWindow], cfg: EngineCon
         incs = list(store.incidents.values())
         incidents = dict(store.incidents)
         library = store.library
-    hits = search_windows(containers, windows, cfg, ts_max, exclude)
+    raw_hits = search_windows(containers, windows, cfg, ts_max, exclude)
+    hits = history_magnitude(raw_hits, windows[0] if windows else None, cfg)
     lib = score_library(library, windows, cfg, ts_max, exclude)
     hist = {k: (s, t, p) for k, s, t, p in rank_incidents(hits, incs, cfg.incident_pad_s)}
     ranked = [r for r in merge_rankings(lib, hist) if r[0] in incidents]
-    loose = unlabelled_clusters(hits, incs, cfg.incident_pad_s)
+    loose = unlabelled_clusters(raw_hits, incs, cfg.incident_pad_s)     # listing: plain similarity
     bg = background_score(hits, incs, cfg.incident_pad_s)
     info = {r[0]: r[1:] for r in ranked}
     raw_scores = {k: v[0] for k, v in info.items()}
@@ -230,10 +258,15 @@ def find_matches(store, service: str, windows: list[QueryWindow], cfg: EngineCon
                 W, ok = store.z_windows(np.asarray(hits.service, dtype=object)[free], np.asarray(hits.ts)[free])
                 if ok.any():
                     rr_bg = float(distances(kind, qz, W[ok], cfg.rerank_band).min())
-    from .rerank import decide_and_rank
+    from .rerank import decide_and_rank, novelty_term
     qnorm = float(np.linalg.norm(qz)) if qz is not None else None
     order, decision, vetoed = decide_and_rank(raw_scores, bg, set(raw_scores), p, rr, rr_bg, qnorm)
     gate = decision >= cfg.threshold and not vetoed
+    # novelty: computed on darius's own shortlist (before the reranker re-orders it), as in the gate
+    nov = novelty_term(sorted(raw_scores, key=lambda k: -raw_scores[k]), rr, p.k, qnorm)
+    confidence = decision
+    if p.novelty_mode == "rank" and p.novelty_gamma > 0 and nov is not None:
+        confidence = decision - p.novelty_gamma * nov
     matches = []
     for i, inc_id in enumerate(order[:top]):
         inc = incidents[inc_id]
@@ -250,6 +283,8 @@ def find_matches(store, service: str, windows: list[QueryWindow], cfg: EngineCon
         "service": service,
         "at": windows[0].ts if windows else None,
         "best_score": round(best, 4),
+        "confidence": round(float(confidence), 4) if order else 0.0,
+        "novelty": None if nov is None else round(float(nov), 4),
         "threshold": round(float(cfg.threshold), 4),
         "background_score": round(bg, 4),
         "novel": not gate,

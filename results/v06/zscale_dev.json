@@ -1,0 +1,190 @@
+{
+ "gaia days 0-28": {
+  "v05": {
+   "normal_steps": 1680700,
+   "normal_step_ge3": 0.5439751294103647,
+   "normal_step_at_clip": 0.17633367049443685,
+   "normal_step_ge3_by_role": {
+    "cpu": 0.31214997652376814,
+    "mem": 0.29140766236192883,
+    "rps": 0.10500256784557459,
+    "p50": 0.10422834603965611,
+    "p95": 0.002632693964799025,
+    "p99": 0.002683320032778281,
+    "error_rate": 0.0,
+    "saturation": null
+   },
+   "normal_windows": 50000,
+   "normal_window_ge3": 0.73162,
+   "faults": 585,
+   "fault_alert_window_ge3": 0.9897435897435898,
+   "fault_reaches_3": 0.9931623931623932,
+   "fault_alert_peak_median": 8.0,
+   "auroc_size": 0.8144474871794872,
+   "auroc_peak": 0.8507482393162393
+  },
+  "between": {
+   "normal_steps": 1680700,
+   "normal_step_ge3": 0.398435175819599,
+   "normal_step_at_clip": 0.1380401023383114,
+   "normal_step_ge3_by_role": {
+    "cpu": 0.26060224122140674,
+    "mem": 0.18907343999371606,
+    "rps": 0.06211984429869846,
+    "p50": 0.061665784930584853,
+    "p95": 0.002632693964799025,
+    "p99": 0.002683320032778281,
+    "error_rate": 0.0,
+    "saturation": null
+   },
+   "normal_windows": 50000,
+   "normal_window_ge3": 0.51966,
+   "faults": 585,
+   "fault_alert_window_ge3": 0.9452991452991453,
+   "fault_reaches_3": 0.9538461538461539,
+   "fault_alert_peak_median": 8.0,
+   "auroc_size": 0.8055681025641026,
+   "auroc_peak": 0.8358504102564103
+  },
+  "shift": {
+   "normal_steps": 1680700,
+   "normal_step_ge3": 0.24960909144999108,
+   "normal_step_at_clip": 0.04883262926161718,
+   "normal_step_ge3_by_role": {
+    "cpu": 0.06715690037567922,
+    "mem": 0.11623803760129582,
+    "rps": 0.09063929535699004,
+    "p50": 0.08935447992349427,
+    "p95": 0.002632693964799025,
+    "p99": 0.002683320032778281,
+    "error_rate": 0.0,
+    "saturation": null
+   },
+   "normal_windows": 50000,
+   "normal_window_ge3": 0.55464,
+   "faults": 585,
+   "fault_alert_window_ge3": 0.9846153846153847,
+   "fault_reaches_3": 0.9914529914529915,
+   "fault_alert_peak_median": 8.0,
+   "auroc_size": 0.9263086666666667,
+   "auroc_peak": 0.9307772991452992
+  },
+  "between+shift": {
+   "normal_steps": 1680700,
+   "normal_step_ge3": 0.17467602784554054,
+   "normal_step_at_clip": 0.037104777771166775,
+   "normal_step_ge3_by_role": {
+    "cpu": 0.05894468238056727,
+    "mem": 0.08160019137457646,
+    "rps": 0.05289464334916094,
+    "p50": 0.05241975556966598,
+    "p95": 0.002632693964799025,
+    "p99": 0.002683320032778281,
+    "error_rate": 0.0,
+    "saturation": null
+   },
+   "normal_windows": 50000,
+   "normal_window_ge3": 0.3728,
+   "faults": 585,
+   "fault_alert_window_ge3": 0.9367521367521368,
+   "fault_reaches_3": 0.9435897435897436,
+   "fault_alert_peak_median": 8.0,
+   "auroc_size": 0.9038211282051282,
+   "auroc_peak": 0.9045792136752137
+  }
+ },
+ "openrca-market-1": {
+  "v05": {
+   "normal_steps": 677345,
+   "normal_step_ge3": 0.5477090699717279,
+   "normal_step_at_clip": 0.19711225446412095,
+   "normal_step_ge3_by_role": {
+    "cpu": 0.2488579817647968,
+    "mem": 0.3126240148354196,
+    "rps": 0.1829450497534473,
+    "p50": 0.2076327988897747,
+    "p95": 0.05113429145418019,
+    "p99": 0.02601452634832329,
+    "error_rate": 1.771636105943839e-05,
+    "saturation": 0.18222053948801953
+   },
+   "normal_windows": 49968,
+   "normal_window_ge3": 0.702049311559398,
+   "faults": 70,
+   "fault_alert_window_ge3": 0.9714285714285714,
+   "fault_reaches_3": 0.9714285714285714,
+   "fault_alert_peak_median": 8.0,
+   "auroc_size": 0.8191313869447875,
+   "auroc_peak": 0.8076982125703307
+  },
+  "between": {
+   "normal_steps": 677345,
+   "normal_step_ge3": 0.518772560511999,
+   "normal_step_at_clip": 0.19069897910223002,
+   "normal_step_ge3_by_role": {
+    "cpu": 0.2320645958893525,
+    "mem": 0.30178334106011434,
+    "rps": 0.16768831015442762,
+    "p50": 0.19004635781143886,
+    "p95": 0.05113429145418019,
+    "p99": 0.02601452634832329,
+    "error_rate": 1.771636105943839e-05,
+    "saturation": 0.1806164473531707
+   },
+   "normal_windows": 49968,
+   "normal_window_ge3": 0.669948767211015,
+   "faults": 70,
+   "fault_alert_window_ge3": 0.9571428571428572,
+   "fault_reaches_3": 0.9571428571428572,
+   "fault_alert_peak_median": 8.0,
+   "auroc_size": 0.8200416838205022,
+   "auroc_peak": 0.8084755672201638
+  },
+  "shift": {
+   "normal_steps": 677345,
+   "normal_step_ge3": 0.4250832293735098,
+   "normal_step_at_clip": 0.16402424170843513,
+   "normal_step_ge3_by_role": {
+    "cpu": 0.25112656467315714,
+    "mem": 0.133056714572709,
+    "rps": 0.18725603094457732,
+    "p50": 0.21309977264003307,
+    "p95": 0.05239221140472879,
+    "p99": 0.02601452634832329,
+    "error_rate": 1.771636105943839e-05,
+    "saturation": 0.0632580996607917
+   },
+   "normal_windows": 49968,
+   "normal_window_ge3": 0.6250600384245918,
+   "faults": 70,
+   "fault_alert_window_ge3": 0.9714285714285714,
+   "fault_reaches_3": 0.9714285714285714,
+   "fault_alert_peak_median": 8.0,
+   "auroc_size": 0.8393397488678469,
+   "auroc_peak": 0.8241801896070629
+  },
+  "between+shift": {
+   "normal_steps": 677345,
+   "normal_step_ge3": 0.3964848046416523,
+   "normal_step_at_clip": 0.15761096634654423,
+   "normal_step_ge3_by_role": {
+    "cpu": 0.23433317879771287,
+    "mem": 0.12261628805439653,
+    "rps": 0.1719992913455576,
+    "p50": 0.19530073522898397,
+    "p95": 0.05239221140472879,
+    "p99": 0.02601452634832329,
+    "error_rate": 1.771636105943839e-05,
+    "saturation": 0.06165400752594287
+   },
+   "normal_windows": 49968,
+   "normal_window_ge3": 0.5932596861991675,
+   "faults": 70,
+   "fault_alert_window_ge3": 0.9571428571428572,
+   "fault_reaches_3": 0.9571428571428572,
+   "fault_alert_peak_median": 8.0,
+   "auroc_size": 0.8456549334431179,
+   "auroc_peak": 0.8261994819541649
+  }
+ }
+}

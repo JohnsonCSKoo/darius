@@ -45,6 +45,9 @@ def test_replay_end_to_end(tmp_path):
     assert all(q["kind"] != "repeat" or q["fault_kind"] != "cpu" for q in held["queries"])
     assert full["calibration"], "the threshold must be recalibrated during the replay"
     s = score([full, held])
-    m = s["v0.4 default"]
+    m = s["v0.5 default"]
+    assert "novelty for ranking only" in s and s["novelty for ranking only"]["repeat_pass"] == s["novelty off"]["repeat_pass"]
+    dev = score([full, held], span=(0, 1.5))
+    assert dev["v0.5 default"]["repeats"] < m["repeats"]
     assert m["repeats"] > 0 and 0 <= m["recall@1"] <= 1 and m["new"] > 0
     assert "DTW-kNN" in s and (tmp_path / "out" / "toy-all.json").exists()

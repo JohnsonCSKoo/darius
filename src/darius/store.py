@@ -47,6 +47,7 @@ class _Hot:
         self._M = np.zeros((cap, METRIC_DIM), np.float32)
         self._L = np.zeros((cap, LOG_DIM), np.float32)
         self._peak = np.zeros(cap, np.float32)
+        self._size = np.full(cap, np.nan, np.float32)
 
     def __len__(self):
         return self.n
@@ -67,30 +68,35 @@ class _Hot:
     def peak(self):
         return self._peak[:self.n]
 
-    def add(self, ts, m, l, peak):
+    @property
+    def size(self):
+        return self._size[:self.n]
+
+    def add(self, ts, m, l, peak, size=float("nan")):
         if self.n == len(self._ts):
             cap = 2 * len(self._ts)
-            for name in ("_ts", "_M", "_L", "_peak"):
+            for name in ("_ts", "_M", "_L", "_peak", "_size"):
                 old = getattr(self, name)
                 new = np.zeros((cap,) + old.shape[1:], old.dtype)
                 new[:self.n] = old[:self.n]
                 setattr(self, name, new)
         self._ts[self.n] = int(ts); self._M[self.n] = m; self._L[self.n] = l; self._peak[self.n] = float(peak)
+        self._size[self.n] = float(size)
         self.n += 1
 
     def segment(self, service: str) -> ExactSegment:
         ts = self.ts
         if self.n > 1 and np.any(ts[1:] < ts[:-1]):           # not expected: steps close in order
-            return ExactSegment(ts, self.M, self.L, self.peak, service=service)
-        return ExactSegment.presorted(ts, self.M, self.L, self.peak, service=service)
+            return ExactSegment(ts, self.M, self.L, self.peak, service=service, mnorm=self.size)
+        return ExactSegment.presorted(ts, self.M, self.L, self.peak, service=service, mnorm=self.size)
 
     def take_before(self, cutoff: int):
         idx = self.ts < cutoff
-        out = (self.ts[idx].copy(), self.M[idx].copy(), self.L[idx].copy(), self.peak[idx].copy())
+        out = (self.ts[idx].copy(), self.M[idx].copy(), self.L[idx].copy(), self.peak[idx].copy(), self.size[idx].copy())
         keep = ~idx
         k = int(keep.sum())
         cap = max(512, 2 * k)
-        for name in ("_ts", "_M", "_L", "_peak"):    # fresh buffers: a query may still hold views of the old ones
+        for name in ("_ts", "_M", "_L", "_peak", "_size"):    # fresh buffers: a query may still hold views of the old ones
             arr = getattr(self, name)
             new = np.zeros((cap,) + arr.shape[1:], arr.dtype)
             new[:k] = arr[:self.n][keep]
@@ -160,8 +166,9 @@ class Store:
         for f in (self.root / "hot").glob("*.npz"):
             z = np.load(f)
             h = self.hot[f.stem]
-            for t, m, l, p in zip(z["ts"], z["M"], z["L"], z["peak"]):
-                h.add(int(t), m, l, float(p))
+            sz = z["size"] if "size" in z.files else np.full(len(z["ts"]), np.nan, np.float32)
+            for t, m, l, p, q in zip(z["ts"], z["M"], z["L"], z["peak"], sz):
+                h.add(int(t), m, l, float(p), float(q))
 
     def checkpoint(self, hot: bool = True):
         """Persist incidents and the library, and (hot=True) the hot buffers and z-series.
@@ -178,7 +185,7 @@ class Store:
             for svc, h in self.hot.items():
                 f = self.root / "hot" / f"{svc}.npz"
                 if len(h):
-                    np.savez(f, ts=h.ts, M=h.M, L=h.L, peak=h.peak)
+                    np.savez(f, ts=h.ts, M=h.M, L=h.L, peak=h.peak, size=h.size)
                 elif f.exists():
                     f.unlink()
             for f in (self.root / "hot").glob("z_*.npy"):
@@ -188,9 +195,12 @@ class Store:
                     np.save(self.root / "hot" / f"z_{svc}_{day}.npy", arr)
 
     # ---------------------------------------------------------------- writes
-    def add_window(self, service: str, ts: int, m: np.ndarray, l: np.ndarray, peak: float):
+    def add_window(self, service: str, ts: int, m: np.ndarray, l: np.ndarray, peak: float,
+                   size: float = float("nan")):
+        """size: the window's pre-normalisation metric norm (rerank.window_size), for the
+        magnitude term against history (v0.6)."""
         with self.lock:
-            self.hot[service].add(ts, m, l, peak)
+            self.hot[service].add(ts, m, l, peak, size)
 
     # ---------------------------------------------------------------- z-score series
     def add_z(self, service: str, step_ts: int, z: np.ndarray):
@@ -274,24 +284,24 @@ class Store:
             cutoff = (now // DAY_S) * DAY_S
             self._flush_z(cutoff // DAY_S)
             for svc, h in list(self.hot.items()):
-                ts, M, L, peak = h.take_before(cutoff)
+                ts, M, L, peak, size = h.take_before(cutoff)
                 if not len(ts):
                     continue
                 days = defaultdict(list)
                 for i, t in enumerate(ts):
                     days[t // DAY_S].append(i)
                 for day, idx in days.items():
-                    self._add_segment(svc, "day", day * DAY_S, ts[idx], M[idx], L[idx], peak[idx])
+                    self._add_segment(svc, "day", day * DAY_S, ts[idx], M[idx], L[idx], peak[idx], size[idx])
                     made += 1
         return made
 
-    def _add_segment(self, svc, kind, start, ts, M, L, peak):
+    def _add_segment(self, svc, kind, start, ts, M, L, peak, size=None):
         # Several sealings of the same day append a suffix instead of overwriting.
         base = self.root / "segments" / svc / f"{kind}-{start}"
         path, n = base, 1
         while path.exists():
             path = base.with_name(f"{base.name}-{n}"); n += 1
-        seg = RaBitQSegment.build(path, svc, kind, ts, M, L, peak, seed=self.cfg.seed)
+        seg = RaBitQSegment.build(path, svc, kind, ts, M, L, peak, seed=self.cfg.seed, mnorm=size)
         self.segments[svc].append(seg)
         self._view = None
         return seg
@@ -318,12 +328,14 @@ class Store:
                         parts.append(p); keeps.append(np.ones(len(p[0]), bool))
                     ts = np.concatenate([p[0] for p in parts]); M = np.concatenate([p[1] for p in parts])
                     L = np.concatenate([p[2] for p in parts]); peak = np.concatenate([p[3] for p in parts])
+                    size = np.concatenate([p[4] for p in parts])
                     keep = np.concatenate(keeps)
                     for s in old + existing:
                         segs.remove(s); s.close(); shutil.rmtree(s.path)
                     self._view = None
                     if keep.any():
-                        self._add_segment(svc, "week", int(week * WEEK_S - 3 * DAY_S), ts[keep], M[keep], L[keep], peak[keep])
+                        self._add_segment(svc, "week", int(week * WEEK_S - 3 * DAY_S), ts[keep], M[keep], L[keep],
+                                          peak[keep], size[keep])
                     merged += 1
                 horizon = now - self.cfg.retention_days * DAY_S
                 for s in [s for s in segs if s.end_ts < horizon]:

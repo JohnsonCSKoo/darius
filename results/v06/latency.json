@@ -1,0 +1,33 @@
+{
+ "note": "Measured alone with scripts/latency_probe.py after the v0.6 replays finished (nothing else running): full recording ingested with the v0.6 baseline (shift), every fault labelled, 20 queries per service at the end, v0.5 scoring and the v0.6 default interleaved, DARIUS_SCAN_THREADS=4 (default).",
+ "gaia": {
+  "recording": "gaia",
+  "days": 62.0,
+  "ingest_s": 1190.358261346817,
+  "baseline": "shift",
+  "queries": 200,
+  "v0.5 scoring p50_ms": 134.85155000034865,
+  "current default p50_ms": 135.2724999997008,
+  "v0.5 scoring p99_ms": 152.22681999972335,
+  "current default p99_ms": 152.76437700131277,
+  "segment_windows": 1113325,
+  "segments": 214,
+  "library_windows": 41951,
+  "incidents": 1481
+ },
+ "openrca-bank": {
+  "recording": "openrca-bank",
+  "days": 22.0,
+  "ingest_s": 296.49398016929626,
+  "baseline": "shift",
+  "queries": 280,
+  "v0.5 scoring p50_ms": 35.5675999990126,
+  "current default p50_ms": 35.14234999965993,
+  "v0.5 scoring p99_ms": 51.39925300092725,
+  "current default p99_ms": 49.8439030004556,
+  "segment_windows": 603855,
+  "segments": 166,
+  "library_windows": 3658,
+  "incidents": 136
+ }
+}
