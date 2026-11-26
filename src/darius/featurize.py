@@ -18,6 +18,7 @@ from __future__ import annotations
 import hashlib
 import math
 import re
+import warnings
 from collections import defaultdict
 
 import numpy as np
@@ -35,29 +36,64 @@ _PROJ_SEED = 0x0DA1A5
 
 # --------------------------------------------------------------------------- baseline
 
+MIN_BUCKET_COVERAGE = 0.5      # a role needs samples in half the steps of an hour to enter the baseline
+
+
 def _bucket_stats(values: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    med = np.median(values, axis=0)
-    mad = np.median(np.abs(values - med), axis=0)
+    """Per-role median and MAD of one hour; NaN (missing) samples are ignored, and a role
+    seen in fewer than MIN_BUCKET_COVERAGE of the steps gets NaN (no baseline from it).
+    Earlier versions filled missing samples with 0 first, so an hour with a scrape gap
+    became a baseline near 0 and real values after it z-scored at the clip."""
+    values = np.asarray(values, dtype=np.float64)
+    ok = np.isfinite(values)
+    enough = ok.mean(axis=0) >= MIN_BUCKET_COVERAGE
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        med = np.nanmedian(values, axis=0)
+        mad = np.nanmedian(np.abs(values - med), axis=0)
+    med = np.where(enough, med, np.nan)
+    mad = np.where(enough, mad, np.nan)
     return med, mad
 
 
 def baseline_for_bucket(b: int, stats: dict[int, tuple[np.ndarray, np.ndarray]]):
     """Seasonal baseline for hour-bucket b, using only buckets strictly before b.
 
-    Preference: same hour-of-week over the previous 4 weeks, then same hour-of-day
-    over the previous 3 days, then the previous 3 hours. Returns (median, scale) or None.
+    Preference, per role: same hour-of-week over the previous 4 weeks, then same
+    hour-of-day over the previous 3 days, then the previous 3 hours. Returns
+    (median, scale) with NaN for roles that have no baseline yet, or None.
     """
+    med = scale = None
     for lags in ((168, 336, 504, 672), (24, 48, 72), (1, 2, 3)):
         found = [stats[b - lag] for lag in lags if (b - lag) in stats]
-        if found:
-            med = np.median(np.stack([f[0] for f in found]), axis=0)
-            mad = np.median(np.stack([f[1] for f in found]), axis=0)
-            return med, _scale(med, mad)
-    return None
+        if not found:
+            continue
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            m = np.nanmedian(np.stack([f[0] for f in found]), axis=0)
+            d = np.nanmedian(np.stack([f[1] for f in found]), axis=0)
+        sc = _scale(m, d)
+        if med is None:
+            med, scale = m, sc
+        else:
+            fill = np.isnan(med)
+            med, scale = np.where(fill, m, med), np.where(fill, sc, scale)
+        if not np.isnan(med).any():
+            break
+    if med is None:
+        return None
+    return med, scale
 
 
 def _scale(med: np.ndarray, mad: np.ndarray) -> np.ndarray:
     return np.maximum.reduce([mad * MAD_K, 0.05 * np.abs(med), np.full_like(med, 1e-3)])
+
+
+def _z(values: np.ndarray, base) -> np.ndarray:
+    """(values - median) / scale; missing values and roles without a baseline -> 0."""
+    with np.errstate(invalid="ignore"):
+        z = (values - base[0]) / base[1]
+    return np.clip(np.nan_to_num(z, nan=0.0, posinf=Z_CLIP, neginf=-Z_CLIP), -Z_CLIP, Z_CLIP)
 
 
 def robust_z_batch(ts0: int, values: np.ndarray) -> np.ndarray:
@@ -67,7 +103,6 @@ def robust_z_batch(ts0: int, values: np.ndarray) -> np.ndarray:
     """
     values = np.asarray(values, dtype=np.float64)
     T = values.shape[0]
-    filled = np.where(np.isnan(values), 0.0, values)
     bucket = (ts0 + np.arange(T) * STEP_S) // HOUR_S
     stats: dict[int, tuple[np.ndarray, np.ndarray]] = {}
     bounds: dict[int, tuple[int, int]] = {}
@@ -77,16 +112,15 @@ def robust_z_batch(ts0: int, values: np.ndarray) -> np.ndarray:
         b = int(bucket[s])
         bounds[b] = (s, e)
         if e - s == SAMPLES_PER_HOUR:          # only complete hours feed the baseline
-            stats[b] = _bucket_stats(filled[s:e])
-    z = np.empty_like(filled)
+            stats[b] = _bucket_stats(values[s:e])
+    z = np.empty_like(values)
     for b, (s, e) in bounds.items():
         base = baseline_for_bucket(b, stats)
         if base is None:                        # first hour of history: self-baseline
-            med, mad = _bucket_stats(filled[s:e])
+            med, mad = _bucket_stats(values[s:e])
             base = (med, _scale(med, mad))
-        z[s:e] = (filled[s:e] - base[0]) / base[1]
-    z[np.isnan(values)] = 0.0
-    return np.clip(z, -Z_CLIP, Z_CLIP).astype(np.float32)
+        z[s:e] = _z(values[s:e], base)
+    return z.astype(np.float32)
 
 
 class StreamingBaseline:
@@ -97,11 +131,10 @@ class StreamingBaseline:
         self.keep_hours = keep_hours
         self._cur_bucket: int | None = None
         self._cur: list[np.ndarray] = []
+        self._base = None                 # baseline for the current hour (stats only change at hour edges)
 
     def z(self, ts: int, values: np.ndarray) -> np.ndarray:
         values = np.asarray(values, dtype=np.float64)
-        missing = np.isnan(values)
-        filled = np.where(missing, 0.0, values)
         b = ts // HOUR_S
         if b != self._cur_bucket:
             if self._cur_bucket is not None and len(self._cur) == SAMPLES_PER_HOUR:
@@ -109,14 +142,13 @@ class StreamingBaseline:
                 for old in [k for k in self.stats if k < b - self.keep_hours]:
                     del self.stats[old]
             self._cur_bucket, self._cur = b, []
-        self._cur.append(filled)
-        base = baseline_for_bucket(b, self.stats)
+            self._base = baseline_for_bucket(b, self.stats)
+        self._cur.append(values)
+        base = self._base
         if base is None:
             med, mad = _bucket_stats(np.stack(self._cur))
             base = (med, _scale(med, mad))
-        z = (filled - base[0]) / base[1]
-        z[missing] = 0.0
-        return np.clip(z, -Z_CLIP, Z_CLIP).astype(np.float32)
+        return _z(values, base).astype(np.float32)
 
 
 # --------------------------------------------------------------------------- metrics

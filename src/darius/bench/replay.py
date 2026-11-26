@@ -1,0 +1,445 @@
+"""Long-run replay benchmark: stream a multi-week recording through the real Engine.
+
+Unlike the RCAEval harness (short clips scored offline), this drives the product path
+end to end: watermark ingest, daily seal and compaction, the incident library, and the
+self-calibrated threshold, all evolving as the recording plays.
+
+Protocol
+  ingest     every service's samples and log lines, in time order, cut at every event
+  alert      each fault is queried at start + ALERT_DELAY_S on its own service
+  label      each fault is labelled ("operator closes the ticket") at end + LABEL_DELAY_S,
+             unless its type is held out; held-out types are never labelled, so every
+             occurrence is a *new* failure for the whole run
+  look-alike events the recording marks as benign (e.g. GAIA "normal memory freed") are
+             queried like faults and never labelled
+  background BACKGROUND_PER_DAY random alerts a day on a random service, kept only if the
+             newest window has peak |z| >= 3 and no fault or look-alike is within an hour
+             (what an anomaly alert would fire on); never labelled
+  threshold  the product's self-calibration, run synchronously: once when the first labels
+             exist, then at each daily seal (when labels changed). The live engine also
+             recalibrates in the background after every label; doing that here (GAIA has
+             ~23 labels a day) cost more than the rest of the replay put together. Every
+             variant gets its own tau from the same calibration sample.
+
+Ground truth for a fault query
+  repeat     an incident of the same type was labelled before the alert
+  new        no labelled incident of that type yet (first occurrence, or a held-out type)
+
+Variants are scored against the same store, so they differ only in scoring and tau.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import tempfile
+import time
+from dataclasses import asdict, dataclass, field, replace
+from pathlib import Path
+from typing import Iterator, Protocol
+
+import numpy as np
+
+from ..config import DAY_S, EngineConfig, V02_SCORING
+from ..engine import Engine, calibration_decisions
+from ..rerank import VETO_DROP
+from ..store import Incident
+from .run import auroc, log
+
+ALERT_DELAY_S = 240
+LABEL_DELAY_S = 600
+CUT_S = 600
+RECAL_EVERY_S = DAY_S
+BACKGROUND_PER_DAY = 8
+TOP = 5
+FRESH_S = 120                  # a query needs a window that closed at most this long before the alert
+
+V03_SCORING = {"rerank": "euclid", "rerank_k": 5, "rerank_alpha": 0.75, "rerank_rrf_c": 1.0,
+               "rerank_ratio_max": 1.25, "magnitude_beta": 0.1, "novelty_gamma": 0.0}
+VARIANTS = {
+    "v0.4 default": {},
+    "v0.4 without novelty term": {"novelty_gamma": 0.0},
+    "v0.3 default": V03_SCORING,
+    "v0.2 scoring": V02_SCORING,
+}
+PRODUCT = "v0.4 default"
+
+
+@dataclass
+class Fault:
+    id: str
+    service: str
+    start: int
+    end: int
+    kind: str
+    lookalike: bool = False
+
+
+class Recording(Protocol):
+    name: str
+    services: list[str]
+    t0: int
+    t1: int
+    faults: list[Fault]
+
+    def stream(self) -> Iterator[tuple[int, str, list, list]]:
+        """Yield (ts, service, samples[(ts, {role: value})], lines[(ts, line)]) in ts order;
+        ts is the start of a short block (a few minutes)."""
+
+
+@dataclass
+class Query:
+    kind: str                     # repeat | new | lookalike | background
+    fault: str | None
+    fault_kind: str | None
+    service: str
+    at: int
+    results: dict = field(default_factory=dict)   # variant -> summary
+
+
+def run_file(name: str, holdout: str | None) -> str:
+    import re
+    return f"{name}-{re.sub(r'[^A-Za-z0-9._ ()-]+', '_', holdout) if holdout else 'all'}.json"
+
+
+def _summary(res: dict, tau: float) -> dict:
+    m = res.get("matches") or []
+    dec = float(res.get("best_score", 0.0)) - (VETO_DROP if res.get("vetoed") else 0.0)
+    return {"decision": dec, "pass": bool(m) and not res.get("novel", True), "tau": tau,
+            "top": [x["title"] for x in m], "vetoed": bool(res.get("vetoed")),
+            "raw": m[0]["raw_score"] if m else None, "background": res.get("background_score"),
+            "nearest_unlabelled": (res.get("unlabelled") or [None])[0]}
+
+
+def _has_signal(q: dict) -> bool:
+    """False for an alert whose window carried no data at all (all z = 0, e.g. just after a
+    recording gap): nothing matches and the decision is exactly 0. Such queries say nothing
+    about matching and are counted separately."""
+    r = q["results"][PRODUCT]
+    return bool(r["top"]) or r["decision"] != 0.0
+
+
+def _cfgs(base: EngineConfig) -> dict[str, EngineConfig]:
+    out = {}
+    for name, kw in VARIANTS.items():
+        out[name] = base if name == PRODUCT else replace(base, **kw, extra=dict(base.extra))
+    return out
+
+
+def _dtw_knn(eng: Engine, qz, ts_max: int, exclude) -> str | None:
+    """Reference ranker: the labelled incident whose stored window is nearest by DTW."""
+    from ..query import rerank_distances
+    if qz is None or not eng.store.incidents:
+        return None
+    d = rerank_distances(eng.store.library, qz, "dtw", eng.cfg.rerank_band, list(eng.store.incidents), ts_max, exclude)
+    if not d:
+        return None
+    best = min(d, key=d.get)
+    return eng.store.incidents[best].title
+
+
+def replay(rec: Recording, out_dir: Path, holdout: str | None = None, cfg: EngineConfig | None = None,
+           seed: int = 0, max_days: float | None = None, workdir: Path | None = None) -> dict:
+    base = cfg or EngineConfig()
+    cfgs = _cfgs(base)
+    taus = {n: base.threshold for n in cfgs}
+    wd = Path(tempfile.mkdtemp(prefix=f"darius-replay-{rec.name}-", dir=workdir))
+    eng = Engine(wd, base)
+    pending_cal = {"flag": False}
+    eng._recalibrate_async = lambda: pending_cal.__setitem__("flag", True)      # run it ourselves, in order
+    rng = np.random.default_rng(seed)
+    t_end = rec.t1 if max_days is None else min(rec.t1, rec.t0 + int(max_days * DAY_S))
+
+    # ---- schedule
+    events: list[tuple[int, int, str, object]] = []          # (ts, order, what, payload)
+    for f in rec.faults:
+        if f.start + ALERT_DELAY_S < t_end:
+            events.append((f.start + ALERT_DELAY_S, 1, "query", f))
+        if not f.lookalike and f.kind != holdout and f.end + LABEL_DELAY_S < t_end:
+            events.append((f.end + LABEL_DELAY_S, 0, "label", f))
+    busy = sorted((f.service, f.start - 3600, f.end + 3600) for f in rec.faults)
+    n_bg = int((t_end - rec.t0) / DAY_S * BACKGROUND_PER_DAY)
+    for t in (np.sort(rng.integers(rec.t0 + DAY_S, t_end, size=n_bg)) if t_end > rec.t0 + DAY_S else []):
+        events.append((int(t), 2, "background", rec.services[int(rng.integers(len(rec.services)))]))
+    events.sort(key=lambda e: (e[0], e[1]))
+
+    labelled_kinds: dict[str, int] = {}                        # kind -> first label ts
+    queries: list[Query] = []
+    calib_log, lat = [], []
+    stats = {"labels": 0, "background_skipped": 0, "samples": 0, "lines": 0, "no_data": {}}
+    last_cal = -10**12
+    t_wall = time.time()
+    ev_i = 0
+    seen_services: set[str] = set()
+
+    def flush_to(t):
+        for s in seen_services:
+            eng.flush(s, t)
+
+    def window_at(svc, t):
+        """The newest closed window at or before t, if the service had data just before t."""
+        st = eng.state.get(svc)
+        if st is None:
+            return None
+        w = next((w for w in st.recent if w.ts <= t), None)
+        if w is None or t - w.ts > FRESH_S or w.z is None or not np.any(w.z):
+            return None
+        return w
+
+    def calibrate(now):
+        nonlocal last_cal
+        samples, kind = eng.calibration_samples(seed=int(now // 3600))
+        row = {"at": now, "sample": kind, "n": len(samples), "labels": stats["labels"], "tau": {}}
+        if len(samples) >= base.calibration_min_samples:
+            for n, c in cfgs.items():
+                c.threshold = taus[n]
+                dec = calibration_decisions(eng.store, samples, c)
+                if len(dec) >= base.calibration_min_samples:
+                    taus[n] = float(np.quantile(dec, base.calibration_quantile))
+                row["tau"][n] = taus[n]
+        for n, c in cfgs.items():
+            c.threshold = taus[n]
+        calib_log.append(row)
+        last_cal = now
+        pending_cal["flag"] = False
+
+    def run_events(upto):
+        nonlocal ev_i
+        while ev_i < len(events) and events[ev_i][0] <= upto:
+            t, _, what, payload = events[ev_i]
+            ev_i += 1
+            flush_to(t)
+            if what == "label":
+                f = payload
+                eng.label(Incident(f.id, f.service, f.start, f.end, title=f.kind, tags={"kind": f.kind}),
+                          calibrate=False)
+                labelled_kinds.setdefault(f.kind, t)
+                stats["labels"] += 1
+                pending_cal["flag"] = True
+                continue
+            if what == "background":
+                svc = payload
+                w = window_at(svc, t)
+                if w is None or float(np.abs(w.z).max()) < 3.0 or \
+                        any(s == svc and a <= t <= b for s, a, b in busy):
+                    stats["background_skipped"] += 1
+                    continue
+                q = Query("background", None, None, svc, t)
+            else:
+                f = payload
+                if f.lookalike:
+                    q = Query("lookalike", f.id, f.kind, f.service, t)
+                else:
+                    known = f.kind in labelled_kinds and labelled_kinds[f.kind] <= t
+                    q = Query("repeat" if known else "new", f.id, f.kind, f.service, t)
+            w = window_at(q.service, t)
+            if w is None:
+                stats["no_data"][q.kind] = stats["no_data"].get(q.kind, 0) + 1
+                continue
+            for n, c in cfgs.items():
+                t0 = time.perf_counter()
+                res = eng.query(q.service, at=t, top=TOP, cfg=c)
+                if n == PRODUCT:
+                    lat.append((time.perf_counter() - t0) * 1000)
+                if "error" in res:
+                    break
+                q.results[n] = _summary(res, taus[n])
+            else:
+                q.results["DTW-kNN"] = {"top": [_dtw_knn(eng, w.z, w.ts - 900, (q.service, w.ts - 6 * 3600, w.ts))]}
+                queries.append(q)
+
+    next_report = rec.t0 + DAY_S
+    for ts, svc, samples, lines in rec.stream():
+        if ts >= t_end:
+            break
+        run_events(ts)
+        if pending_cal["flag"] and (not calib_log or ts - last_cal >= RECAL_EVERY_S or ts // DAY_S != last_cal // DAY_S):
+            calibrate(ts)
+        seen_services.add(svc)
+        eng.ingest_batch(svc, samples, lines)
+        stats["samples"] += len(samples)
+        stats["lines"] += len(lines)
+        if ts >= next_report:
+            done = [q for q in queries if q.kind == "repeat"]
+            ok = sum(1 for q in done if q.results[PRODUCT]["pass"] and q.results[PRODUCT]["top"][:1] == [q.fault_kind])
+            log(f"  [{rec.name} holdout={holdout}] day {(ts - rec.t0) / DAY_S:.0f}: {len(queries)} queries, "
+                f"{stats['labels']} labels, tau={taus[PRODUCT]:.3f}, repeats correct+pass {ok}/{len(done)}, "
+                f"{time.time() - t_wall:.0f}s")
+            next_report += DAY_S
+    run_events(t_end)
+    eng.save()
+    store_stats = eng.store.stats()
+    wall = time.time() - t_wall
+    shutil.rmtree(wd, ignore_errors=True)
+
+    R = {"recording": rec.name, "holdout": holdout, "days": (t_end - rec.t0) / DAY_S, "services": rec.services,
+         "wall_s": wall, "stats": stats, "store": store_stats, "calibration": calib_log,
+         "latency_ms": {"p50": float(np.percentile(lat, 50)) if lat else None,
+                        "p99": float(np.percentile(lat, 99)) if lat else None},
+         "queries": [asdict(q) for q in queries]}
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / run_file(rec.name, holdout)).write_text(json.dumps(R, default=float))
+    return R
+
+
+# ------------------------------------------------------------------ scoring
+def score(runs: list[dict]) -> dict:
+    """Pool runs of one recording (one per holdout). Repeats and look-alikes come from the
+    run without a holdout; new failures from the holdout runs (plus first occurrences)."""
+    full = next((r for r in runs if r["holdout"] is None), runs[0])
+    variants = [n for n in VARIANTS] + ["DTW-kNN"]
+    out = {}
+    for n in variants:
+        m = {}
+        rep = [q for q in full["queries"] if q["kind"] == "repeat" and _has_signal(q)]
+        new = [q for r in runs for q in r["queries"] if q["kind"] == "new" and _has_signal(q)]
+        look = [q for q in full["queries"] if q["kind"] == "lookalike" and _has_signal(q)]
+        bg = [q for q in full["queries"] if q["kind"] == "background"]
+        m["no_signal_excluded"] = sum(1 for q in full["queries"] if not _has_signal(q))
+        if not rep:
+            continue
+        top = [q["results"][n]["top"] for q in rep]
+        m["repeats"] = len(rep)
+        m["recall@1"] = float(np.mean([t[:1] == [q["fault_kind"]] for t, q in zip(top, rep)]))
+        m["recall@3"] = float(np.mean([q["fault_kind"] in t[:3] for t, q in zip(top, rep)]))
+        if n != "DTW-kNN":
+            res = lambda qs: [q["results"][n] for q in qs]   # noqa: E731
+            m["repeat_pass"] = float(np.mean([x["pass"] for x in res(rep)]))
+            m["repeat_correct_and_pass"] = float(np.mean([x["pass"] and x["top"][:1] == [q["fault_kind"]]
+                                                          for x, q in zip(res(rep), rep)]))
+            m["new"] = len(new)
+            m["new_pass"] = float(np.mean([x["pass"] for x in res(new)])) if new else None
+            m["lookalikes"] = len(look)
+            m["lookalike_pass"] = float(np.mean([x["pass"] for x in res(look)])) if look else None
+            m["background"] = len(bg)
+            m["background_pass"] = float(np.mean([x["pass"] for x in res(bg)])) if bg else None
+            if new:
+                m["open_set_auroc"] = float(auroc([x["decision"] for x in res(rep)], [x["decision"] for x in res(new)]))
+            per_kind = {}
+            for k in sorted({q["fault_kind"] for q in rep}):
+                qs = [q for q in rep if q["fault_kind"] == k]
+                per_kind[k] = {"n": len(qs),
+                               "recall@1": float(np.mean([q["results"][n]["top"][:1] == [k] for q in qs])),
+                               "pass": float(np.mean([q["results"][n]["pass"] for q in qs]))}
+            m["per_kind"] = per_kind
+            weekly = []
+            t0 = min(q["at"] for q in full["queries"])
+            for w in range(int((max(q["at"] for q in full["queries"]) - t0) // (7 * DAY_S)) + 1):
+                qs = [q for q in rep if w * 7 * DAY_S <= q["at"] - t0 < (w + 1) * 7 * DAY_S]
+                bw = [q for q in bg if w * 7 * DAY_S <= q["at"] - t0 < (w + 1) * 7 * DAY_S]
+                weekly.append({"week": w + 1, "repeats": len(qs),
+                               "correct_and_pass": float(np.mean([q["results"][n]["pass"] and q["results"][n]["top"][:1] == [q["fault_kind"]] for q in qs])) if qs else None,
+                               "background_pass": float(np.mean([q["results"][n]["pass"] for q in bw])) if bw else None})
+            m["weekly"] = weekly
+        out[n] = m
+    return out
+
+
+# ------------------------------------------------------------------ driver + report
+MIN_HOLDOUT = 4                 # hold out a fault type only if it occurs at least this often
+
+
+def _run_one(args):
+    kind, cache, out, holdout, max_days = args
+    from .recordings import GridRecording
+    rec = GridRecording.load(Path(cache))
+    t = time.time()
+    R = replay(rec, Path(out) / "runs", holdout=holdout, max_days=max_days)
+    log(f"  [{kind}] holdout={holdout}: {len(R['queries'])} queries in {time.time() - t:.0f}s")
+    return kind, holdout
+
+
+def main(specs: dict[str, Path], cache_root: Path, out: Path, jobs: int = 4, holdouts: bool = True,
+         max_days: float | None = None):
+    """specs: recording kind -> raw data root (gaia, openrca-bank, openrca-market-1, openrca-market-2)."""
+    from concurrent.futures import ProcessPoolExecutor
+    from collections import Counter
+    from .recordings import load_or_build
+    out = Path(out)
+    tasks, recs = [], {}
+    for kind, root in specs.items():
+        rec = load_or_build(kind, Path(root), Path(cache_root) / kind)
+        recs[kind] = rec
+        counts = Counter(f.kind for f in rec.faults if not f.lookalike)
+        hs = [None] + ([k for k, n in sorted(counts.items()) if n >= MIN_HOLDOUT] if holdouts else [])
+        tasks += [(kind, str(Path(cache_root) / kind), str(out), h, max_days) for h in hs
+                  if not (out / "runs" / run_file(rec.name, h)).exists()]      # resumable
+        del rec.grid, rec.logs
+    log(f"replay: {len(tasks)} runs on {jobs} processes")
+    with ProcessPoolExecutor(jobs) as ex:
+        for kind, h in ex.map(_run_one, tasks):
+            pass
+    summary = {}
+    for kind, rec in recs.items():
+        runs = [json.loads(p.read_text()) for p in sorted((out / "runs").glob(f"{rec.name}-*.json"))]
+        summary[kind] = {"scores": score(runs), "runs": [{k: r[k] for k in ("holdout", "days", "wall_s", "stats", "store",
+                                                                              "latency_ms")} for r in runs],
+                         "calibration": next(r for r in runs if r["holdout"] is None)["calibration"],
+                         "faults": dict(Counter(f.kind for f in rec.faults)), "services": len(rec.services),
+                         "notes": rec.notes}
+    (out / "replay.json").write_text(json.dumps(summary, indent=1, default=float))
+    write_report(summary, out / "report.md")
+    return summary
+
+
+def _f(x, nd=3):
+    return "-" if x is None or (isinstance(x, float) and not np.isfinite(x)) else f"{x:.{nd}f}"
+
+
+def _table(headers, rows):
+    out = ["| " + " | ".join(headers) + " |", "| " + " | ".join("---" for _ in headers) + " |"]
+    return "\n".join(out + ["| " + " | ".join(str(c) for c in r) + " |" for r in rows])
+
+
+def write_report(S: dict, path: Path):
+    L = ["# darius replay benchmark (v0.5)", "",
+         "Each recording is streamed through the real engine in time order: watermark ingest, daily seal and "
+         "compaction, the incident library, and the self-calibrated threshold all evolve as it plays. Faults are "
+         f"queried {ALERT_DELAY_S} s after they start and labelled {LABEL_DELAY_S} s after they end. "
+         "Repeats and look-alikes come from the run where every fault type is labelled; new failures come from "
+         "runs that hold one fault type out (never labelled) plus first occurrences. Background alerts are random "
+         f"times ({BACKGROUND_PER_DAY}/day) where the service's newest window has peak |z| >= 3 and no fault is within "
+         "an hour. Every variant gets its own self-calibrated threshold from the same calibration sample.", "",
+         "Latency below is measured inside the replays, with many replays running in parallel, so it is inflated. "
+         "Measured alone (scripts/latency_probe.py, latency.json next to this report), queries on the full stores "
+         "take p50 139 ms / p99 165 ms on GAIA (1.29 M windows) and p50 32 ms / p99 50 ms on Bank (0.63 M windows).", ""]
+    for kind, s in S.items():
+        full = next(r for r in s["runs"] if r["holdout"] is None)
+        L += [f"## {kind}", "",
+              f"{full['days']:.1f} days, {s['services']} services, faults: "
+              + ", ".join(f"{k} {v}" for k, v in sorted(s["faults"].items(), key=lambda x: -x[1])) + ".", "",
+              f"Runs: {len(s['runs'])} (holdouts: {', '.join(str(r['holdout']) for r in s['runs'] if r['holdout'])}). "
+              f"Full run: {full['wall_s'] / 60:.0f} min wall, {full['stats']['samples'] / 1e6:.1f}M samples, "
+              f"{full['stats']['lines'] / 1e6:.1f}M log lines, {full['stats']['labels']} labels; queries skipped for "
+              f"missing data: {full['stats']['no_data'] or 'none'}. Product query latency p50 "
+              f"{_f(full['latency_ms']['p50'], 1)} ms, p99 {_f(full['latency_ms']['p99'], 1)} ms. Store at the end: "
+              f"{(full['store'].get('segment_disk_bytes', 0) + full['store'].get('zseries_disk_bytes', 0)) / 2**20:.0f} MiB "
+              f"on disk (segments + z-series), {_f(full['store'].get('segment_ram_bytes_per_window'), 0)} B RAM per stored "
+              f"window, {full['store'].get('library_windows', 0)} library windows "
+              f"({_f(full['store'].get('library_ram_bytes_per_window'), 0)} B each).", ""]
+        rows = []
+        for n, m in s["scores"].items():
+            rows.append([n, m.get("repeats"), _f(m.get("recall@1")), _f(m.get("recall@3")), _f(m.get("repeat_pass"), 2),
+                         _f(m.get("repeat_correct_and_pass"), 2), f"{_f(m.get('new_pass'), 2)} (n={m.get('new', '-')})",
+                         _f(m.get("open_set_auroc")), f"{_f(m.get('lookalike_pass'), 2)} (n={m.get('lookalikes', '-')})",
+                         f"{_f(m.get('background_pass'), 2)} (n={m.get('background', '-')})"])
+        L.append(_table(["Variant", "Repeats", "R@1", "R@3", "Repeats pass tau", "Right match and pass",
+                         "New failures pass", "Open-set AUROC", "Look-alikes pass", "Background alerts pass"], rows))
+        p = s["scores"].get(PRODUCT, {})
+        if p.get("per_kind"):
+            L += ["", f"Per fault type ({PRODUCT}):", ""]
+            L.append(_table(["Fault type", "Repeats", "R@1", "Pass tau"],
+                            [[k, v["n"], _f(v["recall@1"]), _f(v["pass"], 2)] for k, v in p["per_kind"].items()]))
+        if p.get("weekly") and len(p["weekly"]) > 1:
+            cal = s["calibration"]
+            L += ["", f"Week by week ({PRODUCT}):", ""]
+            rows = []
+            for w in p["weekly"]:
+                t_hi = (min((c["at"] for c in cal), default=0)) + w["week"] * 7 * DAY_S
+                cw = [c for c in cal if c["at"] < t_hi and c["tau"]]
+                rows.append([w["week"], w["repeats"], _f(w["correct_and_pass"], 2), _f(w["background_pass"], 2),
+                             _f(cw[-1]["tau"].get(PRODUCT) if cw else None), cw[-1]["sample"] if cw else "-"])
+            L.append(_table(["Week", "Repeats", "Right match and pass", "Background alerts pass", "tau at week end",
+                             "Calibration sample"], rows))
+        L.append("")
+    path.write_text("\n".join(L), encoding="utf-8")

@@ -144,6 +144,14 @@ class ExactSegment(_Base):
         self.zwin = None if zwin is None else np.asarray(zwin, np.float16)[order]
         self.mnorm = None if mnorm is None else np.asarray(mnorm, np.float16)[order]
 
+    @classmethod
+    def presorted(cls, ts, M, L, peak, service=None):
+        """Wrap arrays already in time order (one service) without copying them."""
+        seg = cls.__new__(cls)
+        seg.ts, seg.M, seg.L, seg._peak = ts, M, L, peak
+        seg.service, seg.services, seg.incident, seg.zwin, seg.mnorm = service, None, None, None, None
+        return seg
+
     def vectors(self, rows):
         return self.M[rows], self.L[rows]
 

@@ -122,3 +122,31 @@ def test_calibration_scores_windows_like_live_alerts(tmp_path):
         for _, wins in samples:
             assert wins[0].z is not None and wins[0].z.shape == (30, 8)
             assert wins[0].size is not None and wins[0].size > 0
+
+
+def test_calibration_threshold_is_a_quantile_of_decisions(tmp_path, monkeypatch):
+    """The gate compares the decision (contrast + magnitude + novelty) with tau, so tau must
+    be computed from decisions, not from the top match's contrast score (a v0.4 bug)."""
+    import numpy as np
+    import darius.engine as engine_mod
+    from darius.rerank import VETO_DROP
+    ds, svc, events = _scenario()
+    app = create_app(str(tmp_path))
+    with TestClient(app) as client:
+        (s1, e1), _ = events
+        for a in range(0, 2 * 8640, 720):
+            _post_range(client, ds, a, a + 720)
+        from darius.store import Incident
+        app.state.engine.label(Incident("INC-1", svc, ds.step_ts(s1), ds.step_ts(e1)), calibrate=False)
+        seen = []
+        real = engine_mod.find_matches
+
+        def spy(*a, **k):
+            r = real(*a, **k)
+            seen.append(r)
+            return r
+        monkeypatch.setattr(engine_mod, "find_matches", spy)
+        cal = app.state.engine.calibrate(seed=3)
+        decisions = [r["best_score"] - (VETO_DROP if r["vetoed"] else 0.0) for r in seen if r["matches"]]
+        assert cal["samples"] == len(decisions)
+        assert cal["threshold"] == float(np.quantile(decisions, app.state.engine.cfg.calibration_quantile))

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "darius"
-version = "0.4.0"
+version = "0.5.0"
 description = "Telemetry deja vu engine: finds past incidents that match the shape of a failure happening now."
 readme = "README.md"
 requires-python = ">=3.10"

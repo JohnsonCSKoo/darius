@@ -31,6 +31,30 @@ from .config import WINDOW_STEPS
 
 # ---------------------------------------------------------------------------- distances
 
+try:                                   # optional compiled DTW (pip install numba)
+    from numba import njit
+
+    @njit(cache=True, fastmath=True)
+    def _dtw_numba(q, W, band):
+        n = q.shape[0]
+        out = np.empty(W.shape[0], np.float32)
+        D = np.empty((n + 1, n + 1), np.float32)
+        for k in range(W.shape[0]):
+            D[:, :] = np.inf
+            D[0, 0] = 0.0
+            for i in range(1, n + 1):
+                for j in range(max(1, i - band), min(n, i + band) + 1):
+                    c = 0.0
+                    for r in range(q.shape[1]):
+                        d = W[k, j - 1, r] - q[i - 1, r]
+                        c += d * d
+                    D[i, j] = c + min(D[i - 1, j], D[i, j - 1], D[i - 1, j - 1])
+            out[k] = np.sqrt(D[n, n])
+        return out
+except ImportError:                    # pragma: no cover
+    _dtw_numba = None
+
+
 def dtw_distances(q: np.ndarray, W: np.ndarray, band: int = 3) -> np.ndarray:
     """Dependent multivariate DTW with a Sakoe-Chiba band. q: (T, R), W: (N, T, R)."""
     W = np.asarray(W, np.float32)
@@ -38,6 +62,8 @@ def dtw_distances(q: np.ndarray, W: np.ndarray, band: int = 3) -> np.ndarray:
     n = q.shape[0]
     if len(W) == 0:
         return np.zeros(0, np.float32)
+    if _dtw_numba is not None:
+        return _dtw_numba(np.ascontiguousarray(q), np.ascontiguousarray(W), int(band))
     D = np.full((len(W), n + 1, n + 1), np.inf, np.float32)
     D[:, 0, 0] = 0
     for i in range(1, n + 1):

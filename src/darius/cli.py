@@ -158,6 +158,16 @@ def cmd_bench_realdev(a):
     realdev((name, Path(path)), tests, Path(a.out), synthetic=not a.no_synthetic)
 
 
+def cmd_bench_replay(a):
+    """darius bench-replay gaia=DIR openrca-bank=DIR ... (raw data roots; cached after the first run)"""
+    from .bench.replay import main as replay_main
+    specs = {}
+    for spec in a.recordings:
+        n, _, pth = spec.partition("=")
+        specs[n] = Path(pth)
+    replay_main(specs, Path(a.cache), Path(a.out), jobs=a.jobs, holdouts=not a.no_holdouts, max_days=a.max_days)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="darius", description="telemetry deja vu engine")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -196,6 +206,14 @@ def main(argv=None):
     s.add_argument("tests", nargs="+", help="NAME=DIR test systems")
     s.add_argument("--out", default="results/v04"); s.add_argument("--no-synthetic", action="store_true")
     s.set_defaults(fn=cmd_bench_realdev)
+
+    s = sub.add_parser("bench-replay", help="v0.5: stream multi-week recordings through the engine")
+    s.add_argument("recordings", nargs="+",
+                   help="KIND=DIR with KIND in gaia, openrca-bank, openrca-market-1, openrca-market-2")
+    s.add_argument("--cache", required=True, help="where the preprocessed recordings are kept")
+    s.add_argument("--out", default="results/v05"); s.add_argument("--jobs", type=int, default=4)
+    s.add_argument("--no-holdouts", action="store_true"); s.add_argument("--max-days", type=float)
+    s.set_defaults(fn=cmd_bench_replay)
 
     a = p.parse_args(argv)
     a.fn(a)

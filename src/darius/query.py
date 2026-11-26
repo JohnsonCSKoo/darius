@@ -225,10 +225,11 @@ def find_matches(store, service: str, windows: list[QueryWindow], cfg: EngineCon
         if np.isfinite(p.ratio_max) and p.rerank != "none":
             from .rerank import distances
             ids = map_incidents(hits, incs, cfg.incident_pad_s)
-            zs = [store.z_window(s, int(t)) for s, t, i in zip(hits.service, hits.ts, ids) if i is None]
-            zs = [z for z in zs if z is not None]
-            if zs:
-                rr_bg = float(distances(kind, qz, np.stack(zs), cfg.rerank_band).min())
+            free = np.array([i is None for i in ids], bool)
+            if free.any():
+                W, ok = store.z_windows(np.asarray(hits.service, dtype=object)[free], np.asarray(hits.ts)[free])
+                if ok.any():
+                    rr_bg = float(distances(kind, qz, W[ok], cfg.rerank_band).min())
     from .rerank import decide_and_rank
     qnorm = float(np.linalg.norm(qz)) if qz is not None else None
     order, decision, vetoed = decide_and_rank(raw_scores, bg, set(raw_scores), p, rr, rr_bg, qnorm)

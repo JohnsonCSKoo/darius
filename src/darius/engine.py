@@ -190,11 +190,14 @@ class Engine:
         if self._last_day is not None and day > self._last_day:
             self.store.seal(st.step)
             self.store.compact(st.step)
+            self.store.view()            # rebuild the segment scan index now, not on the next alert
             self._recalibrate_async()
         self._last_day = day if self._last_day is None else max(self._last_day, day)
 
     # ---------------------------------------------------------------- query
-    def query(self, service: str, at: int | None = None) -> dict:
+    def query(self, service: str, at: int | None = None, top: int = 3, cfg: EngineConfig | None = None) -> dict:
+        """cfg: score with other settings against the same store (benchmarks); default: the engine's own."""
+        cfg = cfg or self.cfg
         with self.lock:
             st = self.state.get(service)
             if st is None or not st.recent:
@@ -202,16 +205,16 @@ class Engine:
             wins = list(st.recent)
             if at is not None:
                 wins = [w for w in wins if w.ts <= at] or wins
-            wins = wins[: self.cfg.temporal_windows]
+            wins = wins[: cfg.temporal_windows]
             now = wins[0].ts
-            return find_matches(self.store, service, wins, self.cfg,
-                                ts_max=now - self.cfg.extra.get("recent_exclude_s", 900),
-                                exclude=(service, now - self.cfg.extra.get("self_exclude_s", 6 * 3600), now))
+            return find_matches(self.store, service, wins, cfg,
+                                ts_max=now - cfg.extra.get("recent_exclude_s", 900),
+                                exclude=(service, now - cfg.extra.get("self_exclude_s", 6 * 3600), now), top=top)
 
     def label(self, inc: Incident, calibrate: bool = True) -> int:
         with self.lock:
             n = self.store.label(inc)
-            self.store.checkpoint()
+            self.store.checkpoint(hot=False)
         if calibrate:
             self._recalibrate_async()
         return n
@@ -232,7 +235,7 @@ class Engine:
         with self.store.lock:
             segs = [s for v in self.store.segments.values() for s in v]
             incidents = list(self.store.incidents.values())       # snapshot: labelling may run concurrently
-            segs += [h.segment(svc) for svc, h in self.store.hot.items() if h.ts]
+            segs += [h.segment(svc) for svc, h in self.store.hot.items() if len(h)]
         for seg in segs:
             if len(seg) < 3:
                 continue
@@ -269,23 +272,21 @@ class Engine:
             out.append((seg.service, wins))
         return out
 
+    def calibration_samples(self, seed: int = 0) -> tuple[list, str]:
+        rng = np.random.default_rng(seed)
+        samples = self._normal_samples(self.cfg.calibration_samples, rng, anomalous=True)
+        if len(samples) >= self.cfg.calibration_min_samples:
+            return samples, "anomalous unlabelled windows"
+        return (self._normal_samples(self.cfg.calibration_samples, rng, anomalous=False),
+                "quiet windows (too few anomalous ones)")
+
     def calibrate(self, seed: int = 0, blocking: bool = True) -> dict:
         """Set the threshold from this deployment's own unlabelled traffic (see config)."""
         if not self._calibrating.acquire(blocking=blocking):
             return self.calibration
         try:
-            rng = np.random.default_rng(seed)
-            samples = self._normal_samples(self.cfg.calibration_samples, rng, anomalous=True)
-            kind = "anomalous unlabelled windows"
-            if len(samples) < self.cfg.calibration_min_samples:
-                samples = self._normal_samples(self.cfg.calibration_samples, rng, anomalous=False)
-                kind = "quiet windows (too few anomalous ones)"
-            scores = []
-            for svc, wins in samples:
-                t = wins[0].ts
-                res = find_matches(self.store, svc, wins, self.cfg, exclude=(svc, t - 6 * 3600, t + 6 * 3600))
-                if res["matches"]:
-                    scores.append(res["matches"][0]["score"])
+            samples, kind = self.calibration_samples(seed)
+            scores = calibration_decisions(self.store, samples, self.cfg)
             if len(scores) < self.cfg.calibration_min_samples:
                 return {**self.calibration, "skipped": f"only {len(scores)} normal samples scored"}
             tau = float(np.quantile(scores, self.cfg.calibration_quantile))
@@ -297,3 +298,19 @@ class Engine:
             return self.calibration
         finally:
             self._calibrating.release()
+
+
+def calibration_decisions(store, samples, cfg: EngineConfig) -> list[float]:
+    """Decision score of each calibration sample, scored exactly like a live alert.
+
+    The gate compares the *decision* (after background contrast, magnitude and novelty
+    terms) with tau, so tau must be a quantile of decisions; a vetoed sample counts as
+    far below any threshold."""
+    from .rerank import VETO_DROP
+    out = []
+    for svc, wins in samples:
+        t = wins[0].ts
+        res = find_matches(store, svc, wins, cfg, exclude=(svc, t - 6 * 3600, t + 6 * 3600))
+        if res["matches"]:
+            out.append(res["best_score"] - (VETO_DROP if res["vetoed"] else 0.0))
+    return out

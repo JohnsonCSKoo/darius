@@ -4,7 +4,7 @@ When an alert fires, darius answers one question: has this failure happened befo
 
 It embeds 5-minute windows of service metrics and log templates as vectors and keeps months of history as 1-bit RaBitQ codes (about 60 B of RAM per window). It compares the failure against labelled incidents and against normal history, then attaches the closest past incident to the Alertmanager notification, or says it looks new.
 
-**Status: v0.4 prototype, tuned on real fault-injection recordings (RCAEval RE1-OB) and tested on another application (Sock Shop) and a synthetic fleet.** It works end to end. On real data it reliably rejects normal traffic, but its top-1 match is right only 62–98% of the time, and it does not yet tell a new fault type from a known one. Read [docs/findings.md](docs/findings.md) before relying on it.
+**Status: v0.5 prototype, tuned on short real fault-injection recordings (RCAEval) and replayed for weeks on real recordings (GAIA, 2 months; OpenRCA Bank and Market).** It works end to end. On a two-month replay it ranks the right fault type first 96% of the time. With the v0.4 defaults, though, its own threshold lets only a third of real repeats through; `novelty_gamma = 0` lifts that to 79%. On recordings with only host-level metrics, ranking drops to 21–40%. Read [docs/findings.md](docs/findings.md) before relying on it.
 
 ```
 [FIRING] checkout-api ServiceDegraded
@@ -14,13 +14,9 @@ darius  0.49  INC-008  network delay  cart  2026-01-06 11:01 UTC  https://runboo
         (similarity; normal history scores 0.41)
 ```
 
-That is `darius demo` output under the v0.3 defaults: a 3-service, 4-day replay. The first line is the earlier occurrence of the same fault on a different service.
+That is `darius demo` output: a 3-service, 4-day replay. The first line is the earlier occurrence of the same fault on a different service. In the same demo, a benign deploy on day 1 gets "no confident match" (`vetoed: closer to normal history`).
 
-Under the v0.4 defaults, the same demo:
-- rejects the benign deploy (`vetoed: closer to normal history`);
-- still ranks INC-008 first for the real repeat, but reports `no confident match (decision -0.21 < threshold -0.11)`.
-
-That miss is the trade-off v0.4 makes; see [Findings](#what-the-benchmarks-say).
+(v0.4 reported this repeat as "no confident match". That was a bug: self-calibration set the threshold from a different score than the one the gate compares. Fixed in v0.5.)
 
 ## Quick start
 
@@ -31,7 +27,7 @@ pip install -e ".[fast,dev,bench]"                 # fast = numba scan kernel (o
 darius demo                                        # replay a simulated fleet, label incidents, fire alerts
 darius serve --data ./data --port 8090             # HTTP API (set DARIUS_API_TOKEN to require auth)
 darius bench --out results                         # synthetic dev/test benchmark, ~25 min
-pytest                                             # 36 tests
+pytest                                             # 40 tests
 ```
 
 Docker: `docker build -t darius . && docker run -p 8090:8090 -v $PWD/data:/data -e DARIUS_API_TOKEN=... darius`.
@@ -125,6 +121,27 @@ darius bench-rcaeval RE2-SS=path/RE2-SS --out results/rcaeval-re2
 darius bench-realdev --dev RE1-OB=path/RE1-OB RE1-SS=path/RE1-SS RE2-SS=path/RE2-SS --out results/v04
 ```
 
+### Multi-week replays (v0.5)
+
+`darius bench-replay` streams a long recording through the real engine in time order. Daily seals, compaction, the incident library and self-calibration all run as they would live. Faults are queried 4 minutes after they start and labelled after they end. One extra run per fault type never labels that type, to measure never-seen failures. Full tables: [results/v05/report.md](results/v05/report.md).
+
+| | GAIA MicroSS (62 days, 10 services) | OpenRCA Bank (22 days) | OpenRCA Market (2 × 2 days) |
+| --- | --- | --- | --- |
+| Faults | 1,481 labelled, 29 benign look-alikes | 136, 8 types | 148, 15 types |
+| R@1: v0.4 / v0.3 / DTW-kNN | 0.961 / 0.969 / 0.951 | 0.312 / 0.312 / 0.297 | 0.40, 0.37 / 0.28, 0.21 / 0.40, 0.37 |
+| Right match and passes τ: v0.4 default | 0.32 | 0.07 | 0.09, 0.03 |
+| Same, with `novelty_gamma = 0` | **0.79** | 0.12 | 0.25, 0.17 |
+| New failures passing τ: v0.4 / `novelty_gamma = 0` | 0.17 / 0.13 | 0.13 / 0.18 | 0.02, 0.03 / 0.46, 0.43 |
+| Open-set AUROC: v0.4 / `novelty_gamma = 0` | 0.868 / 0.960 | 0.616 / 0.625 | 0.73, 0.69 / 0.71, 0.63 |
+| Background anomaly alerts passing τ (v0.4) | 0.03 | 0.12 | 0.18, 0.00 |
+| Query latency, measured alone | p50 139 ms / p99 165 ms at 1.29 M windows | p50 32 / p99 50 ms | - |
+
+```bash
+darius bench-replay gaia=path/GAIA openrca-bank=path/openrca openrca-market-1=path/openrca     openrca-market-2=path/openrca --cache path/cache --out results/v05 --jobs 12
+```
+
+GAIA is the [GAIA-DataSet](https://github.com/CloudWise-OpenSource/GAIA-DataSet) MicroSS folder (metric, business, run; unzipped). OpenRCA is the [Google Drive data](https://github.com/microsoft/OpenRCA) for Bank and Market. The first run builds a cache (about 1 hour for GAIA's 24 GB of logs).
+
 ## What the benchmarks say
 
 Details and numbers are in [docs/findings.md](docs/findings.md).
@@ -148,13 +165,22 @@ Details and numbers are in [docs/findings.md](docs/findings.md).
 10. **v0.4: RE1-OB alone could not test the product's threshold.**
     - Its best setting would have passed only 46% of synthetic repeats under self-calibration.
     - A check on the synthetic dev fleet now gates the choice. It was added after seeing that failure.
+11. **v0.5: under its own threshold, the v0.4 novelty term rejects most real repeats.**
+    - On every long recording, right-match-and-pass with the term is a fifth to a half of the rate without it. On GAIA it also lowers open-set AUROC (0.960 → 0.868).
+    - The default is unchanged, because these recordings are test data. `novelty_gamma = 0` is what the numbers support.
+12. **v0.5: over weeks, normal history starts to look like incidents.**
+    - Robust z-scores saturate in normal operation: up to 37% of normal steps on Bank sit at the clip.
+    - Metric vectors are unit length, so a 0.03 memory flicker points the same way as a 0.12 memory fault.
+    - Background contrast then cancels real matches. On GAIA, right-and-pass drops from 0.37 in week 1 to 0.01 in week 2 before partly recovering.
 
 ## Limitations
 
 - RCAEval recordings are short (12–70 min), so z-scores use each case's pre-injection period instead of the seasonal baseline. Queries use the root-cause service, which is an oracle choice; real alerts often fire on the frontend.
 - On harder systems (Sock Shop, 6 fault types), the top-1 match is the right fault type only 58–70% of the time. The right one is usually in the top 5 (92–95%).
 - darius rejects normal traffic on real data, but most never-labelled fault types still clear the threshold (see findings, v0.3 and v0.4). Treat "matches INC-x" as "looks like an incident of this family", not as proof of the same root cause.
-- The v0.4 defaults trade repeat recall for strictness. On the synthetic fleet, about one real repeat in five is reported as "may be new"; `novelty_gamma = 0` relaxes this. RCAEval cannot measure the product's self-calibration, because it has no anomalous unlabelled windows.
+- The v0.4 defaults trade repeat recall for strictness. On the synthetic fleet, about one real repeat in five is reported as "may be new". On the v0.5 replays it is two in three on GAIA, and worse on Bank and Market. `novelty_gamma = 0` relaxes this.
+- On long recordings, the seasonal z-score saturates for metrics that are flat within an hour but shift between hours (restarts, memory growth). Normal windows then look like incidents. See findings, v0.5.
+- Query latency grows linearly with history: p99 165 ms at two months and 1.3 M windows. That's over the 100 ms target.
 - RE2 logs were capped at 20 lines per service per 10 s and truncated to 200 characters to keep Drain3 tractable. Production ingest has no such cap yet; add one before pointing a chatty service at it.
 - No exponential histograms (OTLP), no multi-tenant isolation, single process.
 
@@ -174,9 +200,11 @@ src/darius/
   ingest/        metric-to-role mapping, OTLP and remote_write decoding
   notify.py      Slack text and alert annotations
   sim.py         synthetic fleet + fault injection
-  bench/         synthetic dev/test benchmark (+ v0.3 stage), RCAEval harness, v0.4 real-dev tuning, self-calibration check
+  bench/         synthetic dev/test benchmark (+ v0.3 stage), RCAEval harness, v0.4 real-dev tuning,
+                 v0.5 multi-week replay (replay.py) and GAIA/OpenRCA loaders (recordings.py)
 docs/            findings, integrations
 examples/        OTel Collector, Prometheus, mapping rules
+scripts/         one-off tools, latency probe on a replayed store
 results/         reports and raw JSON
 ```
 

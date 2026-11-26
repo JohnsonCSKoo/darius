@@ -62,3 +62,20 @@ def test_log_vector_down_weights_routine_templates():
     other_fault = lv.vector({1: 6, 2: 2, 9: 12}, update=False)
     assert float(fault @ other_fault) > 0.95   # the rare template dominates
     assert float(fault @ routine) < 0.2
+
+
+def test_baseline_ignores_missing_hours():
+    """A scrape gap must not become a baseline near 0 (values after it would z-score at
+    the clip). Streaming and batch must agree on it."""
+    import numpy as np
+    from darius.featurize import StreamingBaseline, robust_z_batch
+    rng = np.random.default_rng(1)
+    T = 8640 * 2
+    v = 50 + rng.standard_normal((T, 8))
+    v[3600:3600 + 4 * 360] = np.nan                   # four missing hours on day 1
+    zb = robust_z_batch(0, v)
+    sb = StreamingBaseline()
+    zs = np.stack([sb.z(i * 10, v[i]) for i in range(T)])
+    assert np.allclose(zb[360:], zs[360:], atol=1e-5)   # the first hour self-baselines differently by design
+    after = zb[8640 + 3600: 8640 + 3600 + 4 * 360]   # same hours next day: baseline must skip the gap
+    assert np.abs(after).max() < 6 and np.abs(after).mean() < 1.5

@@ -1,0 +1,5 @@
+{
+ "note": "Measured alone with scripts/latency_probe.py (no other replays running): full recording ingested, every fault labelled, 20 queries per service at the end, DARIUS_SCAN_THREADS=4.",
+ "gaia": {"days": 62.0, "ingest_s": 1198.8, "queries": 200, "p50_ms": 139.3, "p99_ms": 164.9, "segment_windows": 1294583, "segments": 214, "library_windows": 42514, "incidents": 1481},
+ "openrca-bank": {"days": 22.0, "ingest_s": 308.5, "queries": 280, "p50_ms": 32.3, "p99_ms": 50.4, "segment_windows": 630602, "segments": 166, "library_windows": 3910, "incidents": 136}
+}

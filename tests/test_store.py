@@ -53,9 +53,7 @@ def test_labelled_incident_is_found_with_temporal_query(tmp_path):
         st.add_window("api", t, m, l, 1.0)
     inc_t = T0 + 10 * 3600
     for k in range(3):     # incident windows: a distinct 3-step shape
-        st.hot["api"].ts.append(inc_t + k * STRIDE_S)
-        st.hot["api"].M.append(shape[k]); st.hot["api"].L.append(logs[k]); st.hot["api"].peak.append(8.0)
-    st.hot["api"]._seg = None
+        st.hot["api"].add(inc_t + k * STRIDE_S, shape[k], logs[k], 8.0)     # out of time order on purpose
     st.seal(T0 + DAY_S)
     st.label(Incident("INC-1", "api", inc_t, inc_t + 600, "pool exhaustion"))
     q = [QueryWindow(T0 + DAY_S + 3600, shape[2] + 0.05 * rng.standard_normal(METRIC_DIM).astype(np.float32), logs[2]),

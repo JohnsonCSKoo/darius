@@ -288,3 +288,135 @@ RCAEval thresholds are each system's own p10 repeat score. A threshold carried o
 
 - Measure the product's threshold mechanism on real data. RCAEval has no anomalous unlabelled windows; a longer real recording with deploys and traffic swings would let self-calibration be tested where it matters.
 - New-vs-known separation is the main open problem. The novelty term helped on one real system and hurt on the other.
+
+---
+
+# v0.5: multi-week replays on real recordings (GAIA, OpenRCA)
+
+Numbers: [results/v05/report.md](../results/v05/report.md) (raw: `results/v05/replay.json`, one JSON per run in `results/v05/runs/`).
+
+v0.4 left one question open: does the product's own threshold work on a long real recording? RCAEval clips are 70 minutes long and have no anomalous unlabelled history, so they cannot test it. v0.5 replays multi-week public recordings through the real engine. Nothing was tuned on them; the defaults are still v0.4's.
+
+## How the replay works
+
+`darius bench-replay` streams each recording through `Engine` in time order. Watermark ingest, the daily seal, compaction, the incident library and self-calibration all run as they would live.
+
+- **Alert:** every fault is queried 240 s after it starts, on its own service.
+- **Label:** every fault is labelled 600 s after it ends, as if an operator closed the ticket.
+- **Held-out types:** one run per fault type never labels that type, so every occurrence of it is a new failure. Types with fewer than 4 occurrences are not held out.
+- **Look-alikes:** events the dataset itself marks as benign are queried and never labelled.
+- **Background alerts:** 8 random times a day on a random service, kept only when the newest window has peak |z| ≥ 3 and no fault is within an hour. This is what an anomaly alert would fire on.
+- **Threshold:** self-calibration runs when the first labels exist and at each daily seal. Every scoring variant gets its own τ from the same sample.
+  - The live engine also recalibrates after every label. On GAIA (about 23 labels a day), doing that cost more than the rest of the replay put together.
+- **Excluded:** alerts whose window has no data at all (z = 0 everywhere, just after a recording gap). These are counted separately: 1 on GAIA, 1 on Bank, 2 per Market cloudbed.
+
+**Recordings:**
+
+| Recording | Span | Services | Labelled faults | Notes |
+| --- | --- | --- | --- | --- |
+| GAIA MicroSS | 62 days (1 Jul–31 Aug 2021) | 10 | memory 1,367; file moving 79; access denied 35 | 29 "normal memory freed" look-alikes. About 10 days of gaps. Logs for every service only in August. CPU faults (~3 s bursts) dropped. |
+| OpenRCA Bank | 22 days, 10 of them recorded | 14 | 136 of 8 types | Fault end not given; taken as start + 10 min |
+| OpenRCA Market cloudbed-1 / -2 | 2 days each | 48 pods and nodes | 70 / 78 of 15 types | Service-level faults alert on the service's first pod |
+
+The datasets have no per-service latency. darius's 8 slots carry container or host signals (CPU, memory, packets in/out, disk reads/writes, drops or errors, filesystem use); the mapping is in `bench/recordings.py`. Logs are capped at 10 lines per service per 10 s step and truncated to 200 characters.
+
+## Results
+
+All variants share one store per run; they differ only in scoring and in their own self-calibrated τ. "Right and pass" means the top match has the right fault type and clears τ.
+
+| | GAIA (62 d) | Bank (22 d) | Market-1 (2 d) | Market-2 (2 d) |
+| --- | --- | --- | --- | --- |
+| Repeats queried | 1,469 | 128 | 53 | 63 |
+| R@1: v0.4 default / v0.3 / DTW-kNN | 0.961 / 0.969 / 0.951 | 0.312 / 0.312 / 0.297 | **0.396** / 0.283 / 0.396 | **0.365** / 0.206 / 0.365 |
+| Right and pass: v0.4 default | **0.32** | 0.07 | 0.09 | 0.03 |
+| Right and pass: v0.4 without novelty | **0.79** | 0.12 | 0.25 | 0.17 |
+| Right and pass: v0.3 default | 0.79 | 0.12 | 0.23 | 0.13 |
+| New failures passing: v0.4 / without novelty | 0.17 / 0.13 | 0.13 / 0.18 | 0.02 / 0.46 | 0.03 / 0.43 |
+| Open-set AUROC: v0.4 / without novelty | 0.868 / **0.960** | 0.616 / 0.625 | 0.725 / 0.708 | 0.691 / 0.626 |
+| Look-alikes passing: v0.4 / without novelty | 0.18 / 0.32 | - | - | - |
+| Background alerts passing: v0.4 | 0.03 | 0.12 | 0.18 (n=11) | 0.00 (n=10) |
+
+## What these runs show
+
+1. **The v0.4 novelty term is the wrong default for the product.** Under the product's own threshold it rejects most real repeats on every recording.
+   - Right-and-pass with and without it: 0.32 vs 0.79 (GAIA), 0.07 vs 0.12 (Bank), 0.09 vs 0.25 and 0.03 vs 0.17 (Market).
+   - On GAIA it even lets slightly more never-seen faults through (0.17 vs 0.13), and open-set AUROC falls from 0.960 to 0.868. On Bank, AUROC is 0.616 with it and 0.625 without.
+   - It helps open-set AUROC only on Market (+0.02, +0.07). There it does so by rejecting nearly everything, new and known alike (2–3% of new failures and 3–9% of repeats pass).
+   - It does reject more benign look-alikes on GAIA (0.18 vs 0.32 pass).
+   - These recordings are test data, so I have not changed the default. `novelty_gamma = 0` is the setting these numbers support.
+
+2. **Ranking holds up over two months on GAIA, but not on Bank or Market.**
+   - GAIA: R@1 stays at 0.96 from week 1 to week 9, with a library of 1,481 incidents (47,697 windows).
+   - Bank and Market: the right fault type ranks first only 21–40% of the time, against 8 and 15 types. DTW-kNN does no better.
+   - These are host-level and container metrics without latency; network faults in particular barely move them. Per-type R@1 on Bank ranges from 0.50 (high CPU) to 0 (JVM OOM, disk space).
+   - v0.4's DTW reranker clearly beats v0.3 on Market (0.40 vs 0.28, 0.37 vs 0.21), consistent with v0.4's RCAEval result.
+
+3. **On real long recordings, background contrast and the ratio veto stop separating repeats from history.** On GAIA, right-and-pass falls from 0.37 in week 1 to 0.01 in week 2, then partly recovers (0.15–0.57).
+   - A trace of the first 8 days shows why. Repeats match their incident at 0.90–0.99, but the best unlabelled history window matches nearly as well (0.85–0.99), so the contrast is close to 0.
+   - In the full run, 62% of Bank repeats are vetoed as "closer to normal history".
+   - The history windows that win are not faults:
+     - A memory reading flickering by 0.026 on a service whose memory barely moves.
+     - A lasting +0.08 memory step with no logged fault.
+     - The first samples after a recording gap.
+   - Metric vectors are normalised to unit length, so a small flicker has the same direction as a +0.12 memory fault. The magnitude term protects library scores from this, but not the background score.
+
+4. **Robust z-scores saturate in normal operation on real data.** These steps are outside every fault window (±1 h):
+
+   | Recording | Role | At the ±8 clip | \|z\| ≥ 3 |
+   | --- | --- | --- | --- |
+   | GAIA | CPU | 19% | 32% |
+   | GAIA | memory | 5% | 22% |
+   | Bank | inbound packets | 37% | 54% |
+   | Bank | filesystem use | 17% | 27% |
+
+   - The scale is the within-hour MAD of the comparison hours. These containers are quiet within an hour but shift level between hours and days (restarts, memory growth).
+   - Once a week of history exists, the baseline prefers the same hour last week, so a level shift stays at the clip for hours.
+   - An offline check: also counting the spread between the comparison hours' medians cuts normal |z| ≥ 3 from 9.8% to 7.2% (GAIA, all roles) and from 23.7% to 15.9% (Bank). Faults reaching |z| ≥ 3 drop from 84% to 83% and from 96% to 91%. That's a direction, not a fix.
+
+5. **Self-calibration behaves as designed, but what it calibrates against is the problem.**
+   - After the first day, τ on GAIA stays between −0.41 and −0.16 for two months, and on Bank between −2.5 and −0.57.
+   - Bank's last calibration set τ = −100: more than 95% of its sample was vetoed, so for that day the gate was the veto alone.
+   - 60 of GAIA's 61 calibrations used anomalous unlabelled windows.
+   - Background alerts rarely pass (GAIA 3%, Bank 12%).
+   - Because of points 3 and 4, those anomalous unlabelled windows look as much like incidents as real repeats do, so a τ that rejects them rejects repeats too.
+
+6. **Query latency at two months is over the 100 ms target.** p99 is 165 ms at 1.3 M windows (GAIA), against 50 ms at 0.6 M (Bank). The history scan is linear in windows; the weekly thinning keeps only every third normal window, so a longer retention would need IVF on the merged weeks (each service-week stays under the 20,000-row IVF cutoff and is scanned flat) or more scan threads.
+
+## Engineering at two months
+
+| | GAIA (62 days, 10 services) |
+| --- | --- |
+| History | 1.30 M windows in 214 segments, 60.3 B RAM per window (78.5 MB), 1.08 GB on disk |
+| z-series | 84 MB on disk |
+| Incident library | 47,697 windows, 2,030 B each (97 MB) |
+| Replay wall time | 5.5 h for 62 days with 14 replays sharing 16 threads; ingest alone takes 20 min (4.5 M samples, 25 M log lines) |
+| Query latency, measured alone | p50 139 ms, p99 165 ms (1.29 M windows) |
+| Bank query latency, measured alone | p50 32 ms, p99 50 ms (0.63 M windows) |
+
+Latency recorded inside the replays (p50 180–300 ms) is inflated by 14 parallel replays and is not quoted as product latency.
+
+## Bugs found and fixed
+
+The first four affect every deployment, not only these benchmarks.
+
+- **Self-calibration used the wrong score.** τ was the 95th percentile of the top match's contrast score, but the gate compares τ with the *decision* (contrast, minus the novelty term, with veto). The product was stricter than every benchmark measured. The v0.4 demo miss (INC-008 ranked first but "no confident match") was this bug: with the fix, the demo matches INC-008 at 0.49. Calibration now scores samples exactly like live alerts, and a test checks τ against a quantile of decisions.
+- **Missing samples became zeros in the seasonal baseline.** An hour with a scrape gap produced a baseline near 0, so real values after it z-scored at the clip. Baseline statistics now ignore missing samples. A role needs data in half an hour's steps, and otherwise falls back to the next seasonal tier. Covered by a test.
+- **Live queries were 10–100× slower than the benchmarks measured.**
+  - Every lookup of a stored z window reopened a file.
+  - After a cross-service seal, every lookup copied a whole day.
+  - The hot tier was re-stacked on almost every alert.
+  - The segment scan index was rebuilt on the first alert after each seal.
+  - Fixes: flushed days are now cached in RAM; z windows are gathered in one vectorised call per service-day; the hot tier lives in growable arrays that queries read without copying; and the index is rebuilt at seal time. DTW has a numba kernel (about 7× faster, identical to 4e-6).
+  - Result on GAIA, measured alone: query p50 went from 67 ms to 27 ms over a 4-day store.
+- **Labelling rewrote the whole hot tier to disk.** That's up to a day of windows per label. A label now persists only the incidents and the library.
+- **Benchmark harness:** queries during recording gaps, and a fault type name containing "/", are now handled.
+
+The v0.2–v0.4 RCAEval and synthetic tables were produced before the missing-sample fix and were not regenerated. Synthetic data has no missing samples, so it is unaffected. RCAEval series with gaps may shift slightly.
+
+## Next
+
+1. **Set `novelty_gamma = 0` as the default**, or keep the term only for the ranking, not for the gate. This is the single change these numbers support.
+2. **Apply the magnitude term to background hits too**, so a 0.03 flicker cannot cancel a 0.12 memory fault. Segments already store each window's peak |z|, which can stand in for its size.
+3. **Fix the z scale for quiet-then-shifting metrics.** Count between-period spread, and adapt the level after a sustained shift (a deploy or restart).
+4. **Exclude gap-edge windows** from history search and calibration.
+5. **Re-run this replay after each change.** It is now the benchmark that exercises the product's threshold, on GAIA, Bank and Market.
