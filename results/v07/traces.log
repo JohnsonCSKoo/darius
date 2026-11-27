@@ -1,0 +1,33 @@
+[15:09:57]   [traces openrca-market-1] Market/cloudbed-1/telemetry/2022_03_20/trace/trace_span.csv: 9.1M spans, 40 components
+[15:10:31]   [traces openrca-market-1] Market/cloudbed-1/telemetry/2022_03_21/trace/trace_span.csv: 9.0M spans, 40 components
+[15:10:34]   [traces openrca-market-1] merged into 40 of 48 components
+[15:11:10]   [traces openrca-market-2] Market/cloudbed-2/telemetry/2022_03_20/trace/trace_span.csv: 9.2M spans, 40 components
+[15:11:45]   [traces openrca-market-2] Market/cloudbed-2/telemetry/2022_03_21/trace/trace_span.csv: 9.0M spans, 40 components
+[15:11:47]   [traces openrca-market-2] merged into 40 of 48 components
+[15:12:07]   [traces openrca-telecom] C:\projects\darius-data\openrca\data\Telecom\telemetry\2020_04_11\trace\trace_span.csv: 10.0M spans, 10 components
+[15:12:27]   [traces openrca-telecom] C:\projects\darius-data\openrca\data\Telecom\telemetry\2020_04_20\trace\trace_span.csv: 10.6M spans, 10 components
+[15:12:45]   [traces openrca-telecom] C:\projects\darius-data\openrca\data\Telecom\telemetry\2020_04_21\trace\trace_span.csv: 9.7M spans, 10 components
+[15:13:03]   [traces openrca-telecom] C:\projects\darius-data\openrca\data\Telecom\telemetry\2020_04_22\trace\trace_span.csv: 9.8M spans, 10 components
+[15:13:21]   [traces openrca-telecom] C:\projects\darius-data\openrca\data\Telecom\telemetry\2020_04_23\trace\trace_span.csv: 10.2M spans, 10 components
+[15:13:38]   [traces openrca-telecom] C:\projects\darius-data\openrca\data\Telecom\telemetry\2020_05_22\trace\trace_span.csv: 8.9M spans, 10 components
+[15:13:55]   [traces openrca-telecom] C:\projects\darius-data\openrca\data\Telecom\telemetry\2020_05_23\trace\trace_span.csv: 9.8M spans, 10 components
+[15:14:14]   [traces openrca-telecom] C:\projects\darius-data\openrca\data\Telecom\telemetry\2020_05_24\trace\trace_span.csv: 10.2M spans, 10 components
+[15:14:33]   [traces openrca-telecom] C:\projects\darius-data\openrca\data\Telecom\telemetry\2020_05_25\trace\trace_span.csv: 10.2M spans, 10 components
+[15:14:51]   [traces openrca-telecom] C:\projects\darius-data\openrca\data\Telecom\telemetry\2020_05_26\trace\trace_span.csv: 9.6M spans, 10 components
+[15:15:08]   [traces openrca-telecom] C:\projects\darius-data\openrca\data\Telecom\telemetry\2020_05_27\trace\trace_span.csv: 9.5M spans, 11 components
+[15:15:28]   [traces openrca-telecom] C:\projects\darius-data\openrca\data\Telecom\telemetry\2020_05_28\trace\trace_span.csv: 10.5M spans, 11 components
+[15:15:43]   [traces openrca-telecom] C:\projects\darius-data\openrca\data\Telecom\telemetry\2020_05_29\trace\trace_span.csv: 7.3M spans, 9 components
+[15:16:05]   [traces openrca-telecom] C:\projects\darius-data\openrca\data\Telecom\telemetry\2020_05_30\trace\trace_span.csv: 10.0M spans, 10 components
+[15:16:26]   [traces openrca-telecom] C:\projects\darius-data\openrca\data\Telecom\telemetry\2020_05_31\trace\trace_span.csv: 9.7M spans, 10 components
+[15:16:31]   [traces openrca-telecom] merged into 8 of 55 components
+[15:17:01]   [traces openrca-bank] Bank/telemetry/2021_03_04/trace/trace_span.csv: 12.2M spans, 12 components
+[15:17:12]   [traces openrca-bank] Bank/telemetry/2021_03_05/trace/trace_span.csv: 5.4M spans, 12 components
+[15:18:11]   [traces openrca-bank] Bank/telemetry/2021_03_06/trace/trace_span.csv: 25.4M spans, 12 components
+[15:19:06]   [traces openrca-bank] Bank/telemetry/2021_03_07/trace/trace_span.csv: 23.9M spans, 12 components
+[15:19:59]   [traces openrca-bank] Bank/telemetry/2021_03_09/trace/trace_span.csv: 23.0M spans, 12 components
+[15:20:46]   [traces openrca-bank] Bank/telemetry/2021_03_10/trace/trace_span.csv: 24.7M spans, 12 components
+[15:21:35]   [traces openrca-bank] Bank/telemetry/2021_03_12/trace/trace_span.csv: 24.7M spans, 12 components
+[15:22:18]   [traces openrca-bank] Bank/telemetry/2021_03_23/trace/trace_span.csv: 24.6M spans, 12 components
+[15:22:59]   [traces openrca-bank] Bank/telemetry/2021_03_24/trace/trace_span.csv: 24.8M spans, 12 components
+[15:24:10]   [traces openrca-bank] Bank/telemetry/2021_03_25/trace/trace_span.csv: 25.7M spans, 12 components
+[15:24:16]   [traces openrca-bank] merged into 8 of 14 components

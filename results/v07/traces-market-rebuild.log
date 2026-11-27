@@ -1,0 +1,6 @@
+[15:25:41]   [traces openrca-market-1] Market/cloudbed-1/telemetry/2022_03_20/trace/trace_span.csv: 9.1M spans, 40 components
+[15:26:49]   [traces openrca-market-1] Market/cloudbed-1/telemetry/2022_03_21/trace/trace_span.csv: 9.0M spans, 40 components
+[15:26:52]   [traces openrca-market-1] merged into 40 of 48 components
+[15:27:58]   [traces openrca-market-2] Market/cloudbed-2/telemetry/2022_03_20/trace/trace_span.csv: 9.2M spans, 40 components
+[15:29:05]   [traces openrca-market-2] Market/cloudbed-2/telemetry/2022_03_21/trace/trace_span.csv: 9.0M spans, 40 components
+[15:29:09]   [traces openrca-market-2] merged into 40 of 48 components

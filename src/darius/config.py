@@ -58,11 +58,18 @@ class EngineConfig:
     # v0.4: decision -= gamma * d(best shortlisted incident) / |z_alert| (0 = off). v0.4 set 2.0;
     # v0.6 turns it off: under the product's own threshold it rejected most real repeats on
     # every multi-week replay, and keeping it for ranking only did not raise dev AUROC
-    # (results/v06/dev_choice.json).
-    novelty_gamma: float = 0.0
+    # (results/v06/dev_choice.json). v0.7 turns it back on with novelty_mode "auto", which keeps
+    # it in the gate only while the engine's own library cannot tell its incidents apart
+    # (results/v07/dev_choice.json).
+    novelty_gamma: float = 2.0
     # v0.6: "gate" = the novelty term lowers the decision that is compared with tau (v0.4);
     # "rank" = it only lowers the reported confidence (orders alerts), never the gate.
-    novelty_mode: str = "gate"
+    # v0.7: "auto" = the engine picks one itself at each calibration: "gate" while its own
+    # incident library's leave-one-out R@1 is below strict_below (or unknown), "rank" once
+    # it is at or above it (engine.library_recall). Needs novelty_gamma > 0 to matter.
+    novelty_mode: str = "auto"
+    strict_below: float = 0.7
+    loo_incidents: int = 60         # most recent incidents (with a same-title sibling) in the LOO estimate
     # v0.6: magnitude term on history hits too (normal and incident windows found in the
     # segments, not only the library): "size" = each window's stored pre-normalisation norm
     # (falls back to peak |z| for windows stored before v0.6), "peak" = peak |z| ratio, "off".
@@ -70,6 +77,9 @@ class EngineConfig:
     # v0.6: seasonal baseline variant, see featurize.BASELINE_MODES ("shift" = level
     # correction after a sustained shift; chosen on the v0.6 dev replays)
     baseline: str = "shift"
+    # v0.7: "skip" leaves windows at data-gap edges (a step with no data in any role inside
+    # the window) out of history hits and of the calibration sample; "keep" = v0.6.
+    gap_edges: str = "keep"
     auto_threshold: bool = True
     calibration_quantile: float = 0.95
     calibration_samples: int = 200

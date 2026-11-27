@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 
 from .config import LOG_DIM, METRIC_DIM, STRIDE_S
-from .rabitq import RaBitQIndex, query_lut, random_rotation, scan_ip
+from .rabitq import distance_estimate, RaBitQIndex, query_lut, random_rotation, scan_ip
 
 _ROT_M = None
 _ROT_L = None
@@ -97,6 +97,10 @@ class _Base:
         rows = np.asarray(rows, np.int64)
         n = len(self)
         ts = self.ts
+        # v0.7: when the hits cover most of an in-RAM segment (the incident library, scored in
+        # full on every query), score every row once instead of gathering and de-duplicating
+        # the neighbours (same arithmetic per row; it was ~half of GAIA query time)
+        dense = getattr(self, "M", None) is not None and 2 * len(rows) >= n
         # Every (query window i, shift d) neighbour of every hit, gathered in one read.
         shifts = [(i, d) for i in range(1, len(qms)) for d in range(-slack, slack + 1)]
         if shifts:
@@ -109,18 +113,24 @@ class _Base:
                 ok &= self.services[nbc] == self.services[rows][None, :]
             if self.incident is not None:
                 ok &= self.incident[nbc] == self.incident[rows][None, :]
-            uniq = np.unique(np.concatenate([rows, nbc[ok]]))
+            uniq = None if dense else np.unique(np.concatenate([rows, nbc[ok]]))
         else:
-            uniq = np.unique(rows)
-        M, L = self.vectors(uniq)
-        fused = [fuse(M @ qm, L @ ql, ql, w) for qm, ql in zip(qms, qls)]   # per window, over uniq
-        total = fused[0][np.searchsorted(uniq, rows)].astype(np.float64)
+            uniq = None if dense else np.unique(rows)
+        if dense:
+            M, L = self.M, self.L
+            fused = [fuse(M @ qm, L @ ql, ql, w) for qm, ql in zip(qms, qls)]   # per window, every row
+            total = fused[0][rows].astype(np.float64)
+        else:
+            M, L = self.vectors(uniq)
+            fused = [fuse(M @ qm, L @ ql, ql, w) for qm, ql in zip(qms, qls)]   # per window, over uniq
+            total = fused[0][np.searchsorted(uniq, rows)].astype(np.float64)
         count = np.ones(len(rows))
         if shifts:
-            pos = np.searchsorted(uniq, nbc)
+            pos = nbc if dense else np.searchsorted(uniq, nbc)
+            top = n - 1 if dense else len(uniq) - 1
             for i in range(1, len(qms)):
                 sel = [k for k, (ii, _) in enumerate(shifts) if ii == i]
-                cand = np.where(ok[sel], fused[i][np.minimum(pos[sel], len(uniq) - 1)], -np.inf)
+                cand = np.where(ok[sel], fused[i][np.minimum(pos[sel], top)], -np.inf)
                 best = cand.max(axis=0)
                 found = np.isfinite(best)
                 total[found] += best[found]
@@ -379,9 +389,7 @@ class FlatView:
         qn = float(np.linalg.norm(q))
         qp = (P @ (q / max(qn, 1e-12))).astype(np.float32)
         ip = scan_ip(codes, query_lut(qp, len(q)))
-        n = norm.astype(np.float32)
-        est = ip / np.maximum(ipxo.astype(np.float32), 1e-6)
-        return n * n + qn * qn - 2 * n * qn * est
+        return distance_estimate(ip, norm, ipxo, qn)
 
     @staticmethod
     def _top(d, mask, k):

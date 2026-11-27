@@ -1,0 +1,613 @@
+[19:18:09] replay: 12 runs on 8 processes
+[19:28:59]   [openrca-telecom holdout=CPU fault] day 9: 6 queries, 2 labels, tau=-0.942, repeats correct+pass 0/0, 648s
+[19:29:00]   [openrca-telecom holdout=CPU fault] day 9: 6 queries, 2 labels, tau=-0.942, repeats correct+pass 0/0, 649s
+[19:29:00]   [openrca-telecom holdout=CPU fault] day 9: 6 queries, 2 labels, tau=-0.942, repeats correct+pass 0/0, 649s
+[19:29:01]   [openrca-telecom holdout=CPU fault] day 9: 6 queries, 2 labels, tau=-0.942, repeats correct+pass 0/0, 649s
+[19:29:01]   [openrca-telecom holdout=CPU fault] day 9: 6 queries, 2 labels, tau=-0.942, repeats correct+pass 0/0, 650s
+[19:29:01]   [openrca-telecom holdout=CPU fault] day 9: 6 queries, 2 labels, tau=-0.942, repeats correct+pass 0/0, 650s
+[19:29:02]   [openrca-telecom holdout=CPU fault] day 9: 6 queries, 2 labels, tau=-0.942, repeats correct+pass 0/0, 651s
+[19:29:02]   [openrca-telecom holdout=CPU fault] day 9: 6 queries, 2 labels, tau=-0.942, repeats correct+pass 0/0, 651s
+[19:29:03]   [openrca-telecom holdout=CPU fault] day 9: 6 queries, 2 labels, tau=-0.942, repeats correct+pass 0/0, 652s
+[19:29:07]   [openrca-telecom holdout=network loss] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 656s
+[19:29:08]   [openrca-telecom holdout=network delay] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 657s
+[19:29:08]   [openrca-telecom holdout=network loss] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 657s
+[19:29:08]   [openrca-telecom holdout=network delay] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 657s
+[19:29:08]   [openrca-telecom holdout=network loss] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 657s
+[19:29:09]   [openrca-telecom holdout=db connection limit] day 9: 6 queries, 5 labels, tau=-0.262, repeats correct+pass 0/3, 657s
+[19:29:09]   [openrca-telecom holdout=network delay] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 658s
+[19:29:09]   [openrca-telecom holdout=network loss] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 658s
+[19:29:09]   [openrca-telecom holdout=db close] day 9: 6 queries, 5 labels, tau=-0.085, repeats correct+pass 0/3, 658s
+[19:29:09]   [openrca-telecom holdout=db connection limit] day 9: 6 queries, 5 labels, tau=-0.262, repeats correct+pass 0/3, 658s
+[19:29:09]   [openrca-telecom holdout=network delay] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 658s
+[19:29:09]   [openrca-telecom holdout=network loss] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 658s
+[19:29:09]   [openrca-telecom holdout=db close] day 9: 6 queries, 5 labels, tau=-0.085, repeats correct+pass 0/3, 658s
+[19:29:09]   [openrca-telecom holdout=db connection limit] day 9: 6 queries, 5 labels, tau=-0.262, repeats correct+pass 0/3, 658s
+[19:29:10]   [openrca-telecom holdout=network delay] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 658s
+[19:29:10]   [openrca-telecom holdout=network loss] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 659s
+[19:29:10]   [openrca-telecom holdout=db close] day 9: 6 queries, 5 labels, tau=-0.085, repeats correct+pass 0/3, 659s
+[19:29:10]   [openrca-telecom holdout=db connection limit] day 9: 6 queries, 5 labels, tau=-0.262, repeats correct+pass 0/3, 659s
+[19:29:10]   [openrca-telecom holdout=network delay] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 659s
+[19:29:10]   [openrca-telecom holdout=network loss] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 659s
+[19:29:10]   [openrca-telecom holdout=db connection limit] day 9: 6 queries, 5 labels, tau=-0.262, repeats correct+pass 0/3, 659s
+[19:29:10]   [openrca-telecom holdout=db close] day 9: 6 queries, 5 labels, tau=-0.085, repeats correct+pass 0/3, 659s
+[19:29:10]   [openrca-telecom holdout=network delay] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 659s
+[19:29:11]   [openrca-telecom holdout=network loss] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 659s
+[19:29:11]   [openrca-telecom holdout=db connection limit] day 9: 6 queries, 5 labels, tau=-0.262, repeats correct+pass 0/3, 660s
+[19:29:11]   [openrca-telecom holdout=db close] day 9: 6 queries, 5 labels, tau=-0.085, repeats correct+pass 0/3, 660s
+[19:29:11]   [openrca-telecom holdout=network delay] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 660s
+[19:29:11]   [openrca-telecom holdout=network loss] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 660s
+[19:29:11]   [openrca-telecom holdout=None] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 660s
+[19:29:11]   [openrca-telecom holdout=db connection limit] day 9: 6 queries, 5 labels, tau=-0.262, repeats correct+pass 0/3, 660s
+[19:29:11]   [openrca-telecom holdout=db close] day 9: 6 queries, 5 labels, tau=-0.085, repeats correct+pass 0/3, 660s
+[19:29:11]   [openrca-telecom holdout=network delay] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 660s
+[19:29:11]   [openrca-telecom holdout=None] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 660s
+[19:29:11]   [openrca-telecom holdout=db connection limit] day 9: 6 queries, 5 labels, tau=-0.262, repeats correct+pass 0/3, 660s
+[19:29:12]   [openrca-telecom holdout=db close] day 9: 6 queries, 5 labels, tau=-0.085, repeats correct+pass 0/3, 660s
+[19:29:12]   [openrca-telecom holdout=None] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 661s
+[19:29:12]   [openrca-telecom holdout=db connection limit] day 9: 6 queries, 5 labels, tau=-0.262, repeats correct+pass 0/3, 661s
+[19:29:12]   [openrca-telecom holdout=db close] day 9: 6 queries, 5 labels, tau=-0.085, repeats correct+pass 0/3, 661s
+[19:29:12]   [openrca-telecom holdout=None] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 661s
+[19:29:12]   [openrca-telecom holdout=db close] day 9: 6 queries, 5 labels, tau=-0.085, repeats correct+pass 0/3, 661s
+[19:29:13]   [openrca-telecom holdout=None] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 662s
+[19:29:13]   [openrca-telecom holdout=None] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 662s
+[19:29:13]   [openrca-telecom holdout=None] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 662s
+[19:29:14]   [openrca-telecom holdout=None] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 663s
+[19:29:14]   [openrca-telecom holdout=None] day 9: 6 queries, 6 labels, tau=-0.051, repeats correct+pass 0/3, 663s
+[19:29:18]   [openrca-telecom+traces holdout=CPU fault] day 9: 6 queries, 2 labels, tau=-100.095, repeats correct+pass 0/0, 666s
+[19:29:18]   [openrca-telecom+traces holdout=CPU fault] day 9: 6 queries, 2 labels, tau=-100.095, repeats correct+pass 0/0, 667s
+[19:29:18]   [openrca-telecom+traces holdout=CPU fault] day 9: 6 queries, 2 labels, tau=-100.095, repeats correct+pass 0/0, 667s
+[19:29:19]   [openrca-telecom+traces holdout=CPU fault] day 9: 6 queries, 2 labels, tau=-100.095, repeats correct+pass 0/0, 668s
+[19:29:19]   [openrca-telecom+traces holdout=CPU fault] day 9: 6 queries, 2 labels, tau=-100.095, repeats correct+pass 0/0, 668s
+[19:29:19]   [openrca-telecom+traces holdout=None] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 668s
+[19:29:19]   [openrca-telecom+traces holdout=CPU fault] day 9: 6 queries, 2 labels, tau=-100.095, repeats correct+pass 0/0, 668s
+[19:29:20]   [openrca-telecom+traces holdout=None] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 669s
+[19:29:20]   [openrca-telecom+traces holdout=CPU fault] day 9: 6 queries, 2 labels, tau=-100.095, repeats correct+pass 0/0, 669s
+[19:29:20]   [openrca-telecom+traces holdout=None] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 669s
+[19:29:20]   [openrca-telecom+traces holdout=CPU fault] day 9: 6 queries, 2 labels, tau=-100.095, repeats correct+pass 0/0, 669s
+[19:29:20]   [openrca-telecom+traces holdout=None] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 669s
+[19:29:21]   [openrca-telecom+traces holdout=CPU fault] day 9: 6 queries, 2 labels, tau=-100.095, repeats correct+pass 0/0, 669s
+[19:29:21]   [openrca-telecom+traces holdout=None] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 670s
+[19:29:21]   [openrca-telecom+traces holdout=None] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 670s
+[19:29:22]   [openrca-telecom+traces holdout=None] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 670s
+[19:29:22]   [openrca-telecom+traces holdout=None] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 671s
+[19:29:22]   [openrca-telecom+traces holdout=None] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 671s
+[19:32:15]   [openrca-telecom holdout=db connection limit] day 10: 7 queries, 5 labels, tau=-95.100, repeats correct+pass 0/3, 844s
+[19:32:16]   [openrca-telecom holdout=network loss] day 10: 7 queries, 6 labels, tau=-0.397, repeats correct+pass 0/3, 844s
+[19:32:16]   [openrca-telecom holdout=network delay] day 10: 7 queries, 6 labels, tau=-0.263, repeats correct+pass 0/3, 845s
+[19:32:17]   [openrca-telecom holdout=CPU fault] day 10: 7 queries, 2 labels, tau=-100.090, repeats correct+pass 0/0, 846s
+[19:32:17]   [openrca-telecom holdout=db close] day 10: 7 queries, 5 labels, tau=-0.263, repeats correct+pass 0/3, 846s
+[19:32:18]   [openrca-telecom holdout=None] day 10: 7 queries, 6 labels, tau=-94.974, repeats correct+pass 0/3, 846s
+[19:32:26]   [openrca-telecom+traces holdout=CPU fault] day 10: 7 queries, 2 labels, tau=-100.113, repeats correct+pass 0/0, 855s
+[19:32:27]   [openrca-telecom+traces holdout=None] day 10: 7 queries, 6 labels, tau=-100.040, repeats correct+pass 3/3, 856s
+[19:35:18]   [openrca-telecom holdout=network delay] day 11: 10 queries, 6 labels, tau=-100.088, repeats correct+pass 0/3, 1027s
+[19:35:20]   [openrca-telecom holdout=network loss] day 11: 10 queries, 6 labels, tau=-100.063, repeats correct+pass 0/3, 1029s
+[19:35:20]   [openrca-telecom holdout=CPU fault] day 11: 10 queries, 2 labels, tau=-100.161, repeats correct+pass 0/0, 1029s
+[19:35:21]   [openrca-telecom holdout=None] day 11: 10 queries, 6 labels, tau=-100.077, repeats correct+pass 0/3, 1030s
+[19:35:22]   [openrca-telecom holdout=db connection limit] day 11: 10 queries, 5 labels, tau=-100.080, repeats correct+pass 0/3, 1031s
+[19:35:28]   [openrca-telecom holdout=db close] day 11: 10 queries, 5 labels, tau=-0.448, repeats correct+pass 0/3, 1036s
+[19:35:32]   [openrca-telecom+traces holdout=None] day 11: 10 queries, 6 labels, tau=-100.185, repeats correct+pass 3/3, 1040s
+[19:35:36]   [openrca-telecom+traces holdout=CPU fault] day 11: 10 queries, 2 labels, tau=-100.180, repeats correct+pass 0/0, 1045s
+[19:38:11]   [openrca-telecom holdout=network loss] day 12: 10 queries, 6 labels, tau=-100.081, repeats correct+pass 0/3, 1200s
+[19:38:13]   [openrca-telecom holdout=db connection limit] day 12: 10 queries, 5 labels, tau=-100.126, repeats correct+pass 0/3, 1201s
+[19:38:13]   [openrca-telecom holdout=None] day 12: 10 queries, 6 labels, tau=-100.087, repeats correct+pass 0/3, 1202s
+[19:38:13]   [openrca-telecom holdout=network delay] day 12: 10 queries, 6 labels, tau=-100.072, repeats correct+pass 0/3, 1202s
+[19:38:13]   [openrca-telecom holdout=CPU fault] day 12: 10 queries, 2 labels, tau=-100.163, repeats correct+pass 0/0, 1202s
+[19:38:20]   [openrca-telecom holdout=db close] day 12: 10 queries, 5 labels, tau=-100.169, repeats correct+pass 0/3, 1209s
+[19:38:25]   [openrca-telecom+traces holdout=CPU fault] day 12: 10 queries, 2 labels, tau=-100.236, repeats correct+pass 0/0, 1214s
+[19:38:25]   [openrca-telecom+traces holdout=None] day 12: 10 queries, 6 labels, tau=-100.177, repeats correct+pass 3/3, 1214s
+[20:40:18]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4927s
+[20:40:19]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4928s
+[20:40:20]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4929s
+[20:40:20]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4929s
+[20:40:21]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4930s
+[20:40:21]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4930s
+[20:40:22]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4931s
+[20:40:22]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4931s
+[20:40:23]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4932s
+[20:40:23]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4932s
+[20:40:24]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4933s
+[20:40:24]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4933s
+[20:40:24]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4933s
+[20:40:25]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4934s
+[20:40:25]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4934s
+[20:40:26]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4935s
+[20:40:26]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4935s
+[20:40:27]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4936s
+[20:40:27]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4936s
+[20:40:27]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4936s
+[20:40:28]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4937s
+[20:40:28]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4937s
+[20:40:29]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4938s
+[20:40:30]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4938s
+[20:40:30]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4939s
+[20:40:31]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4940s
+[20:40:31]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4940s
+[20:40:32]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4941s
+[20:40:32]   [openrca-telecom holdout=db close] day 41: 10 queries, 5 labels, tau=-100.014, repeats correct+pass 0/3, 4941s
+[20:41:21]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4990s
+[20:41:21]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4990s
+[20:41:22]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4991s
+[20:41:22]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4991s
+[20:41:22]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4991s
+[20:41:22]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4991s
+[20:41:22]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4991s
+[20:41:22]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4991s
+[20:41:23]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4992s
+[20:41:23]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4992s
+[20:41:23]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4992s
+[20:41:23]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4992s
+[20:41:24]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4993s
+[20:41:24]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4992s
+[20:41:24]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4993s
+[20:41:24]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4993s
+[20:41:24]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4993s
+[20:41:24]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4993s
+[20:41:24]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4993s
+[20:41:24]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4993s
+[20:41:24]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4993s
+[20:41:25]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4993s
+[20:41:25]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4993s
+[20:41:25]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4993s
+[20:41:25]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4994s
+[20:41:25]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4994s
+[20:41:25]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4994s
+[20:41:25]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4994s
+[20:41:25]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4994s
+[20:41:25]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4994s
+[20:41:26]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4994s
+[20:41:26]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4994s
+[20:41:26]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4994s
+[20:41:26]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4995s
+[20:41:26]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4995s
+[20:41:26]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4995s
+[20:41:26]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4995s
+[20:41:26]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4995s
+[20:41:26]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4995s
+[20:41:27]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4995s
+[20:41:27]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4995s
+[20:41:27]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4996s
+[20:41:27]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4996s
+[20:41:27]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4996s
+[20:41:27]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4996s
+[20:41:27]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4996s
+[20:41:27]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4996s
+[20:41:27]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4996s
+[20:41:28]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4996s
+[20:41:28]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4996s
+[20:41:28]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4997s
+[20:41:28]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4997s
+[20:41:28]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4997s
+[20:41:28]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4997s
+[20:41:28]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4997s
+[20:41:28]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4997s
+[20:41:28]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4997s
+[20:41:29]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4998s
+[20:41:29]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4998s
+[20:41:29]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4998s
+[20:41:29]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4998s
+[20:41:29]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4998s
+[20:41:29]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4998s
+[20:41:29]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4998s
+[20:41:29]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4998s
+[20:41:29]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4998s
+[20:41:30]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4999s
+[20:41:30]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4999s
+[20:41:30]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4999s
+[20:41:30]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4999s
+[20:41:30]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4999s
+[20:41:30]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4999s
+[20:41:30]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 4999s
+[20:41:30]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4999s
+[20:41:30]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 4999s
+[20:41:30]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 4999s
+[20:41:31]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 4999s
+[20:41:31]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5000s
+[20:41:31]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5000s
+[20:41:31]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 5000s
+[20:41:31]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5000s
+[20:41:31]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5000s
+[20:41:31]   [openrca-telecom holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5000s
+[20:41:31]   [openrca-telecom holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.200, repeats correct+pass 0/0, 5000s
+[20:41:31]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5000s
+[20:41:31]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5000s
+[20:41:32]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5000s
+[20:41:32]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5001s
+[20:41:32]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5001s
+[20:41:32]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5001s
+[20:41:32]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5001s
+[20:41:32]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5001s
+[20:41:32]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5001s
+[20:41:32]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5001s
+[20:41:33]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5001s
+[20:41:33]   [openrca-telecom holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5002s
+[20:41:33]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5002s
+[20:41:33]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5002s
+[20:41:33]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5002s
+[20:41:33]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5002s
+[20:41:33]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5002s
+[20:41:34]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5002s
+[20:41:34]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5003s
+[20:41:34]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5003s
+[20:41:34]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5003s
+[20:41:34]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5003s
+[20:41:34]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5003s
+[20:41:34]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5003s
+[20:41:34]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5003s
+[20:41:35]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5003s
+[20:41:35]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5004s
+[20:41:35]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5004s
+[20:41:35]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5004s
+[20:41:35]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5004s
+[20:41:35]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5004s
+[20:41:35]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5004s
+[20:41:35]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5004s
+[20:41:35]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5004s
+[20:41:36]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5004s
+[20:41:36]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5004s
+[20:41:36]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5005s
+[20:41:36]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5005s
+[20:41:36]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5005s
+[20:41:36]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5005s
+[20:41:36]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5005s
+[20:41:36]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5005s
+[20:41:37]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5006s
+[20:41:37]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5006s
+[20:41:37]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5006s
+[20:41:37]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5006s
+[20:41:37]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5006s
+[20:41:37]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5006s
+[20:41:38]   [openrca-telecom+traces holdout=CPU fault] day 41: 10 queries, 2 labels, tau=-100.311, repeats correct+pass 0/0, 5006s
+[20:41:38]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5006s
+[20:41:38]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5007s
+[20:41:38]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5007s
+[20:41:38]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5007s
+[20:41:38]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5007s
+[20:41:39]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5007s
+[20:41:39]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5008s
+[20:41:39]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5008s
+[20:41:39]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5008s
+[20:41:40]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5009s
+[20:41:40]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5009s
+[20:41:40]   [openrca-telecom holdout=None] day 41: 10 queries, 6 labels, tau=-100.044, repeats correct+pass 0/3, 5009s
+[20:41:51]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5020s
+[20:41:51]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5020s
+[20:41:51]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5020s
+[20:41:51]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5020s
+[20:41:51]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5020s
+[20:41:52]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5020s
+[20:41:52]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5020s
+[20:41:52]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5021s
+[20:41:52]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5021s
+[20:41:52]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5021s
+[20:41:52]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5021s
+[20:41:52]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5021s
+[20:41:52]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5021s
+[20:41:52]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5021s
+[20:41:52]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5021s
+[20:41:52]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5021s
+[20:41:53]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5021s
+[20:41:53]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5022s
+[20:41:53]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5022s
+[20:41:53]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5022s
+[20:41:53]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5022s
+[20:41:53]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5022s
+[20:41:53]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5022s
+[20:41:53]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5022s
+[20:41:53]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5022s
+[20:41:53]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5022s
+[20:41:54]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5022s
+[20:41:54]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5023s
+[20:41:54]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5023s
+[20:41:54]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5023s
+[20:41:54]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5023s
+[20:41:54]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5023s
+[20:41:54]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5023s
+[20:41:54]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5023s
+[20:41:54]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5023s
+[20:41:55]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5023s
+[20:41:55]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5024s
+[20:41:55]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5024s
+[20:41:55]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5024s
+[20:41:55]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5024s
+[20:41:55]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5024s
+[20:41:55]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5024s
+[20:41:55]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5024s
+[20:41:56]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5025s
+[20:41:56]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5025s
+[20:41:56]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5025s
+[20:41:56]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5025s
+[20:41:56]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5025s
+[20:41:56]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5025s
+[20:41:56]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5025s
+[20:41:57]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5026s
+[20:41:57]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5026s
+[20:41:57]   [openrca-telecom+traces holdout=None] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5026s
+[20:41:57]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5026s
+[20:41:57]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5026s
+[20:41:57]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5026s
+[20:41:58]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5026s
+[20:41:58]   [openrca-telecom holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.082, repeats correct+pass 0/3, 5027s
+[20:56:36]   [openrca-telecom holdout=db close] day 42: 15 queries, 8 labels, tau=-100.047, repeats correct+pass 0/4, 5905s
+[20:56:55]   [openrca-telecom holdout=network delay] day 42: 15 queries, 9 labels, tau=-100.061, repeats correct+pass 0/4, 5924s
+[20:57:02]   [openrca-telecom holdout=CPU fault] day 42: 15 queries, 4 labels, tau=-100.167, repeats correct+pass 0/0, 5931s
+[20:57:44]   [openrca-telecom holdout=db connection limit] day 42: 15 queries, 9 labels, tau=-100.134, repeats correct+pass 0/4, 5973s
+[20:58:01]   [openrca-telecom holdout=None] day 42: 15 queries, 10 labels, tau=-100.065, repeats correct+pass 0/4, 5990s
+[20:58:12]   [openrca-telecom+traces holdout=CPU fault] day 42: 15 queries, 4 labels, tau=-100.163, repeats correct+pass 0/0, 6001s
+[20:58:17]   [openrca-telecom holdout=network loss] day 42: 15 queries, 10 labels, tau=-100.136, repeats correct+pass 0/4, 6006s
+[20:58:44]   [openrca-telecom+traces holdout=None] day 42: 15 queries, 10 labels, tau=-100.049, repeats correct+pass 4/4, 6033s
+[21:12:04]   [openrca-telecom holdout=CPU fault] day 43: 24 queries, 8 labels, tau=-100.148, repeats correct+pass 1/3, 6833s
+[21:12:13]   [openrca-telecom holdout=network delay] day 43: 24 queries, 14 labels, tau=-100.057, repeats correct+pass 1/8, 6842s
+[21:12:32]   [openrca-telecom holdout=db close] day 43: 24 queries, 14 labels, tau=-95.014, repeats correct+pass 1/9, 6861s
+[21:12:51]   [openrca-telecom holdout=db connection limit] day 43: 24 queries, 14 labels, tau=-100.030, repeats correct+pass 0/8, 6880s
+[21:13:06]   [openrca-telecom holdout=network loss] day 43: 24 queries, 14 labels, tau=-100.052, repeats correct+pass 1/8, 6895s
+[21:13:38]   [openrca-telecom holdout=None] day 43: 24 queries, 16 labels, tau=-0.436, repeats correct+pass 1/9, 6926s
+[21:13:45]   [openrca-telecom+traces holdout=CPU fault] day 43: 24 queries, 8 labels, tau=-100.143, repeats correct+pass 0/3, 6934s
+[21:14:41]   [openrca-telecom+traces holdout=None] day 43: 24 queries, 16 labels, tau=-100.122, repeats correct+pass 4/9, 6990s
+[21:28:35]   [openrca-telecom holdout=CPU fault] day 44: 29 queries, 9 labels, tau=-100.127, repeats correct+pass 1/4, 7823s
+[21:29:29]   [openrca-telecom holdout=db close] day 44: 29 queries, 16 labels, tau=-0.149, repeats correct+pass 1/11, 7878s
+[21:29:34]   [openrca-telecom holdout=network delay] day 44: 29 queries, 17 labels, tau=-95.031, repeats correct+pass 1/11, 7883s
+[21:30:12]   [openrca-telecom holdout=network loss] day 44: 29 queries, 17 labels, tau=-94.957, repeats correct+pass 1/11, 7921s
+[21:30:16]   [openrca-telecom holdout=db connection limit] day 44: 29 queries, 17 labels, tau=-94.940, repeats correct+pass 0/11, 7924s
+[21:30:40]   [openrca-telecom+traces holdout=CPU fault] day 44: 29 queries, 9 labels, tau=-100.141, repeats correct+pass 0/4, 7949s
+[21:31:17]   [openrca-telecom holdout=None] day 44: 29 queries, 19 labels, tau=-100.029, repeats correct+pass 1/12, 7985s
+[21:31:31]   [openrca-telecom+traces holdout=None] day 44: 29 queries, 19 labels, tau=-100.098, repeats correct+pass 6/12, 7999s
+[21:44:26]   [openrca-telecom holdout=CPU fault] day 45: 36 queries, 12 labels, tau=-100.117, repeats correct+pass 1/7, 8775s
+[21:45:15]   [openrca-telecom holdout=db close] day 45: 36 queries, 18 labels, tau=-100.071, repeats correct+pass 1/13, 8824s
+[21:45:37]   [openrca-telecom holdout=network delay] day 45: 36 queries, 19 labels, tau=-100.102, repeats correct+pass 1/13, 8846s
+[21:46:09]   [openrca-telecom holdout=network loss] day 45: 36 queries, 19 labels, tau=-100.058, repeats correct+pass 1/13, 8878s
+[21:46:37]   [openrca-telecom+traces holdout=CPU fault] day 45: 36 queries, 12 labels, tau=-100.190, repeats correct+pass 0/7, 8906s
+[21:46:48]   [openrca-telecom holdout=db connection limit] day 45: 36 queries, 20 labels, tau=-100.054, repeats correct+pass 0/14, 8917s
+[21:47:47]   [openrca-telecom holdout=None] day 45: 36 queries, 22 labels, tau=-100.028, repeats correct+pass 1/15, 8976s
+[21:48:15]   [openrca-telecom+traces holdout=None] day 45: 36 queries, 22 labels, tau=-100.092, repeats correct+pass 6/15, 9004s
+[22:02:31]   [openrca-telecom holdout=CPU fault] day 46: 45 queries, 17 labels, tau=-100.136, repeats correct+pass 2/12, 9860s
+[22:03:24]   [openrca-telecom holdout=network delay] day 46: 45 queries, 23 labels, tau=-100.021, repeats correct+pass 1/17, 9913s
+[22:03:31]   [openrca-telecom holdout=db close] day 46: 45 queries, 25 labels, tau=-100.027, repeats correct+pass 2/20, 9920s
+[22:03:36]   [openrca-telecom holdout=network loss] day 46: 45 queries, 25 labels, tau=-100.003, repeats correct+pass 2/19, 9925s
+[22:03:56]   [openrca-telecom+traces holdout=CPU fault] day 46: 45 queries, 17 labels, tau=-100.119, repeats correct+pass 1/12, 9945s
+[22:04:53]   [openrca-telecom holdout=db connection limit] day 46: 45 queries, 26 labels, tau=-95.027, repeats correct+pass 1/20, 10002s
+[22:05:47]   [openrca-telecom holdout=None] day 46: 45 queries, 29 labels, tau=-100.011, repeats correct+pass 2/22, 10056s
+[22:06:40]   [openrca-telecom+traces holdout=None] day 46: 45 queries, 29 labels, tau=-100.113, repeats correct+pass 8/22, 10109s
+[22:18:01]   [openrca-telecom holdout=CPU fault] day 47: 54 queries, 23 labels, tau=-100.105, repeats correct+pass 3/18, 10790s
+[22:18:51]   [openrca-telecom holdout=network loss] day 47: 54 queries, 33 labels, tau=-0.331, repeats correct+pass 3/27, 10840s
+[22:18:52]   [openrca-telecom holdout=network delay] day 47: 54 queries, 28 labels, tau=-100.015, repeats correct+pass 1/22, 10841s
+[22:18:59]   [openrca-telecom holdout=db close] day 47: 54 queries, 32 labels, tau=-100.012, repeats correct+pass 3/27, 10848s
+[22:19:47]   [openrca-telecom+traces holdout=CPU fault] day 47: 54 queries, 23 labels, tau=-100.117, repeats correct+pass 2/18, 10896s
+[22:20:45]   [openrca-telecom holdout=db connection limit] day 47: 54 queries, 32 labels, tau=-100.014, repeats correct+pass 2/26, 10954s
+[22:21:14]   [openrca-telecom holdout=None] day 47: 54 queries, 37 labels, tau=-100.024, repeats correct+pass 3/30, 10983s
+[22:22:19]   [openrca-telecom+traces holdout=None] day 47: 54 queries, 37 labels, tau=-100.016, repeats correct+pass 10/30, 11048s
+[22:34:16]   [openrca-telecom holdout=CPU fault] day 48: 57 queries, 24 labels, tau=-100.064, repeats correct+pass 3/19, 11765s
+[22:35:16]   [openrca-telecom holdout=network loss] day 48: 57 queries, 34 labels, tau=-0.211, repeats correct+pass 3/28, 11825s
+[22:35:23]   [openrca-telecom holdout=network delay] day 48: 57 queries, 30 labels, tau=-100.009, repeats correct+pass 1/24, 11832s
+[22:35:34]   [openrca-telecom holdout=db close] day 48: 57 queries, 34 labels, tau=-0.301, repeats correct+pass 3/29, 11843s
+[22:35:58]   [openrca-telecom+traces holdout=CPU fault] day 48: 57 queries, 24 labels, tau=-100.132, repeats correct+pass 2/19, 11867s
+[22:37:32]   [openrca-telecom holdout=db connection limit] day 48: 57 queries, 34 labels, tau=-95.052, repeats correct+pass 2/28, 11961s
+[22:38:05]   [openrca-telecom holdout=None] day 48: 57 queries, 39 labels, tau=-0.376, repeats correct+pass 3/32, 11994s
+[22:38:49]   [openrca-telecom+traces holdout=None] day 48: 57 queries, 39 labels, tau=-100.048, repeats correct+pass 10/32, 12037s
+[22:51:40]   [openrca-telecom holdout=CPU fault] day 49: 63 queries, 25 labels, tau=-0.499, repeats correct+pass 3/20, 12809s
+[22:52:59]   [openrca-telecom holdout=network loss] day 49: 63 queries, 37 labels, tau=-0.362, repeats correct+pass 3/31, 12888s
+[22:53:02]   [openrca-telecom holdout=network delay] day 49: 63 queries, 33 labels, tau=-0.228, repeats correct+pass 1/27, 12891s
+[22:53:14]   [openrca-telecom holdout=db close] day 49: 63 queries, 37 labels, tau=-0.639, repeats correct+pass 3/32, 12903s
+[22:54:01]   [openrca-telecom+traces holdout=CPU fault] day 49: 63 queries, 25 labels, tau=-100.115, repeats correct+pass 2/20, 12950s
+[22:55:31]   [openrca-telecom holdout=db connection limit] day 49: 63 queries, 36 labels, tau=-100.017, repeats correct+pass 2/30, 13040s
+[22:56:16]   [openrca-telecom holdout=None] day 49: 63 queries, 42 labels, tau=-0.192, repeats correct+pass 3/35, 13085s
+[22:57:24]   [openrca-telecom+traces holdout=None] day 49: 63 queries, 42 labels, tau=-100.079, repeats correct+pass 12/35, 13153s
+[23:09:50]   [openrca-telecom holdout=CPU fault] day 50: 68 queries, 29 labels, tau=-95.042, repeats correct+pass 5/24, 13899s
+[23:10:57]   [openrca-telecom holdout=network delay] day 50: 68 queries, 36 labels, tau=-100.038, repeats correct+pass 2/30, 13966s
+[23:11:07]   [openrca-telecom holdout=network loss] day 50: 68 queries, 40 labels, tau=-0.208, repeats correct+pass 4/34, 13976s
+[23:11:11]   [openrca-telecom holdout=db close] day 50: 68 queries, 42 labels, tau=-100.022, repeats correct+pass 5/37, 13980s
+[23:11:47]   [openrca-telecom+traces holdout=CPU fault] day 50: 68 queries, 29 labels, tau=-100.086, repeats correct+pass 4/24, 14016s
+[23:13:41]   [openrca-telecom holdout=db connection limit] day 50: 68 queries, 41 labels, tau=-100.017, repeats correct+pass 4/35, 14130s
+[23:14:04]   [openrca-telecom holdout=None] day 50: 68 queries, 47 labels, tau=-0.207, repeats correct+pass 5/40, 14153s
+[23:15:14]   [openrca-telecom+traces holdout=None] day 50: 68 queries, 47 labels, tau=-95.052, repeats correct+pass 15/40, 14222s
+[23:16:05]   [openrca-telecom] holdout=CPU fault: 75 queries in 14274s
+[23:16:36]   [openrca-telecom] holdout=network delay: 75 queries in 14304s
+[23:16:44]   [openrca-telecom] holdout=network loss: 75 queries in 14313s
+[23:16:45]   [openrca-telecom] holdout=db close: 75 queries in 14314s
+[23:17:16]   [openrca-telecom+traces] holdout=CPU fault: 75 queries in 14345s
+[23:18:12]   [openrca-telecom] holdout=db connection limit: 75 queries in 14400s
+[23:18:26]   [openrca-telecom] holdout=None: 75 queries in 14415s
+[23:18:57]   [openrca-telecom+traces] holdout=None: 75 queries in 14446s
+[23:36:07]   [openrca-telecom+traces holdout=db close] day 9: 6 queries, 5 labels, tau=-0.241, repeats correct+pass 3/3, 1199s
+[23:36:08]   [openrca-telecom+traces holdout=db close] day 9: 6 queries, 5 labels, tau=-0.241, repeats correct+pass 3/3, 1200s
+[23:36:09]   [openrca-telecom+traces holdout=db close] day 9: 6 queries, 5 labels, tau=-0.241, repeats correct+pass 3/3, 1201s
+[23:36:10]   [openrca-telecom+traces holdout=network loss] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 1162s
+[23:36:10]   [openrca-telecom+traces holdout=db close] day 9: 6 queries, 5 labels, tau=-0.241, repeats correct+pass 3/3, 1202s
+[23:36:11]   [openrca-telecom+traces holdout=network loss] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 1163s
+[23:36:11]   [openrca-telecom+traces holdout=db close] day 9: 6 queries, 5 labels, tau=-0.241, repeats correct+pass 3/3, 1203s
+[23:36:12]   [openrca-telecom+traces holdout=network loss] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 1164s
+[23:36:12]   [openrca-telecom+traces holdout=db close] day 9: 6 queries, 5 labels, tau=-0.241, repeats correct+pass 3/3, 1204s
+[23:36:12]   [openrca-telecom+traces holdout=db connection limit] day 9: 6 queries, 5 labels, tau=-0.276, repeats correct+pass 3/3, 1173s
+[23:36:12]   [openrca-telecom+traces holdout=network loss] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 1164s
+[23:36:12]   [openrca-telecom+traces holdout=db close] day 9: 6 queries, 5 labels, tau=-0.241, repeats correct+pass 3/3, 1204s
+[23:36:13]   [openrca-telecom+traces holdout=network delay] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 1166s
+[23:36:13]   [openrca-telecom+traces holdout=db connection limit] day 9: 6 queries, 5 labels, tau=-0.276, repeats correct+pass 3/3, 1174s
+[23:36:13]   [openrca-telecom+traces holdout=network loss] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 1165s
+[23:36:13]   [openrca-telecom+traces holdout=db close] day 9: 6 queries, 5 labels, tau=-0.241, repeats correct+pass 3/3, 1205s
+[23:36:13]   [openrca-telecom+traces holdout=network delay] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 1167s
+[23:36:14]   [openrca-telecom+traces holdout=db connection limit] day 9: 6 queries, 5 labels, tau=-0.276, repeats correct+pass 3/3, 1175s
+[23:36:14]   [openrca-telecom+traces holdout=network loss] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 1166s
+[23:36:14]   [openrca-telecom+traces holdout=db close] day 9: 6 queries, 5 labels, tau=-0.241, repeats correct+pass 3/3, 1206s
+[23:36:14]   [openrca-telecom+traces holdout=network delay] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 1167s
+[23:36:14]   [openrca-telecom+traces holdout=db connection limit] day 9: 6 queries, 5 labels, tau=-0.276, repeats correct+pass 3/3, 1175s
+[23:36:14]   [openrca-telecom+traces holdout=network loss] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 1166s
+[23:36:15]   [openrca-telecom+traces holdout=network delay] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 1168s
+[23:36:15]   [openrca-telecom+traces holdout=db connection limit] day 9: 6 queries, 5 labels, tau=-0.276, repeats correct+pass 3/3, 1176s
+[23:36:15]   [openrca-telecom+traces holdout=network loss] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 1167s
+[23:36:15]   [openrca-telecom+traces holdout=network delay] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 1169s
+[23:36:16]   [openrca-telecom+traces holdout=db connection limit] day 9: 6 queries, 5 labels, tau=-0.276, repeats correct+pass 3/3, 1177s
+[23:36:16]   [openrca-telecom+traces holdout=network loss] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 1168s
+[23:36:16]   [openrca-telecom+traces holdout=network delay] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 1169s
+[23:36:16]   [openrca-telecom+traces holdout=db connection limit] day 9: 6 queries, 5 labels, tau=-0.276, repeats correct+pass 3/3, 1177s
+[23:36:17]   [openrca-telecom+traces holdout=network delay] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 1170s
+[23:36:17]   [openrca-telecom+traces holdout=db connection limit] day 9: 6 queries, 5 labels, tau=-0.276, repeats correct+pass 3/3, 1178s
+[23:36:17]   [openrca-telecom+traces holdout=network delay] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 1171s
+[23:36:18]   [openrca-telecom+traces holdout=db connection limit] day 9: 6 queries, 5 labels, tau=-0.276, repeats correct+pass 3/3, 1179s
+[23:36:18]   [openrca-telecom+traces holdout=network delay] day 9: 6 queries, 6 labels, tau=-0.166, repeats correct+pass 3/3, 1171s
+[23:42:02]   [openrca-telecom+traces holdout=db close] day 10: 7 queries, 5 labels, tau=-100.146, repeats correct+pass 3/3, 1554s
+[23:42:03]   [openrca-telecom+traces holdout=db connection limit] day 10: 7 queries, 5 labels, tau=-100.179, repeats correct+pass 3/3, 1524s
+[23:42:13]   [openrca-telecom+traces holdout=network loss] day 10: 7 queries, 6 labels, tau=-100.121, repeats correct+pass 3/3, 1525s
+[23:42:15]   [openrca-telecom+traces holdout=network delay] day 10: 7 queries, 6 labels, tau=-100.121, repeats correct+pass 3/3, 1528s
+[23:47:54]   [openrca-telecom+traces holdout=db close] day 11: 10 queries, 5 labels, tau=-100.127, repeats correct+pass 3/3, 1906s
+[23:47:56]   [openrca-telecom+traces holdout=db connection limit] day 11: 10 queries, 5 labels, tau=-100.212, repeats correct+pass 3/3, 1877s
+[23:47:59]   [openrca-telecom+traces holdout=network loss] day 11: 10 queries, 6 labels, tau=-100.192, repeats correct+pass 3/3, 1871s
+[23:48:02]   [openrca-telecom+traces holdout=network delay] day 11: 10 queries, 6 labels, tau=-100.175, repeats correct+pass 3/3, 1875s
+[23:53:17]   [openrca-telecom+traces holdout=db close] day 12: 10 queries, 5 labels, tau=-100.180, repeats correct+pass 3/3, 2229s
+[23:53:20]   [openrca-telecom+traces holdout=db connection limit] day 12: 10 queries, 5 labels, tau=-100.183, repeats correct+pass 3/3, 2201s
+[23:53:23]   [openrca-telecom+traces holdout=network loss] day 12: 10 queries, 6 labels, tau=-100.176, repeats correct+pass 3/3, 2195s
+[23:53:24]   [openrca-telecom+traces holdout=network delay] day 12: 10 queries, 6 labels, tau=-100.159, repeats correct+pass 3/3, 2197s
+[00:47:40]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5461s
+[00:47:40]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5461s
+[00:47:40]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5461s
+[00:47:40]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5461s
+[00:47:40]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5461s
+[00:47:40]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5461s
+[00:47:40]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5462s
+[00:47:41]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5462s
+[00:47:41]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5462s
+[00:47:41]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5462s
+[00:47:41]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5462s
+[00:47:41]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5463s
+[00:47:42]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5463s
+[00:47:42]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5463s
+[00:47:42]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5463s
+[00:47:42]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5463s
+[00:47:42]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5463s
+[00:47:43]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5464s
+[00:47:43]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5464s
+[00:47:43]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5464s
+[00:47:43]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5464s
+[00:47:43]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5464s
+[00:47:44]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5465s
+[00:47:44]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5465s
+[00:47:44]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5465s
+[00:47:44]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5465s
+[00:47:44]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5465s
+[00:47:44]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5465s
+[00:47:45]   [openrca-telecom+traces holdout=db connection limit] day 41: 10 queries, 5 labels, tau=-100.196, repeats correct+pass 3/3, 5466s
+[00:47:56]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5508s
+[00:47:56]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5509s
+[00:47:57]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5509s
+[00:47:57]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5509s
+[00:47:57]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5509s
+[00:47:57]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5509s
+[00:47:57]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5509s
+[00:47:57]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5509s
+[00:47:57]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5510s
+[00:47:57]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5510s
+[00:47:58]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5510s
+[00:47:58]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5510s
+[00:47:58]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5510s
+[00:47:58]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5510s
+[00:47:58]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5511s
+[00:47:58]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5511s
+[00:47:59]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5511s
+[00:47:59]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5511s
+[00:47:59]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5511s
+[00:47:59]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5511s
+[00:47:59]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5511s
+[00:47:59]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5512s
+[00:48:00]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5512s
+[00:48:00]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5512s
+[00:48:00]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5512s
+[00:48:00]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5512s
+[00:48:00]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5512s
+[00:48:00]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5513s
+[00:48:00]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5472s
+[00:48:00]   [openrca-telecom+traces holdout=db close] day 41: 10 queries, 5 labels, tau=-100.122, repeats correct+pass 3/3, 5513s
+[00:48:01]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5473s
+[00:48:01]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5473s
+[00:48:01]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5473s
+[00:48:01]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5473s
+[00:48:01]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5473s
+[00:48:01]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5473s
+[00:48:01]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5473s
+[00:48:01]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5474s
+[00:48:02]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5474s
+[00:48:02]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5474s
+[00:48:02]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5474s
+[00:48:02]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5474s
+[00:48:02]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5474s
+[00:48:02]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5474s
+[00:48:02]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5475s
+[00:48:03]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5475s
+[00:48:03]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5475s
+[00:48:03]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5475s
+[00:48:03]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5475s
+[00:48:03]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5475s
+[00:48:03]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5475s
+[00:48:03]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5475s
+[00:48:03]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5475s
+[00:48:04]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5476s
+[00:48:04]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5476s
+[00:48:04]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5476s
+[00:48:04]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5476s
+[00:48:04]   [openrca-telecom+traces holdout=network loss] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5476s
+[00:49:33]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5567s
+[00:49:34]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5567s
+[00:49:34]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5567s
+[00:49:34]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5567s
+[00:49:34]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5567s
+[00:49:34]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5567s
+[00:49:34]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5567s
+[00:49:34]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5567s
+[00:49:34]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5567s
+[00:49:34]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5567s
+[00:49:34]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5568s
+[00:49:34]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5568s
+[00:49:35]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5568s
+[00:49:35]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5568s
+[00:49:35]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5568s
+[00:49:35]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5568s
+[00:49:35]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5568s
+[00:49:35]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5568s
+[00:49:35]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5568s
+[00:49:35]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5568s
+[00:49:35]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5568s
+[00:49:35]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5569s
+[00:49:36]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5569s
+[00:49:36]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5569s
+[00:49:36]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5569s
+[00:49:36]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5569s
+[00:49:36]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5569s
+[00:49:36]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5569s
+[00:49:36]   [openrca-telecom+traces holdout=network delay] day 41: 10 queries, 6 labels, tau=-100.174, repeats correct+pass 3/3, 5569s
+[00:56:37]   [openrca-telecom+traces holdout=db connection limit] day 42: 15 queries, 9 labels, tau=-100.091, repeats correct+pass 4/4, 5998s
+[00:56:54]   [openrca-telecom+traces holdout=db close] day 42: 15 queries, 8 labels, tau=-0.426, repeats correct+pass 4/4, 6047s
+[00:57:19]   [openrca-telecom+traces holdout=network loss] day 42: 15 queries, 10 labels, tau=-100.090, repeats correct+pass 4/4, 6031s
+[00:58:46]   [openrca-telecom+traces holdout=network delay] day 42: 15 queries, 9 labels, tau=-100.099, repeats correct+pass 4/4, 6120s
+[01:04:20]   [openrca-telecom+traces holdout=db connection limit] day 43: 24 queries, 14 labels, tau=-100.155, repeats correct+pass 4/8, 6461s
+[01:04:50]   [openrca-telecom+traces holdout=network loss] day 43: 24 queries, 14 labels, tau=-100.094, repeats correct+pass 4/8, 6482s
+[01:04:54]   [openrca-telecom+traces holdout=db close] day 43: 24 queries, 14 labels, tau=-100.138, repeats correct+pass 4/9, 6526s
+[01:06:45]   [openrca-telecom+traces holdout=network delay] day 43: 24 queries, 14 labels, tau=-100.121, repeats correct+pass 4/8, 6598s
+[01:13:01]   [openrca-telecom+traces holdout=db connection limit] day 44: 29 queries, 17 labels, tau=-100.106, repeats correct+pass 6/11, 6983s
+[01:13:15]   [openrca-telecom+traces holdout=network loss] day 44: 29 queries, 17 labels, tau=-100.130, repeats correct+pass 6/11, 6987s
+[01:13:33]   [openrca-telecom+traces holdout=db close] day 44: 29 queries, 16 labels, tau=-0.280, repeats correct+pass 6/11, 7045s
+[01:15:19]   [openrca-telecom+traces holdout=network delay] day 44: 29 queries, 17 labels, tau=-100.105, repeats correct+pass 6/11, 7112s
+[01:20:55]   [openrca-telecom+traces holdout=db connection limit] day 45: 36 queries, 20 labels, tau=-100.078, repeats correct+pass 6/14, 7456s
+[01:21:02]   [openrca-telecom+traces holdout=network loss] day 45: 36 queries, 19 labels, tau=-100.090, repeats correct+pass 6/13, 7454s
+[01:21:22]   [openrca-telecom+traces holdout=db close] day 45: 36 queries, 18 labels, tau=-0.694, repeats correct+pass 6/13, 7514s
+[01:23:21]   [openrca-telecom+traces holdout=network delay] day 45: 36 queries, 19 labels, tau=-100.134, repeats correct+pass 6/13, 7594s
+[01:29:39]   [openrca-telecom+traces holdout=db connection limit] day 46: 45 queries, 26 labels, tau=-95.057, repeats correct+pass 8/20, 7980s
+[01:29:40]   [openrca-telecom+traces holdout=network loss] day 46: 45 queries, 25 labels, tau=-100.109, repeats correct+pass 8/19, 7972s
+[01:30:02]   [openrca-telecom+traces holdout=db close] day 46: 45 queries, 25 labels, tau=-100.032, repeats correct+pass 8/20, 8034s
+[01:32:13]   [openrca-telecom+traces holdout=network delay] day 46: 45 queries, 23 labels, tau=-100.104, repeats correct+pass 7/17, 8126s
+[01:37:20]   [openrca-telecom+traces holdout=network loss] day 47: 54 queries, 33 labels, tau=-100.070, repeats correct+pass 10/27, 8432s
+[01:37:41]   [openrca-telecom+traces holdout=db connection limit] day 47: 54 queries, 32 labels, tau=-95.031, repeats correct+pass 10/26, 8462s
+[01:38:10]   [openrca-telecom+traces holdout=db close] day 47: 54 queries, 32 labels, tau=-100.052, repeats correct+pass 10/27, 8522s
+[01:39:55]   [openrca-telecom+traces holdout=network delay] day 47: 54 queries, 28 labels, tau=-100.078, repeats correct+pass 8/22, 8588s
+[01:45:38]   [openrca-telecom+traces holdout=network loss] day 48: 57 queries, 34 labels, tau=-100.049, repeats correct+pass 10/28, 8930s
+[01:46:10]   [openrca-telecom+traces holdout=db connection limit] day 48: 57 queries, 34 labels, tau=-100.083, repeats correct+pass 10/28, 8971s
+[01:46:29]   [openrca-telecom+traces holdout=db close] day 48: 57 queries, 34 labels, tau=-100.075, repeats correct+pass 10/29, 9021s
+[01:48:11]   [openrca-telecom+traces holdout=network delay] day 48: 57 queries, 30 labels, tau=-100.142, repeats correct+pass 8/24, 9084s
+[01:54:30]   [openrca-telecom+traces holdout=network loss] day 49: 63 queries, 37 labels, tau=-100.066, repeats correct+pass 12/31, 9462s
+[01:55:09]   [openrca-telecom+traces holdout=db connection limit] day 49: 63 queries, 36 labels, tau=-100.058, repeats correct+pass 12/30, 9510s
+[01:55:12]   [openrca-telecom+traces holdout=db close] day 49: 63 queries, 37 labels, tau=-100.059, repeats correct+pass 12/32, 9544s
+[01:57:01]   [openrca-telecom+traces holdout=network delay] day 49: 63 queries, 33 labels, tau=-100.085, repeats correct+pass 10/27, 9614s
+[02:03:05]   [openrca-telecom+traces holdout=network loss] day 50: 68 queries, 40 labels, tau=-100.076, repeats correct+pass 14/34, 9977s
+[02:03:39]   [openrca-telecom+traces holdout=db close] day 50: 68 queries, 42 labels, tau=-100.044, repeats correct+pass 15/37, 10051s
+[02:03:43]   [openrca-telecom+traces holdout=db connection limit] day 50: 68 queries, 41 labels, tau=-100.089, repeats correct+pass 15/35, 10024s
+[02:05:43]   [openrca-telecom+traces holdout=network delay] day 50: 68 queries, 36 labels, tau=-95.058, repeats correct+pass 12/30, 10136s
+[02:05:57]   [openrca-telecom+traces] holdout=network loss: 75 queries in 10149s
+[02:06:13]   [openrca-telecom+traces] holdout=db close: 75 queries in 10205s
+[02:06:14]   [openrca-telecom+traces] holdout=db connection limit: 75 queries in 10176s
+[02:07:28]   [openrca-telecom+traces] holdout=network delay: 75 queries in 10241s

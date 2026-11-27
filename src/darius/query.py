@@ -210,21 +210,47 @@ def rerank_distances(library, qz: np.ndarray, kind: str, band: int, candidates, 
         return {}
     mask = library.ts_mask(ts_max, exclude)
     inc = np.asarray(library.incident)
-    sel = np.isin(inc, list(candidates))
+    by_inc = getattr(library, "_rows_by_incident", None)
+    if by_inc is None:                  # the library is rebuilt on every label, so this is cached per build
+        by_inc = {}
+        for r, k in enumerate(inc):
+            by_inc.setdefault(k, []).append(r)
+        by_inc = library._rows_by_incident = {k: np.asarray(v, np.int64) for k, v in by_inc.items()}
+    picked = [by_inc[c] for c in candidates if c in by_inc]
+    rows = np.sort(np.concatenate(picked)) if picked else np.zeros(0, np.int64)
     if mask is not None:
-        sel &= mask
-    rows = np.flatnonzero(sel)
+        rows = rows[mask[rows]]
     if not len(rows):
         return {}
     d = distances(kind, qz, library.zwin[rows].astype(np.float32), band)
     return per_incident_min(d, inc[rows])
 
 
-def hybrid_params(cfg: EngineConfig):
+def effective_novelty_mode(cfg: EngineConfig, store=None) -> str:
+    """v0.7: resolve novelty_mode "auto" from the store's leave-one-out library R@1 (set at
+    calibration): strict ("gate") while it is unknown or below cfg.strict_below."""
+    if cfg.novelty_mode != "auto":
+        return cfg.novelty_mode
+    r1 = getattr(store, "library_r1", None)
+    return "gate" if r1 is None or r1 < cfg.strict_below else "rank"
+
+
+def drop_gap_edges(hits: Hits, store) -> Hits:
+    """v0.7: remove history hits on windows at a data-gap edge (store.edges)."""
+    edges = getattr(store, "edges", None)
+    if not edges or not len(hits.ts):
+        return hits
+    keep = np.fromiter((int(t) not in edges.get(s, ()) for s, t in zip(hits.service, hits.ts)), bool, len(hits.ts))
+    if keep.all():
+        return hits
+    return Hits(*(getattr(hits, f)[keep] for f in ("service", "ts", "score", "incident", "peak", "size")))
+
+
+def hybrid_params(cfg: EngineConfig, store=None):
     from .rerank import HybridParams
     return HybridParams(penalty=cfg.background_penalty, mode=cfg.background_mode, rerank=cfg.rerank,
                         k=cfg.rerank_k, alpha=cfg.rerank_alpha, c=cfg.rerank_rrf_c, ratio_max=cfg.rerank_ratio_max,
-                        novelty_gamma=cfg.novelty_gamma, novelty_mode=cfg.novelty_mode)
+                        novelty_gamma=cfg.novelty_gamma, novelty_mode=effective_novelty_mode(cfg, store))
 
 
 def find_matches(store, service: str, windows: list[QueryWindow], cfg: EngineConfig,
@@ -235,6 +261,8 @@ def find_matches(store, service: str, windows: list[QueryWindow], cfg: EngineCon
         incidents = dict(store.incidents)
         library = store.library
     raw_hits = search_windows(containers, windows, cfg, ts_max, exclude)
+    if getattr(cfg, "gap_edges", "keep") == "skip":
+        raw_hits = drop_gap_edges(raw_hits, store)
     hits = history_magnitude(raw_hits, windows[0] if windows else None, cfg)
     lib = score_library(library, windows, cfg, ts_max, exclude)
     hist = {k: (s, t, p) for k, s, t, p in rank_incidents(hits, incs, cfg.incident_pad_s)}
@@ -243,7 +271,7 @@ def find_matches(store, service: str, windows: list[QueryWindow], cfg: EngineCon
     bg = background_score(hits, incs, cfg.incident_pad_s)
     info = {r[0]: r[1:] for r in ranked}
     raw_scores = {k: v[0] for k, v in info.items()}
-    p = hybrid_params(cfg)
+    p = hybrid_params(cfg, store)
     rr, rr_bg = None, None
     qz = windows[0].z if windows else None
     kind = p.rerank if p.rerank != "none" else "dtw"
@@ -285,6 +313,7 @@ def find_matches(store, service: str, windows: list[QueryWindow], cfg: EngineCon
         "best_score": round(best, 4),
         "confidence": round(float(confidence), 4) if order else 0.0,
         "novelty": None if nov is None else round(float(nov), 4),
+        "novelty_mode": p.novelty_mode,
         "threshold": round(float(cfg.threshold), 4),
         "background_score": round(bg, 4),
         "novel": not gate,

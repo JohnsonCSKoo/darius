@@ -1,0 +1,51 @@
+
+== dev, base store
+v0.6 default                      mean J +0.129 |                   gaia: R1 0.970 rp 0.88 new 0.01 J +0.870 |           openrca-bank: R1 0.312 rp 0.14 new 0.17 J -0.026 |       openrca-market-1: R1 0.472 rp 0.32 new 0.46 J -0.140 |       openrca-market-2: R1 0.381 rp 0.24 new 0.43 J -0.188
+novelty in gate                   mean J +0.167 |                   gaia: R1 0.970 rp 0.61 new 0.02 J +0.591 |           openrca-bank: R1 0.312 rp 0.11 new 0.14 J -0.035 |       openrca-market-1: R1 0.472 rp 0.15 new 0.06 J +0.090 |       openrca-market-2: R1 0.381 rp 0.06 new 0.04 J +0.022
+auto strictness                   mean J +0.235 |                   gaia: R1 0.970 rp 0.87 new 0.01 J +0.862 |           openrca-bank: R1 0.312 rp 0.11 new 0.14 J -0.035 |       openrca-market-1: R1 0.472 rp 0.15 new 0.06 J +0.090 |       openrca-market-2: R1 0.381 rp 0.06 new 0.04 J +0.022
+gap edges out                     mean J +0.129 |                   gaia: R1 0.970 rp 0.88 new 0.01 J +0.869 |           openrca-bank: R1 0.312 rp 0.14 new 0.17 J -0.026 |       openrca-market-1: R1 0.472 rp 0.32 new 0.46 J -0.140 |       openrca-market-2: R1 0.381 rp 0.24 new 0.43 J -0.188
+auto strictness + gap edges out   mean J +0.234 |                   gaia: R1 0.970 rp 0.87 new 0.01 J +0.861 |           openrca-bank: R1 0.312 rp 0.11 new 0.14 J -0.035 |       openrca-market-1: R1 0.472 rp 0.15 new 0.06 J +0.090 |       openrca-market-2: R1 0.381 rp 0.06 new 0.04 J +0.022
+
+== dev, trace store (Bank, Market-1, Market-2)
+v0.6 default                      mean J -0.161 |    openrca-bank+traces: R1 0.289 rp 0.16 new 0.17 J -0.010 | openrca-market-1+trace: R1 0.358 rp 0.25 new 0.47 J -0.220 | openrca-market-2+trace: R1 0.413 rp 0.24 new 0.49 J -0.254
+novelty in gate                   mean J +0.028 |    openrca-bank+traces: R1 0.289 rp 0.14 new 0.11 J +0.035 | openrca-market-1+trace: R1 0.358 rp 0.11 new 0.07 J +0.040 | openrca-market-2+trace: R1 0.413 rp 0.05 new 0.04 J +0.010
+auto strictness                   mean J +0.028 |    openrca-bank+traces: R1 0.289 rp 0.14 new 0.11 J +0.035 | openrca-market-1+trace: R1 0.358 rp 0.11 new 0.07 J +0.040 | openrca-market-2+trace: R1 0.413 rp 0.05 new 0.04 J +0.010
+gap edges out                     mean J -0.161 |    openrca-bank+traces: R1 0.289 rp 0.16 new 0.17 J -0.010 | openrca-market-1+trace: R1 0.358 rp 0.25 new 0.47 J -0.220 | openrca-market-2+trace: R1 0.413 rp 0.24 new 0.49 J -0.254
+auto strictness + gap edges out   mean J +0.028 |    openrca-bank+traces: R1 0.289 rp 0.14 new 0.11 J +0.035 | openrca-market-1+trace: R1 0.358 rp 0.11 new 0.07 J +0.040 | openrca-market-2+trace: R1 0.413 rp 0.05 new 0.04 J +0.010
+
+{
+ "dev_mean_J_base": {
+  "v0.6 default": 0.129,
+  "novelty in gate": 0.1669,
+  "auto strictness": 0.2347,
+  "gap edges out": 0.1288,
+  "auto strictness + gap edges out": 0.2345
+ },
+ "qualifying": [
+  "v0.6 default",
+  "auto strictness"
+ ],
+ "variant": "auto strictness",
+ "dev_mean_J_with_traces": {
+  "v0.6 default": 0.0965,
+  "novelty in gate": 0.169,
+  "auto strictness": 0.2368,
+  "gap edges out": 0.0963,
+  "auto strictness + gap edges out": 0.2366
+ },
+ "traces": false,
+ "recall@1": {
+  "openrca-bank": {
+   "base": 0.312,
+   "traces": 0.289
+  },
+  "openrca-market-1": {
+   "base": 0.472,
+   "traces": 0.358
+  },
+  "openrca-market-2": {
+   "base": 0.381,
+   "traces": 0.413
+  }
+ }
+}

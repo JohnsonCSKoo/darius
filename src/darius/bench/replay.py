@@ -80,6 +80,15 @@ DERIVED_RANK = {
     "novelty for ranking only": ("novelty off", 2.0),
     "novelty for ranking only + history magnitude (size)": ("novelty off + history magnitude (size)", 2.0),
 }
+# v0.7 (results/v07/dev_protocol.md): self-calibrated strictness (a) and gap-edge windows out (d)
+V06_DEFAULT = {"novelty_gamma": 0.0, "novelty_mode": "gate", "history_magnitude": "size", "gap_edges": "keep"}
+VARIANTS_V07 = {
+    "v0.6 default": V06_DEFAULT,
+    "novelty in gate": {**V06_DEFAULT, "novelty_gamma": 2.0},
+    "auto strictness": {**V06_DEFAULT, "novelty_gamma": 2.0, "novelty_mode": "auto"},
+    "gap edges out": {**V06_DEFAULT, "gap_edges": "skip"},
+    "auto strictness + gap edges out": {**V06_DEFAULT, "novelty_gamma": 2.0, "novelty_mode": "auto", "gap_edges": "skip"},
+}
 VARIANTS = VARIANTS_V06
 PRODUCT = "v0.5 default"
 
@@ -125,7 +134,7 @@ def _summary(res: dict, tau: float) -> dict:
     m = res.get("matches") or []
     dec = float(res.get("best_score", 0.0)) - (VETO_DROP if res.get("vetoed") else 0.0)
     return {"decision": dec, "pass": bool(m) and not res.get("novel", True), "tau": tau,
-            "novelty": res.get("novelty"),
+            "novelty": res.get("novelty"), "mode": res.get("novelty_mode"),
             "top": [x["title"] for x in m], "vetoed": bool(res.get("vetoed")),
             "raw": m[0]["raw_score"] if m else None, "background": res.get("background_score"),
             "nearest_unlabelled": (res.get("unlabelled") or [None])[0]}
@@ -223,7 +232,11 @@ def replay(rec: Recording, out_dir: Path, holdout: str | None = None, cfg: Engin
     def calibrate(now):
         nonlocal last_cal
         samples, kind = eng.calibration_samples(seed=int(now // 3600))
-        row = {"at": now, "sample": kind, "n": len(samples), "labels": stats["labels"], "tau": {}}
+        from ..engine import library_recall
+        r1, n_loo = library_recall(eng.store, base)          # v0.7: novelty_mode "auto" reads it
+        eng.store.library_r1 = r1
+        row = {"at": now, "sample": kind, "n": len(samples), "labels": stats["labels"], "tau": {},
+               "library_r1": r1, "library_r1_incidents": n_loo}
         if len(samples) >= base.calibration_min_samples:
             for n, c in cfgs.items():
                 c.threshold = taus[n]

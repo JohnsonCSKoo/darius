@@ -1,0 +1,7 @@
+
+== test: OpenRCA Telecom
+v0.6 default                      mean J +0.212 |        openrca-telecom: R1 0.773 rp 0.14 new 0.03 J +0.106 | openrca-telecom+traces: R1 0.818 rp 0.36 new 0.05 J +0.318
+novelty in gate                   mean J +0.212 |        openrca-telecom: R1 0.773 rp 0.14 new 0.03 J +0.106 | openrca-telecom+traces: R1 0.818 rp 0.36 new 0.05 J +0.318
+auto strictness                   mean J +0.212 |        openrca-telecom: R1 0.773 rp 0.14 new 0.03 J +0.106 | openrca-telecom+traces: R1 0.818 rp 0.36 new 0.05 J +0.318
+gap edges out                     mean J +0.212 |        openrca-telecom: R1 0.773 rp 0.14 new 0.03 J +0.106 | openrca-telecom+traces: R1 0.818 rp 0.36 new 0.05 J +0.318
+auto strictness + gap edges out   mean J +0.212 |        openrca-telecom: R1 0.773 rp 0.14 new 0.03 J +0.106 | openrca-telecom+traces: R1 0.818 rp 0.36 new 0.05 J +0.318

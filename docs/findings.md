@@ -563,3 +563,189 @@ Measured with `scripts/latency_probe.py` after the replays, with nothing else ru
 2. **Latency.** The history scan is still linear in windows. IVF on merged weeks, or more scan threads.
 3. **Exclude gap-edge windows** from history search and calibration (v0.5 item 4, not done).
 4. **A held-out real system for ranking.** R@1 on host-level metrics has not moved since v0.4.
+
+# v0.7: self-calibrated strictness, trace roles, a held-out system, faster queries
+
+Numbers: [dev scores](../results/v07/dev_scores.txt), [test scores](../results/v07/test_scores.txt), reports in [dev-base](../results/v07/dev-base/report.md), [dev-traces](../results/v07/dev-traces/report.md) and [test](../results/v07/test/report.md). Raw: `replay.json` and `runs/` in each folder.
+
+v0.7 acts on the v0.6 next steps. Every v0.6 recording is now dev, and a system darius had never seen is the test set.
+
+| Split | Recordings | Repeats |
+| --- | --- | --- |
+| dev | GAIA (all 9 weeks, one 62-day replay), OpenRCA Bank, Market cloudbed-1, Market cloudbed-2 | 1254 + 128 + 53 + 63 |
+| test | OpenRCA Telecom (55 components, 3.8 days of data over 51 calendar days, 5 fault types) | 44 |
+
+- The selection rule was written before any v0.7 replay finished: [results/v07/dev_protocol.md](../results/v07/dev_protocol.md). Dev margins under 0.01 are ties, and on a tie the option with fewer changes wins.
+- The choice was recorded in [results/v07/dev_choice.json](../results/v07/dev_choice.json) before Telecom was replayed. Until then only its structure had been looked at ([telecom_structure.md](../results/v07/telecom_structure.md)).
+- Telecom was replayed once, with every variant, with and without trace roles.
+- **Telecom is small.** One repeat moves J by about 0.02. Its result is read as a direction: it agrees with dev if the sign is the same, and disagrees if the sign is opposite by more than one repeat's worth.
+
+Selection score: J as in v0.6, the mean over the four dev recordings.
+
+## What changed
+
+1. **The engine now chooses how strict to be** (`novelty_mode = "auto"`, `novelty_gamma = 2.0`).
+   - At each calibration it measures leave-one-out R@1 over its own incident library (`engine.library_recall`).
+     - It takes up to the 60 most recent incidents that share their type with another incident.
+     - Each one is queried with its own library window, at the point where its alert would fire, with its own incident and its service's ±6 h excluded.
+   - Below 0.7, or with fewer than 5 such incidents, the novelty term goes in the gate (v0.5 behaviour). At or above 0.7, it only orders alerts (v0.6 behaviour).
+   - The 0.7 cut, the 60 incidents and γ = 2.0 were fixed before the replays and not tuned.
+2. **Queries are about twice as fast, with the same results** (see "Query latency").
+
+Considered and not adopted: trace-derived latency and error roles (a tie on dev), leaving gap-edge windows out (a tie), and a longer level-correction window (it would not change the faults it was meant to recover).
+
+## Dev results
+
+Mean J over GAIA, Bank, Market-1 and Market-2:
+
+| Variant | Base recordings | With trace roles (Bank, Market) |
+| --- | --- | --- |
+| v0.6 default | 0.129 | 0.097 |
+| novelty in the gate (v0.5 behaviour) | 0.167 | 0.169 |
+| **auto strictness** | **0.235** | 0.237 |
+| gap edges out | 0.129 | 0.096 |
+| auto strictness + gap edges out | 0.235 | 0.237 |
+
+Per recording, v0.6 default → auto strictness (base recordings):
+
+| | GAIA | Bank | Market-1 | Market-2 |
+| --- | --- | --- | --- | --- |
+| Library LOO R@1 seen at calibration | 0.83–1.0 → rank | 0.22–0.40 → gate | 0.45 → gate | 0.33 → gate |
+| R@1 | 0.970 | 0.312 | 0.472 | 0.381 |
+| Right match and passes τ | 0.879 → 0.875 | 0.141 → 0.109 | 0.321 → 0.151 | 0.238 → 0.063 |
+| New failures passing τ | 0.009 → 0.013 | 0.167 → 0.144 | 0.461 → **0.061** | 0.426 → **0.041** |
+| J | +0.870 → +0.862 | −0.026 → −0.035 | −0.140 → **+0.090** | −0.188 → **+0.022** |
+| Open-set AUROC | 0.986 → 0.989 | 0.624 → 0.611 | 0.714 → 0.715 | 0.636 → 0.705 |
+
+- **Auto strictness picks the setting each system needed in v0.6.** On GAIA the library tells its incidents apart (LOO R@1 0.83–1.0 once it can be measured), so the novelty term stays out of the gate. GAIA loses 0.008 J, all of it in week 1, while the library is still too small to measure and the gate is strict (right-and-pass 0.729 → 0.677). Weeks 2–9 are identical. On Bank and Market (LOO R@1 0.22–0.48) the term goes back in the gate.
+- **The engine's own estimate tracks the replay's R@1.** Bank 0.22–0.40 against 0.31, Market 0.33–0.45 against 0.38–0.47, GAIA 0.83–1.0 against 0.97. It is measured without any labels beyond the ones the operator gave.
+- **On Market the gain comes from strictness, not better matching.** Never-seen failures passing fall from 43–46% to 4–6%, but repeats passing with the right type fall too, to 6–15%. Darius on Market now mostly says "looks new". That is the honest answer when its library cannot tell its incidents apart, but it is not useful matching.
+- On Bank, auto strictness is slightly worse (J −0.009), as the novelty term was in v0.6.
+
+## (b) Trace-derived latency and error roles
+
+The rule, fixed before any replay used it ([traces.py](../src/darius/bench/traces.py)):
+- Per component and 10 s step, the p50, p95 and p99 of span duration over the spans it served in the trailing 60 s.
+- The fraction of non-OK spans goes in error_rate where spans carry a status (Market, Telecom; Bank has none).
+- These values replace the slots on application components only: Bank app servers (8 of 14 components), Market pods (40 of 48 each), and Telecom docker containers (8 of 55).
+
+**A correction to the Phase A report:** Bank's and Market's latency and error slots were not empty before. They held proxies: packets out, disk reads and JVM memory on Bank; network packets, disk I/O and receive errors on Market. Trace roles replace those proxies, so the comparison is traces against proxies, not traces against nothing.
+
+With auto strictness, mean dev J with trace roles is 0.237 against 0.235 without. +0.002 is a tie, so trace roles were not adopted. Per recording:
+
+| With auto strictness | Bank | Market-1 | Market-2 |
+| --- | --- | --- | --- |
+| R@1, proxies → traces | 0.312 → 0.289 | 0.472 → **0.358** | 0.381 → 0.413 |
+| J, proxies → traces | −0.035 → **+0.035** | +0.090 → +0.040 | +0.022 → +0.010 |
+
+The stated aim was R@1 on Bank and Market. It fell on two of three. Span latency at the pod is a different signal from the proxies, not a better one for telling these fault types apart. Most of these faults are host-level (node CPU, disk, memory) or JVM-level, where the proxies sit closer to the cause.
+
+## (c) Bank faults absorbed by level correction
+
+Checked first, before any replay, as the plan asked ([scripts/v07_fault_length.py](../scripts/v07_fault_length.py), [fault_length.json](../results/v07/fault_length.json)).
+- 8 Bank faults reach |z| ≥ 3 under the v0.5 baseline but not with level correction. All 8 are network faults.
+- In every case, the v0.5 |z| ≥ 3 came from memory or disk-fill levels that had already sat at |z| ≥ 3 for over 94% of the hour before the fault. The correction on those roles had been active for 47–96 h before the fault.
+- The fault itself does not show in the mapped metrics. A longer `SHIFT_HOURS` would change none of the 8, so it was not replayed. `SHIFT_HOURS` stays 3.
+- Fault durations can't be measured from these metrics: 60 of 128 faulted components were already at |z| ≥ 3 in the hour before. The 0.94 → 0.88 drop in v0.6 was the correction removing a stale level, not a fault.
+
+## (d) Gap-edge windows
+
+Windows containing a step with no data in any role, after the 3-step carry, are now marked in the store (`edges.json`). With `gap_edges = "skip"` they are left out of history hits and of the calibration sample. On dev this changed nothing that matters:
+- OpenRCA Bank and Market have no such gaps.
+- On GAIA, J moved by −0.001 and background alerts passing by −0.007.
+
+The marking stays (it costs a set of timestamps), and the default stays "keep".
+
+## Test: OpenRCA Telecom (scored once)
+
+**Without trace roles,** every variant gives the same J: +0.106.
+
+| Telecom, base recording | v0.6 default | novelty in gate | auto strictness | gap edges out |
+| --- | --- | --- | --- | --- |
+| R@1 | 0.773 | 0.773 | 0.773 | 0.773 |
+| Right match and passes τ | 0.136 | 0.136 | 0.136 | 0.136 |
+| New failures passing τ | 0.030 | 0.030 | 0.030 | 0.030 |
+| J | +0.106 | +0.106 | +0.106 | +0.106 |
+| Open-set AUROC | 0.834 | 0.831 | **0.730** | 0.835 |
+| Background alerts passing τ | 0 of 26 | 0 of 26 | 0 of 26 | 0 of 26 |
+
+- **Ranking is good on Telecom.** 77% of repeats rank the right type first, well above Bank and Market (31–47%).
+- **The ratio veto rejects almost every repeat.** 37 of 44 repeats are vetoed as "closer to unlabelled normal history than to the best incident", 28 of them with the right top match. The calibration sample is vetoed in the same way, which is why τ sits near −100 (the veto offset) for most of the replay.
+  - The veto has been in the default since v0.4, and none of the v0.7 experiments touch it. That is why every variant ties.
+  - It is worst on CPU faults: 16 of 17 are ranked right, and 16 of 17 are vetoed. Telecom's docker containers carry only two live roles (CPU and memory); the other six slots are constant. A CPU fault on one container is about as close to a normal CPU bump on another container as to the earlier CPU faults. In 33 of the 37 vetoes, the nearest unlabelled window is not near any fault, and it is usually on a different container.
+- **The engine's own LOO estimate sits on the cut** (0.56–0.74 over the last 9 calibrations). Auto strictness switches between gate and rank from one day to the next. That changes nothing at the gate (the veto decides first), but it makes the confidence ordering inconsistent across days, and open-set AUROC drops from 0.834 to 0.730.
+
+**With trace roles:**
+
+Every variant again gives the same J, +0.318, against +0.106 without trace roles.
+
+| Telecom, auto strictness | Base recording | With trace roles |
+| --- | --- | --- |
+| R@1 (DTW-kNN baseline) | 0.773 (0.773) | **0.818** (0.795) |
+| Right match and passes τ | 0.136 | **0.364** |
+| New failures passing τ | 0.030 | 0.045 |
+| J | +0.106 | **+0.318** |
+| Open-set AUROC (v0.6 default) | 0.730 (0.834) | 0.842 (0.852) |
+| Repeats vetoed | 37 of 44 | 26 of 44 |
+
+All of the gain is on CPU faults in the docker containers, the only components the trace rule touches on Telecom:
+- **CPU fault:** right top match 16 → 17 of 17, vetoed 16 → 5, right-and-pass 1 → **12**.
+- **The other four types are unchanged or within one repeat:**
+  - db connection limit: right-and-pass 1 → 0.
+  - network loss, network delay and db close: no change.
+
+On Telecom the containers had six constant slots, so trace latency filled roles that carried nothing. On Bank and Market it replaced live proxies.
+
+## Where test agrees with dev, and where it does not
+
+1. **Trace roles: test disagrees with dev in size, not in sign.**
+   - On dev the gain was +0.002, a tie, so trace roles were not adopted. On Telecom it is +0.212, about nine repeats' worth.
+   - The protocol's rule (opposite sign) does not call this a disagreement, but it should be read as one. On dev, the gain would have had to clear 0.01 to be adopted, and on Telecom the choice it made cost 0.21 J.
+   - The two splits differ in what the slots held. On Bank and Market, trace latency replaced live proxy metrics, and R@1 fell on two of three. On Telecom's containers it filled six dead slots, and the veto stopped rejecting most CPU repeats.
+   - The lesson is about the mapping, not the engine: **use span latency where a component has no live latency signal, and keep live proxies where it has them.** That rule was not tested on dev, so it is a hypothesis for v0.8, not a result.
+2. **Auto strictness: neither confirmed nor refuted.** Every variant gives the same J on Telecom, because the ratio veto decides before the novelty term does. Open-set AUROC, which does not select, is lower with auto strictness (0.730 vs 0.834 without traces, 0.842 vs 0.852 with them). The mode flipped from day to day because the library's R@1 sat on the cut.
+3. **Gap edges out: agrees** (no effect on dev, none on test).
+4. **The v0.6 → v0.7 default on an unseen system: no change in J** (+0.106 both). The gain on dev came from Market-like systems, and Telecom does not behave like Market: it ranks well (R@1 0.77) but vetoes.
+
+## Query latency, measured alone
+
+Measured with [scripts/v07_latency.py](../scripts/v07_latency.py) on an idle machine ([latency.json](../results/v07/latency.json)). The setup: GAIA, 62 days, 1.11 M history windows, 41,951 library windows and 1,481 incidents, with v0.7 defaults.
+
+A profile of the v0.6 code put 66 of 136 ms in scoring the incident library and 45 ms in the flat history view. The RaBitQ scan itself took only about 8 ms. So neither of the two planned changes could help much:
+- **More scan threads:** 1–16 threads gave p99 140–166 ms, with no gain past 2.
+- **IVF over merged weekly segments:** it would only shorten the 8 ms scan.
+
+Three changes remove work without changing the maths instead:
+- **Library chaining:** each window of the library, which is scored in full on every query, is scored once. Before, its neighbours were gathered and de-duplicated about 600k times per query.
+- **Flat-view distances:** computed in one compiled pass over the fp16 factors, bitwise equal to the old numpy expression, without float32 copies of 1.1M-row arrays.
+- **Reranker:** an incident → rows index replaces `np.isin` over an object array.
+
+| GAIA, 62 days | p50 | p99 |
+| --- | --- | --- |
+| v0.6 code, 4 scan threads | 136 ms | 152 ms |
+| v0.7 code, 4 scan threads | **69 ms** | **79 ms** |
+| v0.7 code, 1 / 2 / 8 threads | 85 / 75 / 79 ms | 93 / 80 / 87 ms |
+
+- Every probe query returned the same full result as the v0.6 code.
+- The library score is the same arithmetic per row, but BLAS can round one row's dot product differently depending on its position in the matrix (at most 1 float32 ulp). The old path already varied in the same way with which rows a query gathered.
+- p99 is now under the 100 ms target. `DARIUS_SCAN_THREADS` stays 4.
+
+## What did not help
+
+- **Trace roles on Bank and Market.** R@1 fell on Bank (0.312 → 0.289) and Market-1 (0.472 → 0.358), and rose only on Market-2 (0.381 → 0.413). See (b). On Telecom, where they filled dead slots, they helped a lot (test J +0.212).
+- **Leaving gap-edge windows out.** It had nothing to act on in OpenRCA, and almost nothing on GAIA.
+- **A longer level-correction window for Bank.** The faults it would have recovered do not show in Bank's mapped metrics at all. See (c).
+- **More scan threads, and IVF.** The scan was not where query time went.
+- **Auto strictness on Telecom.** The library's LOO R@1 sat on the 0.7 cut, and the mode flipped from day to day.
+
+## Bugs found and fixed
+
+- **Market trace statuses.** The first version of the trace rule counted the textual statuses "OK" and "Ok" (about 1.2 M spans) as errors. It was caught while checking the aggregates, before any replay used them. The status check is now case-insensitive and has a test, and the caches were rebuilt.
+- **The replay's per-day progress line repeats after a long gap** (the report marker advances one day per batch). Cosmetic: it only affects the log.
+
+## Next
+
+1. **The ratio veto on systems with few live roles.** On Telecom it rejects 37 of 44 repeats without trace roles, and 26 of 44 with them, most of them with the right match. Options: veto against the alert's own service only, or require a margin that scales with the number of live roles. Choose on dev; Telecom is now seen, and is dev from v0.8 on.
+2. **Trace latency only where a component has no live latency signal** (see "Where test agrees", item 1). This is a mapping rule for the loaders and for `ingest/` mapping, tested on dev first.
+3. **Hysteresis on the strictness cut,** so a library at about 0.7 does not flip the mode daily.
+4. **Matching on host-level systems** is still the main open problem. Bank and Market R@1 stay at 0.29–0.47 whatever fills the latency slots. A matcher-only benchmark built for "same fault type, not same shape" ([READ-Bench](https://huggingface.co/datasets/c3aiia3c/read-bench), 12 datasets with published baselines) would test the matcher apart from the gate. It needs a channel-agnostic feature path first, and its licence is non-commercial.

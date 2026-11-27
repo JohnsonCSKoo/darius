@@ -30,6 +30,18 @@ try:                                   # optional compiled scan (pip install num
                 s += lut[j, codes[i, j]]
             out[i] = s
 
+    # No fastmath here: the same float32 rounding as the numpy expression in distance_estimate.
+    @njit(parallel=True, cache=True)
+    def _distance_numba(ip, norm16, ipxo16, lut16, qq, q, out):
+        eps = np.float32(1e-6)
+        two = np.float32(2.0)
+        for i in prange(len(ip)):
+            n = lut16[norm16[i]]
+            x = lut16[ipxo16[i]]
+            if x < eps:
+                x = eps
+            out[i] = (n * n + qq) - ((two * n) * q) * (ip[i] / x)
+
     HAVE_NUMBA = True
     _SCAN_THREADS = None
 except Exception:                      # pragma: no cover - numpy fallback
@@ -54,6 +66,22 @@ def scan_ip(codes: np.ndarray, lut: np.ndarray) -> np.ndarray:
     for a in range(0, len(codes), 16384):
         out[a:a + 16384] = lut[cols, codes[a:a + 16384]].sum(1)
     return out
+
+
+_F16 = np.arange(65536, dtype=np.uint16).view(np.float16).astype(np.float32)   # exact fp16 -> fp32
+
+
+def distance_estimate(ip: np.ndarray, norm: np.ndarray, ipxo: np.ndarray, qn: float) -> np.ndarray:
+    """|x - q|^2 estimates from the scan: n^2 + |q|^2 - 2 n |q| ip / max(ipxo, 1e-6), with the
+    fp16 factors widened on the fly (v0.7: one pass, no float32 copies of 1M-row arrays)."""
+    if HAVE_NUMBA and norm.dtype == np.float16 and ipxo.dtype == np.float16 and len(ip):
+        out = np.empty(len(ip), np.float32)
+        _distance_numba(np.ascontiguousarray(ip, np.float32), np.ascontiguousarray(norm).view(np.uint16),
+                        np.ascontiguousarray(ipxo).view(np.uint16), _F16, np.float32(qn * qn), np.float32(qn), out)
+        return out
+    n = norm.astype(np.float32)
+    est = ip / np.maximum(ipxo.astype(np.float32), 1e-6)
+    return n * n + qn * qn - 2 * n * qn * est
 
 
 def query_lut(qp: np.ndarray, dim: int) -> np.ndarray:

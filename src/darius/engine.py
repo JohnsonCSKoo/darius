@@ -48,6 +48,7 @@ class _ServiceState:
         self.z = deque(maxlen=WINDOW_STEPS)
         self.log_steps = deque(maxlen=WINDOW_STEPS)
         self.recent: deque[QueryWindow] = deque(maxlen=8)
+        self.dark = deque(maxlen=WINDOW_STEPS)       # step had no data in any role (v0.7 gap edges)
 
 
 class Engine:
@@ -67,6 +68,7 @@ class Engine:
         if self.cfg.auto_threshold and cal.exists():
             self.calibration = json.loads(cal.read_text())
             self.cfg.threshold = float(self.calibration["threshold"])
+            self.store.library_r1 = self.calibration.get("library_r1")
 
     # ---------------------------------------------------------------- state io
     def _load_log_state(self):
@@ -171,6 +173,7 @@ class Engine:
         carry = (~has) & (st.stale <= 3)
         vals[carry] = st.last[carry]
         st.last = np.where(has, vals, st.last)
+        st.dark.append(not np.isfinite(vals).any())
         zt = st.baseline.z(st.step, vals)
         st.z.append(zt)
         self.store.add_z(service, st.step, zt)
@@ -185,7 +188,7 @@ class Engine:
             l = self.logvec.vector(counts)
             from .rerank import window_size
             size = float(window_size(zwin))
-            self.store.add_window(service, st.step, m, l, peak, size)
+            self.store.add_window(service, st.step, m, l, peak, size, edge=any(st.dark))
             st.recent.appendleft(QueryWindow(st.step, m, l, z=zwin.astype(np.float32), size=size))
         day = st.step // DAY_S
         if self._last_day is not None and day > self._last_day:
@@ -287,13 +290,18 @@ class Engine:
             return self.calibration
         try:
             samples, kind = self.calibration_samples(seed)
+            r1 = n_loo = None
+            if self.cfg.novelty_mode == "auto":
+                r1, n_loo = library_recall(self.store, self.cfg)
+                self.store.library_r1 = r1
             scores = calibration_decisions(self.store, samples, self.cfg)
             if len(scores) < self.cfg.calibration_min_samples:
                 return {**self.calibration, "skipped": f"only {len(scores)} normal samples scored"}
             tau = float(np.quantile(scores, self.cfg.calibration_quantile))
             self.calibration = {"threshold": tau, "source": "self-calibrated", "sample": kind, "samples": len(scores),
                                 "quantile": self.cfg.calibration_quantile, "incidents": len(self.store.incidents),
-                                "normal_score_median": float(np.median(scores)), "at": int(time.time())}
+                                "normal_score_median": float(np.median(scores)), "at": int(time.time()),
+                                "library_r1": r1, "library_r1_incidents": n_loo}
             self.cfg.threshold = tau
             (self.root / "calibration.json").write_text(json.dumps(self.calibration, indent=1))
             return self.calibration
@@ -308,10 +316,57 @@ def calibration_decisions(store, samples, cfg: EngineConfig) -> list[float]:
     terms) with tau, so tau must be a quantile of decisions; a vetoed sample counts as
     far below any threshold."""
     from .rerank import VETO_DROP
+    skip = getattr(cfg, "gap_edges", "keep") == "skip"
+    edges = getattr(store, "edges", {}) or {}
     out = []
     for svc, wins in samples:
+        if skip and any(int(w.ts) in edges.get(svc, ()) for w in wins):
+            continue
         t = wins[0].ts
         res = find_matches(store, svc, wins, cfg, exclude=(svc, t - 6 * 3600, t + 6 * 3600))
         if res["matches"]:
             out.append(res["best_score"] - (VETO_DROP if res["vetoed"] else 0.0))
     return out
+
+
+LOO_MIN_INCIDENTS = 5
+LOO_ALERT_S = 240          # the replay's alert delay: query each incident where its alert would fire
+
+
+def library_recall(store, cfg: EngineConfig, n: int | None = None) -> tuple[float | None, int]:
+    """v0.7: leave-one-out R@1 over the incident library -> (R@1 or None, incidents used).
+
+    The `n` most recent incidents that share their title with at least one other incident
+    are each queried with their own library windows nearest start + LOO_ALERT_S, with their
+    service's +-6 h excluded (as calibration does), and count as a hit when the top match
+    has the same title. novelty_mode "auto" uses it: a library that cannot tell its own
+    incidents apart gets the strict gate."""
+    from dataclasses import replace
+    from .rerank import window_size
+    n = n or cfg.loo_incidents
+    with store.lock:
+        incs = list(store.incidents.values())
+        lib = store.library
+    titles = Counter(i.title for i in incs)
+    cand = sorted((i for i in incs if titles[i.title] >= 2), key=lambda i: i.start)[-n:]
+    if len(cand) < LOO_MIN_INCIDENTS or not len(lib):
+        return None, len(cand)
+    c = replace(cfg, novelty_gamma=0.0, novelty_mode="gate", extra=dict(cfg.extra))
+    lib_inc = np.asarray(lib.incident, dtype=object)
+    hit = used = 0
+    for inc in cand:
+        rows = np.flatnonzero(lib_inc == inc.id)
+        if not len(rows):
+            continue
+        rows = rows[np.argsort(lib.ts[rows], kind="stable")]
+        i = min(int(np.searchsorted(lib.ts[rows], inc.start + LOO_ALERT_S)), len(rows) - 1)
+        pick = rows[max(0, i - 2):i + 1][::-1]               # newest first
+        m, l = lib.vectors(pick)
+        wins = [QueryWindow(int(lib.ts[r]), m[k], l[k]) for k, r in enumerate(pick)]
+        if lib.zwin is not None:
+            wins[0].z = np.asarray(lib.zwin[pick[0]], np.float32)
+            wins[0].size = float(window_size(wins[0].z))
+        res = find_matches(store, inc.service, wins, c, exclude=(inc.service, inc.start - 6 * 3600, inc.end + 6 * 3600))
+        used += 1
+        hit += bool(res["matches"]) and res["matches"][0]["title"] == inc.title
+    return (hit / used if used >= LOO_MIN_INCIDENTS else None), used

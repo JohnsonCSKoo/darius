@@ -25,6 +25,11 @@ OpenRCA (https://github.com/microsoft/OpenRCA), Bank system (from AIOps Challeng
   10 recorded days between 2021-03-04 and 03-25, 14 components, 136 labelled faults of 8
   types. record.csv gives only the fault start; faults are taken to last 10 minutes.
   Market cloudbed-1/-2 (AIOps Challenge 2022): 2 days each, pods and nodes.
+  Telecom (AIOps Challenge 2020, v0.7 test set): 15 recorded days in 2020-04/05, 55
+  components of four kinds (docker containers, os hosts, db instances, redis), 51 labelled
+  faults of 5 types. No logs. Each component kind has its own slot mapping (TELECOM_SLOTS),
+  set from KPI names and from which KPIs vary or are cumulative on a normal day, before any
+  fault window was looked at.
 """
 
 from __future__ import annotations
@@ -342,8 +347,13 @@ def load_or_build(kind: str, root: Path, cache: Path) -> GridRecording:
     cache = Path(cache)
     if (cache / "meta.json").exists():
         return GridRecording.load(cache)
+    if kind.endswith("+traces"):
+        from .traces import with_traces
+        return with_traces(kind[: -len("+traces")], root, cache.parent)
     if kind.startswith("openrca-market"):
         return build_market(root, cache, kind[-1])
+    if kind == "openrca-telecom":
+        return build_telecom(root, cache)
     return {"gaia": build_gaia, "openrca-bank": build_bank}[kind](root, cache)
 
 
@@ -425,6 +435,88 @@ def build_market(root: Path, cache: Path, bed: str) -> GridRecording:
                  "days": [d.name for d in days], "log_lines_read": n,
                  "log_lines_kept": sum(len(v[1]) for v in rec.logs.values()),
                  "service_level_faults_alert_on": "<service>-0",
+                 "faults_dropped_unknown_component": len(faults) - len(rec.faults)}
+    rec.save(cache)
+    return rec
+
+
+# ------------------------------------------------------------------ OpenRCA Telecom
+# kind (cmdb_id prefix) -> metric file, {role: (kpi, counter)}. Counters (cumulative in the
+# source) become per-second rates.
+TELECOM_SLOTS = {
+    "docker": ("metric_container.csv", {
+        "cpu": ("container_cpu_used", False), "mem": ("container_mem_used", False),
+        "rps": ("container_session_used", False), "p50": ("container_thread_running", False),
+        "p95": ("container_thread_used_pct", False), "p99": ("container_fgct", False),
+        "error_rate": ("container_fgc", False), "saturation": ("container_thread_total", False)}),
+    "os": ("metric_node.csv", {
+        "cpu": ("CPU_util_pct", False), "mem": ("Memory_used_pct", False),
+        "rps": ("Incoming_network_traffic", False), "p50": ("Outgoing_network_traffic", False),
+        "p95": ("Disk_io_util", False), "p99": ("ICMP_ping", False),
+        "error_rate": ("Received_errors_packets", False), "saturation": ("Processor_load_1_min", False)}),
+    "db": ("metric_service.csv", {
+        "cpu": ("CPU_free_pct", False), "mem": ("MEM_Used_Pct", False),
+        "rps": ("Call_Per_Sec", False), "p50": ("Sess_Active", False),
+        "p95": ("DbTime", False), "p99": ("tnsping_result_time", False),
+        "error_rate": ("On_Off_State", False), "saturation": ("Session_pct", False)}),
+    "redis": ("metric_middleware.csv", {
+        "cpu": ("used_cpu_sys", False), "mem": ("used_memory", False),
+        "rps": ("instantaneous_ops_per_sec", False), "p50": ("connected_clients", False),
+        "p95": ("instantaneous_input_kbps", False), "p99": ("instantaneous_output_kbps", False),
+        "error_rate": ("rejected_connections", True), "saturation": ("total_connections_received", True)}),
+}
+TELECOM_HOLD_S = 180
+
+
+def _telecom_kind(cmdb: str) -> str:
+    return re.sub(r"_\d+$", "", cmdb)
+
+
+def build_telecom(root: Path, cache: Path) -> GridRecording:
+    root = Path(root) / "Telecom"
+    days = sorted((root / "telemetry").glob("20*"))
+    t0 = int(dt.datetime.strptime(days[0].name, "%Y_%m_%d").replace(tzinfo=UTC8).timestamp())
+    t1 = int(dt.datetime.strptime(days[-1].name, "%Y_%m_%d").replace(tzinfo=UTC8).timestamp()) + 86400
+    steps = (t1 - t0) // STEP_S
+    want = {fn: {kpi: (role, ctr) for role, (kpi, ctr) in slots.items()} for kind, (fn, slots) in TELECOM_SLOTS.items()}
+    acc: dict = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))   # comp -> role -> ts -> [v]
+    counters = {(kind, role) for kind, (_, slots) in TELECOM_SLOTS.items() for role, (_, c) in slots.items() if c}
+    for d in days:
+        for fn, kpis in want.items():
+            f = d / "metric" / fn
+            if not f.exists():
+                continue
+            with open(f, encoding="utf-8", newline="") as fh:
+                rd = csv.reader(fh)
+                head = next(rd)
+                ni, ti, vi, ci = (head.index(x) for x in ("name", "timestamp", "value", "cmdb_id"))
+                for row in rd:
+                    hit = kpis.get(row[ni])
+                    if hit is None:
+                        continue
+                    comp = row[ci]
+                    if TELECOM_SLOTS.get(_telecom_kind(comp), ("",))[0] != fn:
+                        continue
+                    try:
+                        acc[comp][hit[0]][float(row[ti]) / 1000.0].append(float(row[vi]))
+                    except ValueError:
+                        pass
+        log(f"  [telecom] metrics {d.name}")
+    comps = sorted(acc)
+    faults = _openrca_faults(root / "record.csv", "TEL")
+    rec = GridRecording("openrca-telecom", t0, steps, comps, [f for f in faults if f.service in comps])
+    for c in comps:
+        g = np.full((steps, N_ROLES), np.nan, np.float32)
+        for role, by_t in acc[c].items():
+            t = np.fromiter(by_t.keys(), float)
+            v = np.array([np.mean(x) for x in by_t.values()])      # several series per KPI: mean
+            g[:, R[role]] = to_grid(t, v, t0, steps, TELECOM_HOLD_S, (_telecom_kind(c), role) in counters)
+        rec.grid[c] = g
+    rec.logs = {}
+    rec.notes = {"slots": {k: {"file": fn, **{r: kc[0] + (" (rate)" if kc[1] else "") for r, kc in sl.items()}}
+                           for k, (fn, sl) in TELECOM_SLOTS.items()},
+                 "hold_s": TELECOM_HOLD_S, "fault_duration_s": OPENRCA_FAULT_S, "days": [d.name for d in days],
+                 "logs": "none in the dataset",
                  "faults_dropped_unknown_component": len(faults) - len(rec.faults)}
     rec.save(cache)
     return rec

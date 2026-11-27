@@ -131,6 +131,10 @@ class Store:
         self.library = ExactSegment([], np.zeros((0, METRIC_DIM)), np.zeros((0, LOG_DIM)), [], services=[], incident=[],
                                     zwin=np.zeros((0, WINDOW_STEPS, N_ROLES)), mnorm=np.zeros(0))
         self._view: FlatView | None = None
+        # v0.7: window end ts per service for windows at a data-gap edge (gap_edges = "skip"),
+        # and the library's leave-one-out R@1 from the last calibration (novelty_mode "auto")
+        self.edges: dict[str, set[int]] = defaultdict(set)
+        self.library_r1: float | None = None
         # Per-step z-scores (fp16, 16 B per 10 s step): the incident library needs raw
         # z windows for the reranker, and compressed segments cannot reproduce them.
         (self.root / "zseries").mkdir(parents=True, exist_ok=True)
@@ -160,6 +164,10 @@ class Store:
             mn = z["mnorm"] if "mnorm" in z.files else np.zeros(n, np.float16)
             self.library = ExactSegment(z["ts"], z["M"], z["L"], z["peak"], services=z["services"],
                                         incident=z["incident"], zwin=zw, mnorm=mn)
+        ef = self.root / "edges.json"
+        if ef.exists():
+            for svc, ts in json.loads(ef.read_text()).items():
+                self.edges[svc] = set(ts)
         for f in (self.root / "hot").glob("z_*.npy"):
             svc, day = f.stem[2:].rsplit("_", 1)
             self.zhot[svc][int(day)] = np.load(f)
@@ -182,6 +190,7 @@ class Store:
                      zwin=lib.zwin, mnorm=lib.mnorm)
             if not hot:
                 return
+            (self.root / "edges.json").write_text(json.dumps({s: sorted(v) for s, v in self.edges.items() if v}))
             for svc, h in self.hot.items():
                 f = self.root / "hot" / f"{svc}.npz"
                 if len(h):
@@ -196,11 +205,14 @@ class Store:
 
     # ---------------------------------------------------------------- writes
     def add_window(self, service: str, ts: int, m: np.ndarray, l: np.ndarray, peak: float,
-                   size: float = float("nan")):
+                   size: float = float("nan"), edge: bool = False):
         """size: the window's pre-normalisation metric norm (rerank.window_size), for the
-        magnitude term against history (v0.6)."""
+        magnitude term against history (v0.6). edge: the window holds a step with no data
+        in any role (v0.7, gap_edges)."""
         with self.lock:
             self.hot[service].add(ts, m, l, peak, size)
+            if edge:
+                self.edges[service].add(int(ts))
 
     # ---------------------------------------------------------------- z-score series
     def add_z(self, service: str, step_ts: int, z: np.ndarray):

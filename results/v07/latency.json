@@ -1,0 +1,89 @@
+{
+ "note": "Measured alone on an idle machine with scripts/v07_latency.py: GAIA 62 days ingested (baseline shift, v0.7 defaults), every fault labelled, 10 services x 20 rounds per setting, full find_matches results compared with ref.json written by the code before the change.",
+ "store": {
+  "segment_windows": 1113325,
+  "segments": 214,
+  "hot_windows": 19198,
+  "library_windows": 41951,
+  "incidents": 1481,
+  "library_r1": 1.0,
+  "novelty_mode": "auto -> rank"
+ },
+ "before": {
+  "profile_ms_per_query": {
+   "total": 136,
+   "score_library (library chain)": 66,
+   "flat view estimate+top": 45,
+   "of which RaBitQ scan": 8,
+   "rerank isin": 7
+  },
+  "scan_threads": {
+   "1": [
+    142.0,
+    150.4
+   ],
+   "2": [
+    131.5,
+    139.7
+   ],
+   "4": [
+    129.8,
+    147.3
+   ],
+   "6": [
+    138.2,
+    151.2
+   ],
+   "8": [
+    144.5,
+    154.8
+   ],
+   "12": [
+    151.0,
+    159.1
+   ],
+   "16": [
+    151.9,
+    166.2
+   ]
+  },
+  "ref_run_4_threads": [
+   135.7,
+   151.9
+  ],
+  "columns": "p50_ms, p99_ms"
+ },
+ "changes": [
+  "chain(): when the hits cover at least half of an in-RAM segment (the incident library, scored in full on every query), score every row once instead of gathering vectors and de-duplicating neighbours",
+  "FlatView estimate: one compiled pass over the fp16 norm/ipxo factors (rabitq.distance_estimate), bitwise equal to the numpy expression, no float32 copies of 1.1M-row arrays",
+  "rerank_distances: a per-library incident -> rows index instead of np.isin over an object array"
+ ],
+ "after": {
+  "scan_threads": {
+   "1": [
+    85.3,
+    93.0
+   ],
+   "2": [
+    75.3,
+    79.6
+   ],
+   "4": [
+    69.4,
+    78.9
+   ],
+   "8": [
+    78.7,
+    86.8
+   ]
+  },
+  "columns": "p50_ms, p99_ms",
+  "identical_to_ref": true
+ },
+ "exactness": "Full query results identical to the reference on every probe query. The library chain is the same arithmetic per row; BLAS can round one row's dot product differently by its offset in the matrix (<= 1 float32 ulp), as the gathered path already did depending on which rows a query gathered.",
+ "not_done": {
+  "more scan threads": "no help: the scan is ~8 ms of 136 and memory-bound; 8-16 threads are slower",
+  "IVF on merged weekly segments": "not needed: p99 79 ms < 100 ms target with exact search, and the scan it would shorten is ~6% of query time"
+ },
+ "decision": "adopt the three exact changes; DARIUS_SCAN_THREADS stays 4"
+}

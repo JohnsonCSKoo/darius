@@ -1,0 +1,194 @@
+{
+ "openrca-bank": {
+  "kind": "openrca-bank",
+  "faults": 136,
+  "reach_z3_v05": 128,
+  "reach_z3_shift": 120,
+  "lasts_min_quantiles": {
+   "10": 57.30000000000002,
+   "25": 233.25,
+   "50": 837.0,
+   "75": 1654.0416666666667,
+   "90": 2205.1166666666663
+  },
+  "lasts_over_60_min": 115,
+  "lasts_over_180_min": 101,
+  "pre_hour_hot": 60,
+  "lost_with_shift": [
+   {
+    "id": "BANK-0013",
+    "kind": "network latency",
+    "service": "apache02",
+    "peak_v05": 3.265306234359741,
+    "peak_shift": 0.6746327877044678,
+    "lasts_min": 241.0,
+    "pre_hour_hot": true
+   },
+   {
+    "id": "BANK-0015",
+    "kind": "network packet loss",
+    "service": "apache02",
+    "peak_v05": 3.0188679695129395,
+    "peak_shift": 2.023329496383667,
+    "lasts_min": 107.0,
+    "pre_hour_hot": true
+   },
+   {
+    "id": "BANK-0022",
+    "kind": "network latency",
+    "service": "Tomcat02",
+    "peak_v05": 7.422680377960205,
+    "peak_shift": 2.6216630935668945,
+    "lasts_min": 886.0,
+    "pre_hour_hot": true
+   },
+   {
+    "id": "BANK-0023",
+    "kind": "network packet loss",
+    "service": "apache01",
+    "peak_v05": 8.0,
+    "peak_shift": 1.6639155149459839,
+    "lasts_min": 155.0,
+    "pre_hour_hot": true
+   },
+   {
+    "id": "BANK-0024",
+    "kind": "network latency",
+    "service": "apache01",
+    "peak_v05": 8.0,
+    "peak_shift": 0.9963924884796143,
+    "lasts_min": 113.0,
+    "pre_hour_hot": true
+   },
+   {
+    "id": "BANK-0030",
+    "kind": "network packet loss",
+    "service": "Tomcat03",
+    "peak_v05": 4.16654634475708,
+    "peak_shift": 2.550145387649536,
+    "lasts_min": 307.1666666666667,
+    "pre_hour_hot": true
+   },
+   {
+    "id": "BANK-0036",
+    "kind": "network packet loss",
+    "service": "Tomcat03",
+    "peak_v05": 8.0,
+    "peak_shift": 1.8358319997787476,
+    "lasts_min": 89.16666666666667,
+    "pre_hour_hot": true
+   },
+   {
+    "id": "BANK-0037",
+    "kind": "network packet loss",
+    "service": "apache02",
+    "peak_v05": 8.0,
+    "peak_shift": 2.4260923862457275,
+    "lasts_min": 30.166666666666668,
+    "pre_hour_hot": true
+   }
+  ],
+  "lost_with_shift_lasts_min": [
+   30.166666666666668,
+   89.16666666666667,
+   107.0,
+   113.0,
+   155.0,
+   241.0,
+   307.1666666666667,
+   886.0
+  ],
+  "per_kind_median_lasts_min": {
+   "JVM Out of Memory (OOM) Heap": 372.1666666666667,
+   "high CPU usage": 812.0,
+   "high JVM CPU load": 4498.166666666667,
+   "high disk I/O read usage": 1024.0,
+   "high disk space usage": 1959.0,
+   "high memory usage": 756.5833333333333,
+   "network latency": 886.0,
+   "network packet loss": 654.6666666666666
+  }
+ },
+ "openrca-market-1": {
+  "kind": "openrca-market-1",
+  "faults": 70,
+  "reach_z3_v05": 68,
+  "reach_z3_shift": 67,
+  "lasts_min_quantiles": {
+   "10": 13.133333333333335,
+   "25": 101.70833333333333,
+   "50": 448.0,
+   "75": 897.0833333333333,
+   "90": 1342.7
+  },
+  "lasts_over_60_min": 55,
+  "lasts_over_180_min": 42,
+  "pre_hour_hot": 6,
+  "lost_with_shift": [
+   {
+    "id": "MKT1-0039",
+    "kind": "container network packet retransmission",
+    "service": "cartservice-0",
+    "peak_v05": 5.022647380828857,
+    "peak_shift": 2.5,
+    "lasts_min": 447.3333333333333,
+    "pre_hour_hot": true
+   }
+  ],
+  "lost_with_shift_lasts_min": [
+   447.3333333333333
+  ],
+  "per_kind_median_lasts_min": {
+   "container CPU load": 340.6666666666667,
+   "container memory load": 739.5,
+   "container network latency": 118.83333333333333,
+   "container network packet corruption": 171.33333333333334,
+   "container network packet retransmission": 447.3333333333333,
+   "container packet loss": 33.08333333333333,
+   "container process termination": 64.75,
+   "container read I/O load": 357.3333333333333,
+   "container write I/O load": 583.1666666666666,
+   "node CPU load": 896.3333333333334,
+   "node CPU spike": 57.166666666666664,
+   "node disk read I/O consumption": 945.1666666666666,
+   "node disk space consumption": 438.3333333333333,
+   "node disk write I/O consumption": 1220.8333333333333,
+   "node memory consumption": 795.1666666666666
+  }
+ },
+ "openrca-market-2": {
+  "kind": "openrca-market-2",
+  "faults": 78,
+  "reach_z3_v05": 77,
+  "reach_z3_shift": 77,
+  "lasts_min_quantiles": {
+   "10": 36.06666666666666,
+   "25": 117.83333333333333,
+   "50": 228.83333333333334,
+   "75": 942.1666666666666,
+   "90": 1450.566666666667
+  },
+  "lasts_over_60_min": 62,
+  "lasts_over_180_min": 44,
+  "pre_hour_hot": 14,
+  "lost_with_shift": [],
+  "lost_with_shift_lasts_min": [],
+  "per_kind_median_lasts_min": {
+   "container CPU load": 81.66666666666666,
+   "container memory load": 394.83333333333337,
+   "container network latency": 183.41666666666669,
+   "container network packet corruption": 202.33333333333334,
+   "container network packet retransmission": 74.33333333333333,
+   "container packet loss": 473.08333333333337,
+   "container process termination": 520.3333333333334,
+   "container read I/O load": 146.16666666666666,
+   "container write I/O load": 659.5833333333334,
+   "node CPU load": 837.6666666666666,
+   "node CPU spike": 131.83333333333334,
+   "node disk read I/O consumption": 1318.8333333333335,
+   "node disk space consumption": 433.1666666666667,
+   "node disk write I/O consumption": 1477.6666666666667,
+   "node memory consumption": 167.0
+  }
+ }
+}

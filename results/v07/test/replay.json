@@ -1,0 +1,2626 @@
+{
+ "openrca-telecom": {
+  "scores": {
+   "v0.6 default": {
+    "no_signal_excluded": 1,
+    "repeats": 44,
+    "recall@1": 0.7727272727272727,
+    "recall@3": 0.8636363636363636,
+    "repeat_pass": 0.1590909090909091,
+    "repeat_correct_and_pass": 0.13636363636363635,
+    "new": 66,
+    "new_pass": 0.030303030303030304,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 26,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.8340220385674931,
+    "per_kind": {
+     "CPU fault": {
+      "n": 17,
+      "recall@1": 0.9411764705882353,
+      "pass": 0.058823529411764705
+     },
+     "db close": {
+      "n": 3,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.3333333333333333
+     },
+     "db connection limit": {
+      "n": 6,
+      "recall@1": 0.8333333333333334,
+      "pass": 0.16666666666666666
+     },
+     "network delay": {
+      "n": 12,
+      "recall@1": 0.75,
+      "pass": 0.25
+     },
+     "network loss": {
+      "n": 6,
+      "recall@1": 0.5,
+      "pass": 0.16666666666666666
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 3,
+      "correct_and_pass": 0.0,
+      "background_pass": null
+     },
+     {
+      "week": 2,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": 0.0
+     },
+     {
+      "week": 3,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 4,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 5,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 6,
+      "repeats": 1,
+      "correct_and_pass": 0.0,
+      "background_pass": 0.0
+     },
+     {
+      "week": 7,
+      "repeats": 31,
+      "correct_and_pass": 0.0967741935483871,
+      "background_pass": 0.0
+     },
+     {
+      "week": 8,
+      "repeats": 9,
+      "correct_and_pass": 0.3333333333333333,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "novelty in gate": {
+    "no_signal_excluded": 1,
+    "repeats": 44,
+    "recall@1": 0.7727272727272727,
+    "recall@3": 0.8636363636363636,
+    "repeat_pass": 0.1590909090909091,
+    "repeat_correct_and_pass": 0.13636363636363635,
+    "new": 66,
+    "new_pass": 0.030303030303030304,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 26,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.8307506887052342,
+    "per_kind": {
+     "CPU fault": {
+      "n": 17,
+      "recall@1": 0.9411764705882353,
+      "pass": 0.058823529411764705
+     },
+     "db close": {
+      "n": 3,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.3333333333333333
+     },
+     "db connection limit": {
+      "n": 6,
+      "recall@1": 0.8333333333333334,
+      "pass": 0.16666666666666666
+     },
+     "network delay": {
+      "n": 12,
+      "recall@1": 0.75,
+      "pass": 0.25
+     },
+     "network loss": {
+      "n": 6,
+      "recall@1": 0.5,
+      "pass": 0.16666666666666666
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 3,
+      "correct_and_pass": 0.0,
+      "background_pass": null
+     },
+     {
+      "week": 2,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": 0.0
+     },
+     {
+      "week": 3,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 4,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 5,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 6,
+      "repeats": 1,
+      "correct_and_pass": 0.0,
+      "background_pass": 0.0
+     },
+     {
+      "week": 7,
+      "repeats": 31,
+      "correct_and_pass": 0.0967741935483871,
+      "background_pass": 0.0
+     },
+     {
+      "week": 8,
+      "repeats": 9,
+      "correct_and_pass": 0.3333333333333333,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "auto strictness": {
+    "no_signal_excluded": 1,
+    "repeats": 44,
+    "recall@1": 0.7727272727272727,
+    "recall@3": 0.8636363636363636,
+    "repeat_pass": 0.1590909090909091,
+    "repeat_correct_and_pass": 0.13636363636363635,
+    "new": 66,
+    "new_pass": 0.030303030303030304,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 26,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.7295110192837465,
+    "per_kind": {
+     "CPU fault": {
+      "n": 17,
+      "recall@1": 0.9411764705882353,
+      "pass": 0.058823529411764705
+     },
+     "db close": {
+      "n": 3,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.3333333333333333
+     },
+     "db connection limit": {
+      "n": 6,
+      "recall@1": 0.8333333333333334,
+      "pass": 0.16666666666666666
+     },
+     "network delay": {
+      "n": 12,
+      "recall@1": 0.75,
+      "pass": 0.25
+     },
+     "network loss": {
+      "n": 6,
+      "recall@1": 0.5,
+      "pass": 0.16666666666666666
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 3,
+      "correct_and_pass": 0.0,
+      "background_pass": null
+     },
+     {
+      "week": 2,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": 0.0
+     },
+     {
+      "week": 3,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 4,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 5,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 6,
+      "repeats": 1,
+      "correct_and_pass": 0.0,
+      "background_pass": 0.0
+     },
+     {
+      "week": 7,
+      "repeats": 31,
+      "correct_and_pass": 0.0967741935483871,
+      "background_pass": 0.0
+     },
+     {
+      "week": 8,
+      "repeats": 9,
+      "correct_and_pass": 0.3333333333333333,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "gap edges out": {
+    "no_signal_excluded": 1,
+    "repeats": 44,
+    "recall@1": 0.7727272727272727,
+    "recall@3": 0.8636363636363636,
+    "repeat_pass": 0.1590909090909091,
+    "repeat_correct_and_pass": 0.13636363636363635,
+    "new": 66,
+    "new_pass": 0.030303030303030304,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 26,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.8350550964187328,
+    "per_kind": {
+     "CPU fault": {
+      "n": 17,
+      "recall@1": 0.9411764705882353,
+      "pass": 0.058823529411764705
+     },
+     "db close": {
+      "n": 3,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.3333333333333333
+     },
+     "db connection limit": {
+      "n": 6,
+      "recall@1": 0.8333333333333334,
+      "pass": 0.16666666666666666
+     },
+     "network delay": {
+      "n": 12,
+      "recall@1": 0.75,
+      "pass": 0.25
+     },
+     "network loss": {
+      "n": 6,
+      "recall@1": 0.5,
+      "pass": 0.16666666666666666
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 3,
+      "correct_and_pass": 0.0,
+      "background_pass": null
+     },
+     {
+      "week": 2,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": 0.0
+     },
+     {
+      "week": 3,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 4,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 5,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 6,
+      "repeats": 1,
+      "correct_and_pass": 0.0,
+      "background_pass": 0.0
+     },
+     {
+      "week": 7,
+      "repeats": 31,
+      "correct_and_pass": 0.0967741935483871,
+      "background_pass": 0.0
+     },
+     {
+      "week": 8,
+      "repeats": 9,
+      "correct_and_pass": 0.3333333333333333,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "auto strictness + gap edges out": {
+    "no_signal_excluded": 1,
+    "repeats": 44,
+    "recall@1": 0.7727272727272727,
+    "recall@3": 0.8636363636363636,
+    "repeat_pass": 0.1590909090909091,
+    "repeat_correct_and_pass": 0.13636363636363635,
+    "new": 66,
+    "new_pass": 0.030303030303030304,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 26,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.7295110192837465,
+    "per_kind": {
+     "CPU fault": {
+      "n": 17,
+      "recall@1": 0.9411764705882353,
+      "pass": 0.058823529411764705
+     },
+     "db close": {
+      "n": 3,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.3333333333333333
+     },
+     "db connection limit": {
+      "n": 6,
+      "recall@1": 0.8333333333333334,
+      "pass": 0.16666666666666666
+     },
+     "network delay": {
+      "n": 12,
+      "recall@1": 0.75,
+      "pass": 0.25
+     },
+     "network loss": {
+      "n": 6,
+      "recall@1": 0.5,
+      "pass": 0.16666666666666666
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 3,
+      "correct_and_pass": 0.0,
+      "background_pass": null
+     },
+     {
+      "week": 2,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": 0.0
+     },
+     {
+      "week": 3,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 4,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 5,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 6,
+      "repeats": 1,
+      "correct_and_pass": 0.0,
+      "background_pass": 0.0
+     },
+     {
+      "week": 7,
+      "repeats": 31,
+      "correct_and_pass": 0.0967741935483871,
+      "background_pass": 0.0
+     },
+     {
+      "week": 8,
+      "repeats": 9,
+      "correct_and_pass": 0.3333333333333333,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "DTW-kNN": {
+    "no_signal_excluded": 1,
+    "repeats": 44,
+    "recall@1": 0.7727272727272727,
+    "recall@3": 0.7727272727272727
+   }
+  },
+  "span_days": null,
+  "baseline": "shift",
+  "runs": [
+   {
+    "holdout": null,
+    "days": 51.0,
+    "wall_s": 14399.928990125656,
+    "stats": {
+     "labels": 51,
+     "background_skipped": 382,
+     "samples": 1732739,
+     "lines": 0,
+     "no_data": {
+      "repeat": 2
+     }
+    },
+    "store": {
+     "services": [
+      "db_001",
+      "db_002",
+      "db_003",
+      "db_004",
+      "db_005",
+      "db_006",
+      "db_007",
+      "db_008",
+      "db_009",
+      "db_010",
+      "db_011",
+      "db_012",
+      "db_013",
+      "docker_001",
+      "docker_002",
+      "docker_003",
+      "docker_004",
+      "docker_005",
+      "docker_006",
+      "docker_007",
+      "docker_008",
+      "os_001",
+      "os_002",
+      "os_003",
+      "os_004",
+      "os_005",
+      "os_006",
+      "os_007",
+      "os_008",
+      "os_009",
+      "os_010",
+      "os_011",
+      "os_012",
+      "os_013",
+      "os_014",
+      "os_015",
+      "os_016",
+      "os_017",
+      "os_018",
+      "os_019",
+      "os_020",
+      "os_021",
+      "os_022",
+      "redis_001",
+      "redis_002",
+      "redis_003",
+      "redis_004",
+      "redis_005",
+      "redis_006",
+      "redis_007",
+      "redis_008",
+      "redis_009",
+      "redis_010",
+      "redis_011",
+      "redis_012"
+     ],
+     "hot_windows": 96249,
+     "segment_windows": 3541506,
+     "segments": 1094,
+     "segment_ram_bytes": 214205752,
+     "segment_ram_bytes_per_window": 60.48436794968016,
+     "segment_disk_bytes": 2950517559,
+     "library_windows": 1530,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 388122240,
+     "incidents": 51
+    },
+    "latency_ms": {
+     "p50": 397.4827999918489,
+     "p99": 1039.6816120069714
+    }
+   },
+   {
+    "holdout": "CPU fault",
+    "days": 51.0,
+    "wall_s": 14254.163311004639,
+    "stats": {
+     "labels": 32,
+     "background_skipped": 382,
+     "samples": 1732739,
+     "lines": 0,
+     "no_data": {
+      "repeat": 1,
+      "new": 1
+     }
+    },
+    "store": {
+     "services": [
+      "db_001",
+      "db_002",
+      "db_003",
+      "db_004",
+      "db_005",
+      "db_006",
+      "db_007",
+      "db_008",
+      "db_009",
+      "db_010",
+      "db_011",
+      "db_012",
+      "db_013",
+      "docker_001",
+      "docker_002",
+      "docker_003",
+      "docker_004",
+      "docker_005",
+      "docker_006",
+      "docker_007",
+      "docker_008",
+      "os_001",
+      "os_002",
+      "os_003",
+      "os_004",
+      "os_005",
+      "os_006",
+      "os_007",
+      "os_008",
+      "os_009",
+      "os_010",
+      "os_011",
+      "os_012",
+      "os_013",
+      "os_014",
+      "os_015",
+      "os_016",
+      "os_017",
+      "os_018",
+      "os_019",
+      "os_020",
+      "os_021",
+      "os_022",
+      "redis_001",
+      "redis_002",
+      "redis_003",
+      "redis_004",
+      "redis_005",
+      "redis_006",
+      "redis_007",
+      "redis_008",
+      "redis_009",
+      "redis_010",
+      "redis_011",
+      "redis_012"
+     ],
+     "hot_windows": 96248,
+     "segment_windows": 3541422,
+     "segments": 1094,
+     "segment_ram_bytes": 214200712,
+     "segment_ram_bytes_per_window": 60.48437943854192,
+     "segment_disk_bytes": 2950447647,
+     "library_windows": 960,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 388122240,
+     "incidents": 32
+    },
+    "latency_ms": {
+     "p50": 524.2949999956181,
+     "p99": 1434.964289998461
+    }
+   },
+   {
+    "holdout": "db close",
+    "days": 51.0,
+    "wall_s": 14294.812662601471,
+    "stats": {
+     "labels": 46,
+     "background_skipped": 382,
+     "samples": 1732739,
+     "lines": 0,
+     "no_data": {
+      "new": 1,
+      "repeat": 1
+     }
+    },
+    "store": {
+     "services": [
+      "db_001",
+      "db_002",
+      "db_003",
+      "db_004",
+      "db_005",
+      "db_006",
+      "db_007",
+      "db_008",
+      "db_009",
+      "db_010",
+      "db_011",
+      "db_012",
+      "db_013",
+      "docker_001",
+      "docker_002",
+      "docker_003",
+      "docker_004",
+      "docker_005",
+      "docker_006",
+      "docker_007",
+      "docker_008",
+      "os_001",
+      "os_002",
+      "os_003",
+      "os_004",
+      "os_005",
+      "os_006",
+      "os_007",
+      "os_008",
+      "os_009",
+      "os_010",
+      "os_011",
+      "os_012",
+      "os_013",
+      "os_014",
+      "os_015",
+      "os_016",
+      "os_017",
+      "os_018",
+      "os_019",
+      "os_020",
+      "os_021",
+      "os_022",
+      "redis_001",
+      "redis_002",
+      "redis_003",
+      "redis_004",
+      "redis_005",
+      "redis_006",
+      "redis_007",
+      "redis_008",
+      "redis_009",
+      "redis_010",
+      "redis_011",
+      "redis_012"
+     ],
+     "hot_windows": 96248,
+     "segment_windows": 3541475,
+     "segments": 1094,
+     "segment_ram_bytes": 214203892,
+     "segment_ram_bytes_per_window": 60.48437218955379,
+     "segment_disk_bytes": 2950491749,
+     "library_windows": 1380,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 388122240,
+     "incidents": 46
+    },
+    "latency_ms": {
+     "p50": 501.2908999924548,
+     "p99": 1582.048844000383
+    }
+   },
+   {
+    "holdout": "db connection limit",
+    "days": 51.0,
+    "wall_s": 14385.718787908554,
+    "stats": {
+     "labels": 44,
+     "background_skipped": 382,
+     "samples": 1732739,
+     "lines": 0,
+     "no_data": {
+      "repeat": 2
+     }
+    },
+    "store": {
+     "services": [
+      "db_001",
+      "db_002",
+      "db_003",
+      "db_004",
+      "db_005",
+      "db_006",
+      "db_007",
+      "db_008",
+      "db_009",
+      "db_010",
+      "db_011",
+      "db_012",
+      "db_013",
+      "docker_001",
+      "docker_002",
+      "docker_003",
+      "docker_004",
+      "docker_005",
+      "docker_006",
+      "docker_007",
+      "docker_008",
+      "os_001",
+      "os_002",
+      "os_003",
+      "os_004",
+      "os_005",
+      "os_006",
+      "os_007",
+      "os_008",
+      "os_009",
+      "os_010",
+      "os_011",
+      "os_012",
+      "os_013",
+      "os_014",
+      "os_015",
+      "os_016",
+      "os_017",
+      "os_018",
+      "os_019",
+      "os_020",
+      "os_021",
+      "os_022",
+      "redis_001",
+      "redis_002",
+      "redis_003",
+      "redis_004",
+      "redis_005",
+      "redis_006",
+      "redis_007",
+      "redis_008",
+      "redis_009",
+      "redis_010",
+      "redis_011",
+      "redis_012"
+     ],
+     "hot_windows": 96249,
+     "segment_windows": 3541506,
+     "segments": 1094,
+     "segment_ram_bytes": 214205752,
+     "segment_ram_bytes_per_window": 60.48436794968016,
+     "segment_disk_bytes": 2950517541,
+     "library_windows": 1320,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 388122240,
+     "incidents": 44
+    },
+    "latency_ms": {
+     "p50": 430.28570000024047,
+     "p99": 1263.7567619941549
+    }
+   },
+   {
+    "holdout": "network delay",
+    "days": 51.0,
+    "wall_s": 14285.366291284561,
+    "stats": {
+     "labels": 38,
+     "background_skipped": 382,
+     "samples": 1732739,
+     "lines": 0,
+     "no_data": {
+      "repeat": 2
+     }
+    },
+    "store": {
+     "services": [
+      "db_001",
+      "db_002",
+      "db_003",
+      "db_004",
+      "db_005",
+      "db_006",
+      "db_007",
+      "db_008",
+      "db_009",
+      "db_010",
+      "db_011",
+      "db_012",
+      "db_013",
+      "docker_001",
+      "docker_002",
+      "docker_003",
+      "docker_004",
+      "docker_005",
+      "docker_006",
+      "docker_007",
+      "docker_008",
+      "os_001",
+      "os_002",
+      "os_003",
+      "os_004",
+      "os_005",
+      "os_006",
+      "os_007",
+      "os_008",
+      "os_009",
+      "os_010",
+      "os_011",
+      "os_012",
+      "os_013",
+      "os_014",
+      "os_015",
+      "os_016",
+      "os_017",
+      "os_018",
+      "os_019",
+      "os_020",
+      "os_021",
+      "os_022",
+      "redis_001",
+      "redis_002",
+      "redis_003",
+      "redis_004",
+      "redis_005",
+      "redis_006",
+      "redis_007",
+      "redis_008",
+      "redis_009",
+      "redis_010",
+      "redis_011",
+      "redis_012"
+     ],
+     "hot_windows": 96249,
+     "segment_windows": 3541497,
+     "segments": 1094,
+     "segment_ram_bytes": 214205212,
+     "segment_ram_bytes_per_window": 60.48436918060357,
+     "segment_disk_bytes": 2950510071,
+     "library_windows": 1140,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 388122240,
+     "incidents": 38
+    },
+    "latency_ms": {
+     "p50": 498.94240000867285,
+     "p99": 1525.4291859947266
+    }
+   },
+   {
+    "holdout": "network loss",
+    "days": 51.0,
+    "wall_s": 14293.109592437744,
+    "stats": {
+     "labels": 44,
+     "background_skipped": 382,
+     "samples": 1732739,
+     "lines": 0,
+     "no_data": {
+      "repeat": 2
+     }
+    },
+    "store": {
+     "services": [
+      "db_001",
+      "db_002",
+      "db_003",
+      "db_004",
+      "db_005",
+      "db_006",
+      "db_007",
+      "db_008",
+      "db_009",
+      "db_010",
+      "db_011",
+      "db_012",
+      "db_013",
+      "docker_001",
+      "docker_002",
+      "docker_003",
+      "docker_004",
+      "docker_005",
+      "docker_006",
+      "docker_007",
+      "docker_008",
+      "os_001",
+      "os_002",
+      "os_003",
+      "os_004",
+      "os_005",
+      "os_006",
+      "os_007",
+      "os_008",
+      "os_009",
+      "os_010",
+      "os_011",
+      "os_012",
+      "os_013",
+      "os_014",
+      "os_015",
+      "os_016",
+      "os_017",
+      "os_018",
+      "os_019",
+      "os_020",
+      "os_021",
+      "os_022",
+      "redis_001",
+      "redis_002",
+      "redis_003",
+      "redis_004",
+      "redis_005",
+      "redis_006",
+      "redis_007",
+      "redis_008",
+      "redis_009",
+      "redis_010",
+      "redis_011",
+      "redis_012"
+     ],
+     "hot_windows": 96249,
+     "segment_windows": 3541501,
+     "segments": 1094,
+     "segment_ram_bytes": 214205452,
+     "segment_ram_bytes_per_window": 60.484368633525726,
+     "segment_disk_bytes": 2950513399,
+     "library_windows": 1320,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 388122240,
+     "incidents": 44
+    },
+    "latency_ms": {
+     "p50": 468.16089999629185,
+     "p99": 1285.1250019966412
+    }
+   }
+  ],
+  "calibration": [
+   {
+    "at": 1586535900,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 1,
+    "tau": {
+     "v0.6 default": -0.19160000000000016,
+     "novelty in gate": -1.9792300000000036,
+     "auto strictness": -1.9792300000000036,
+     "gap edges out": -0.19160000000000016,
+     "auto strictness + gap edges out": -1.9792300000000036
+    },
+    "library_r1": null,
+    "library_r1_incidents": 0
+   },
+   {
+    "at": 1587312000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 6,
+    "tau": {
+     "v0.6 default": -0.05066000000000028,
+     "novelty in gate": -1.3648450000000008,
+     "auto strictness": -1.3648450000000008,
+     "gap edges out": -0.04898000000000038,
+     "auto strictness + gap edges out": -1.360135000000001
+    },
+    "library_r1": null,
+    "library_r1_incidents": 4
+   },
+   {
+    "at": 1587398400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 6,
+    "tau": {
+     "v0.6 default": -94.9741050000017,
+     "novelty in gate": -95.61272000000167,
+     "auto strictness": -95.61272000000167,
+     "gap edges out": -99.94425000000001,
+     "auto strictness + gap edges out": -100.60195
+    },
+    "library_r1": null,
+    "library_r1_incidents": 4
+   },
+   {
+    "at": 1587484800,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 6,
+    "tau": {
+     "v0.6 default": -100.07683,
+     "novelty in gate": -100.62673,
+     "auto strictness": -100.62673,
+     "gap edges out": -100.02869,
+     "auto strictness + gap edges out": -100.56855
+    },
+    "library_r1": null,
+    "library_r1_incidents": 4
+   },
+   {
+    "at": 1587571200,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 6,
+    "tau": {
+     "v0.6 default": -100.08653,
+     "novelty in gate": -100.996255,
+     "auto strictness": -100.996255,
+     "gap edges out": -100.088345,
+     "auto strictness + gap edges out": -100.971895
+    },
+    "library_r1": null,
+    "library_r1_incidents": 4
+   },
+   {
+    "at": 1590076800,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 6,
+    "tau": {
+     "v0.6 default": -100.044465,
+     "novelty in gate": -100.700575,
+     "auto strictness": -100.700575,
+     "gap edges out": -100.043525,
+     "auto strictness + gap edges out": -100.674075
+    },
+    "library_r1": null,
+    "library_r1_incidents": 4
+   },
+   {
+    "at": 1590163200,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 10,
+    "tau": {
+     "v0.6 default": -100.06487,
+     "novelty in gate": -100.95761,
+     "auto strictness": -100.95761,
+     "gap edges out": -100.06303,
+     "auto strictness + gap edges out": -100.94032
+    },
+    "library_r1": 0.625,
+    "library_r1_incidents": 8
+   },
+   {
+    "at": 1590249600,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 16,
+    "tau": {
+     "v0.6 default": -0.4363250000000054,
+     "novelty in gate": -2.4312150000000066,
+     "auto strictness": -2.4312150000000066,
+     "gap edges out": -0.2355200000000039,
+     "auto strictness + gap edges out": -2.1268600000000024
+    },
+    "library_r1": 0.5625,
+    "library_r1_incidents": 16
+   },
+   {
+    "at": 1590336000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 19,
+    "tau": {
+     "v0.6 default": -100.02863500000001,
+     "novelty in gate": -100.33635500000001,
+     "auto strictness": -100.33635500000001,
+     "gap edges out": -55.10978000000114,
+     "auto strictness + gap edges out": -56.130730000001115
+    },
+    "library_r1": 0.631578947368421,
+    "library_r1_incidents": 19
+   },
+   {
+    "at": 1590422400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 22,
+    "tau": {
+     "v0.6 default": -100.02808,
+     "novelty in gate": -100.437625,
+     "auto strictness": -100.437625,
+     "gap edges out": -100.01763,
+     "auto strictness + gap edges out": -100.34743
+    },
+    "library_r1": 0.6363636363636364,
+    "library_r1_incidents": 22
+   },
+   {
+    "at": 1590508800,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 29,
+    "tau": {
+     "v0.6 default": -100.010645,
+     "novelty in gate": -100.32355000000001,
+     "auto strictness": -100.32355000000001,
+     "gap edges out": -100.00956000000001,
+     "auto strictness + gap edges out": -100.28890000000001
+    },
+    "library_r1": 0.6896551724137931,
+    "library_r1_incidents": 29
+   },
+   {
+    "at": 1590595200,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 37,
+    "tau": {
+     "v0.6 default": -100.02417,
+     "novelty in gate": -100.34026,
+     "auto strictness": -100.02417,
+     "gap edges out": -100.02099,
+     "auto strictness + gap edges out": -100.02099
+    },
+    "library_r1": 0.7027027027027027,
+    "library_r1_incidents": 37
+   },
+   {
+    "at": 1590681600,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 39,
+    "tau": {
+     "v0.6 default": -0.3757600000000014,
+     "novelty in gate": -2.1803650000000028,
+     "auto strictness": -2.1803650000000028,
+     "gap edges out": -0.3674800000000019,
+     "auto strictness + gap edges out": -2.1634950000000037
+    },
+    "library_r1": 0.6923076923076923,
+    "library_r1_incidents": 39
+   },
+   {
+    "at": 1590768000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 42,
+    "tau": {
+     "v0.6 default": -0.19209500000000004,
+     "novelty in gate": -1.7165100000000033,
+     "auto strictness": -0.19209500000000004,
+     "gap edges out": -0.1977200000000002,
+     "auto strictness + gap edges out": -0.1977200000000002
+    },
+    "library_r1": 0.7380952380952381,
+    "library_r1_incidents": 42
+   },
+   {
+    "at": 1590854400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 47,
+    "tau": {
+     "v0.6 default": -0.20695500000000136,
+     "novelty in gate": -1.9484600000000043,
+     "auto strictness": -0.20695500000000136,
+     "gap edges out": -0.2448100000000008,
+     "auto strictness + gap edges out": -0.2448100000000008
+    },
+    "library_r1": 0.7021276595744681,
+    "library_r1_incidents": 47
+   }
+  ],
+  "faults": {
+   "CPU fault": 19,
+   "db connection limit": 7,
+   "db close": 5,
+   "network delay": 13,
+   "network loss": 7
+  },
+  "services": 55,
+  "notes": {
+   "slots": {
+    "docker": {
+     "file": "metric_container.csv",
+     "cpu": "container_cpu_used",
+     "mem": "container_mem_used",
+     "rps": "container_session_used",
+     "p50": "container_thread_running",
+     "p95": "container_thread_used_pct",
+     "p99": "container_fgct",
+     "error_rate": "container_fgc",
+     "saturation": "container_thread_total"
+    },
+    "os": {
+     "file": "metric_node.csv",
+     "cpu": "CPU_util_pct",
+     "mem": "Memory_used_pct",
+     "rps": "Incoming_network_traffic",
+     "p50": "Outgoing_network_traffic",
+     "p95": "Disk_io_util",
+     "p99": "ICMP_ping",
+     "error_rate": "Received_errors_packets",
+     "saturation": "Processor_load_1_min"
+    },
+    "db": {
+     "file": "metric_service.csv",
+     "cpu": "CPU_free_pct",
+     "mem": "MEM_Used_Pct",
+     "rps": "Call_Per_Sec",
+     "p50": "Sess_Active",
+     "p95": "DbTime",
+     "p99": "tnsping_result_time",
+     "error_rate": "On_Off_State",
+     "saturation": "Session_pct"
+    },
+    "redis": {
+     "file": "metric_middleware.csv",
+     "cpu": "used_cpu_sys",
+     "mem": "used_memory",
+     "rps": "instantaneous_ops_per_sec",
+     "p50": "connected_clients",
+     "p95": "instantaneous_input_kbps",
+     "p99": "instantaneous_output_kbps",
+     "error_rate": "rejected_connections (rate)",
+     "saturation": "total_connections_received (rate)"
+    }
+   },
+   "hold_s": 180,
+   "fault_duration_s": 600,
+   "days": [
+    "2020_04_11",
+    "2020_04_20",
+    "2020_04_21",
+    "2020_04_22",
+    "2020_04_23",
+    "2020_05_22",
+    "2020_05_23",
+    "2020_05_24",
+    "2020_05_25",
+    "2020_05_26",
+    "2020_05_27",
+    "2020_05_28",
+    "2020_05_29",
+    "2020_05_30",
+    "2020_05_31"
+   ],
+   "logs": "none in the dataset",
+   "faults_dropped_unknown_component": 0
+  }
+ },
+ "openrca-telecom+traces": {
+  "scores": {
+   "v0.6 default": {
+    "no_signal_excluded": 1,
+    "repeats": 44,
+    "recall@1": 0.8181818181818182,
+    "recall@3": 0.8636363636363636,
+    "repeat_pass": 0.4090909090909091,
+    "repeat_correct_and_pass": 0.36363636363636365,
+    "new": 66,
+    "new_pass": 0.045454545454545456,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 26,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.8517561983471075,
+    "per_kind": {
+     "CPU fault": {
+      "n": 17,
+      "recall@1": 1.0,
+      "pass": 0.7058823529411765
+     },
+     "db close": {
+      "n": 3,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.3333333333333333
+     },
+     "db connection limit": {
+      "n": 6,
+      "recall@1": 1.0,
+      "pass": 0.0
+     },
+     "network delay": {
+      "n": 12,
+      "recall@1": 0.75,
+      "pass": 0.25
+     },
+     "network loss": {
+      "n": 6,
+      "recall@1": 0.5,
+      "pass": 0.3333333333333333
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 3,
+      "correct_and_pass": 1.0,
+      "background_pass": null
+     },
+     {
+      "week": 2,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": 0.0
+     },
+     {
+      "week": 3,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 4,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 5,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 6,
+      "repeats": 1,
+      "correct_and_pass": 1.0,
+      "background_pass": 0.0
+     },
+     {
+      "week": 7,
+      "repeats": 31,
+      "correct_and_pass": 0.25806451612903225,
+      "background_pass": 0.0
+     },
+     {
+      "week": 8,
+      "repeats": 9,
+      "correct_and_pass": 0.4444444444444444,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "novelty in gate": {
+    "no_signal_excluded": 1,
+    "repeats": 44,
+    "recall@1": 0.8181818181818182,
+    "recall@3": 0.8636363636363636,
+    "repeat_pass": 0.4090909090909091,
+    "repeat_correct_and_pass": 0.36363636363636365,
+    "new": 66,
+    "new_pass": 0.045454545454545456,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 26,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.8521005509641874,
+    "per_kind": {
+     "CPU fault": {
+      "n": 17,
+      "recall@1": 1.0,
+      "pass": 0.7058823529411765
+     },
+     "db close": {
+      "n": 3,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.3333333333333333
+     },
+     "db connection limit": {
+      "n": 6,
+      "recall@1": 1.0,
+      "pass": 0.0
+     },
+     "network delay": {
+      "n": 12,
+      "recall@1": 0.75,
+      "pass": 0.25
+     },
+     "network loss": {
+      "n": 6,
+      "recall@1": 0.5,
+      "pass": 0.3333333333333333
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 3,
+      "correct_and_pass": 1.0,
+      "background_pass": null
+     },
+     {
+      "week": 2,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": 0.0
+     },
+     {
+      "week": 3,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 4,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 5,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 6,
+      "repeats": 1,
+      "correct_and_pass": 1.0,
+      "background_pass": 0.0
+     },
+     {
+      "week": 7,
+      "repeats": 31,
+      "correct_and_pass": 0.25806451612903225,
+      "background_pass": 0.0
+     },
+     {
+      "week": 8,
+      "repeats": 9,
+      "correct_and_pass": 0.4444444444444444,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "auto strictness": {
+    "no_signal_excluded": 1,
+    "repeats": 44,
+    "recall@1": 0.8181818181818182,
+    "recall@3": 0.8636363636363636,
+    "repeat_pass": 0.4090909090909091,
+    "repeat_correct_and_pass": 0.36363636363636365,
+    "new": 66,
+    "new_pass": 0.045454545454545456,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 26,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.8415977961432507,
+    "per_kind": {
+     "CPU fault": {
+      "n": 17,
+      "recall@1": 1.0,
+      "pass": 0.7058823529411765
+     },
+     "db close": {
+      "n": 3,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.3333333333333333
+     },
+     "db connection limit": {
+      "n": 6,
+      "recall@1": 1.0,
+      "pass": 0.0
+     },
+     "network delay": {
+      "n": 12,
+      "recall@1": 0.75,
+      "pass": 0.25
+     },
+     "network loss": {
+      "n": 6,
+      "recall@1": 0.5,
+      "pass": 0.3333333333333333
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 3,
+      "correct_and_pass": 1.0,
+      "background_pass": null
+     },
+     {
+      "week": 2,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": 0.0
+     },
+     {
+      "week": 3,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 4,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 5,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 6,
+      "repeats": 1,
+      "correct_and_pass": 1.0,
+      "background_pass": 0.0
+     },
+     {
+      "week": 7,
+      "repeats": 31,
+      "correct_and_pass": 0.25806451612903225,
+      "background_pass": 0.0
+     },
+     {
+      "week": 8,
+      "repeats": 9,
+      "correct_and_pass": 0.4444444444444444,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "gap edges out": {
+    "no_signal_excluded": 1,
+    "repeats": 44,
+    "recall@1": 0.8181818181818182,
+    "recall@3": 0.8636363636363636,
+    "repeat_pass": 0.4090909090909091,
+    "repeat_correct_and_pass": 0.36363636363636365,
+    "new": 66,
+    "new_pass": 0.045454545454545456,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 26,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.8538223140495868,
+    "per_kind": {
+     "CPU fault": {
+      "n": 17,
+      "recall@1": 1.0,
+      "pass": 0.7058823529411765
+     },
+     "db close": {
+      "n": 3,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.3333333333333333
+     },
+     "db connection limit": {
+      "n": 6,
+      "recall@1": 1.0,
+      "pass": 0.0
+     },
+     "network delay": {
+      "n": 12,
+      "recall@1": 0.75,
+      "pass": 0.25
+     },
+     "network loss": {
+      "n": 6,
+      "recall@1": 0.5,
+      "pass": 0.3333333333333333
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 3,
+      "correct_and_pass": 1.0,
+      "background_pass": null
+     },
+     {
+      "week": 2,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": 0.0
+     },
+     {
+      "week": 3,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 4,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 5,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 6,
+      "repeats": 1,
+      "correct_and_pass": 1.0,
+      "background_pass": 0.0
+     },
+     {
+      "week": 7,
+      "repeats": 31,
+      "correct_and_pass": 0.25806451612903225,
+      "background_pass": 0.0
+     },
+     {
+      "week": 8,
+      "repeats": 9,
+      "correct_and_pass": 0.4444444444444444,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "auto strictness + gap edges out": {
+    "no_signal_excluded": 1,
+    "repeats": 44,
+    "recall@1": 0.8181818181818182,
+    "recall@3": 0.8636363636363636,
+    "repeat_pass": 0.4090909090909091,
+    "repeat_correct_and_pass": 0.36363636363636365,
+    "new": 66,
+    "new_pass": 0.045454545454545456,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 26,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.8415977961432507,
+    "per_kind": {
+     "CPU fault": {
+      "n": 17,
+      "recall@1": 1.0,
+      "pass": 0.7058823529411765
+     },
+     "db close": {
+      "n": 3,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.3333333333333333
+     },
+     "db connection limit": {
+      "n": 6,
+      "recall@1": 1.0,
+      "pass": 0.0
+     },
+     "network delay": {
+      "n": 12,
+      "recall@1": 0.75,
+      "pass": 0.25
+     },
+     "network loss": {
+      "n": 6,
+      "recall@1": 0.5,
+      "pass": 0.3333333333333333
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 3,
+      "correct_and_pass": 1.0,
+      "background_pass": null
+     },
+     {
+      "week": 2,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": 0.0
+     },
+     {
+      "week": 3,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 4,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 5,
+      "repeats": 0,
+      "correct_and_pass": null,
+      "background_pass": null
+     },
+     {
+      "week": 6,
+      "repeats": 1,
+      "correct_and_pass": 1.0,
+      "background_pass": 0.0
+     },
+     {
+      "week": 7,
+      "repeats": 31,
+      "correct_and_pass": 0.25806451612903225,
+      "background_pass": 0.0
+     },
+     {
+      "week": 8,
+      "repeats": 9,
+      "correct_and_pass": 0.4444444444444444,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "DTW-kNN": {
+    "no_signal_excluded": 1,
+    "repeats": 44,
+    "recall@1": 0.7954545454545454,
+    "recall@3": 0.7954545454545454
+   }
+  },
+  "span_days": null,
+  "baseline": "shift",
+  "runs": [
+   {
+    "holdout": null,
+    "days": 51.0,
+    "wall_s": 14436.09900546074,
+    "stats": {
+     "labels": 51,
+     "background_skipped": 382,
+     "samples": 1746720,
+     "lines": 0,
+     "no_data": {
+      "repeat": 2
+     }
+    },
+    "store": {
+     "services": [
+      "db_001",
+      "db_002",
+      "db_003",
+      "db_004",
+      "db_005",
+      "db_006",
+      "db_007",
+      "db_008",
+      "db_009",
+      "db_010",
+      "db_011",
+      "db_012",
+      "db_013",
+      "docker_001",
+      "docker_002",
+      "docker_003",
+      "docker_004",
+      "docker_005",
+      "docker_006",
+      "docker_007",
+      "docker_008",
+      "os_001",
+      "os_002",
+      "os_003",
+      "os_004",
+      "os_005",
+      "os_006",
+      "os_007",
+      "os_008",
+      "os_009",
+      "os_010",
+      "os_011",
+      "os_012",
+      "os_013",
+      "os_014",
+      "os_015",
+      "os_016",
+      "os_017",
+      "os_018",
+      "os_019",
+      "os_020",
+      "os_021",
+      "os_022",
+      "redis_001",
+      "redis_002",
+      "redis_003",
+      "redis_004",
+      "redis_005",
+      "redis_006",
+      "redis_007",
+      "redis_008",
+      "redis_009",
+      "redis_010",
+      "redis_011",
+      "redis_012"
+     ],
+     "hot_windows": 96248,
+     "segment_windows": 3550838,
+     "segments": 1094,
+     "segment_ram_bytes": 214765672,
+     "segment_ram_bytes_per_window": 60.483094976453444,
+     "segment_disk_bytes": 2958281765,
+     "library_windows": 1530,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 388122240,
+     "incidents": 51
+    },
+    "latency_ms": {
+     "p50": 378.28169998829253,
+     "p99": 1143.346461996847
+    }
+   },
+   {
+    "holdout": "CPU fault",
+    "days": 51.0,
+    "wall_s": 14326.922192573547,
+    "stats": {
+     "labels": 32,
+     "background_skipped": 382,
+     "samples": 1746720,
+     "lines": 0,
+     "no_data": {
+      "repeat": 1,
+      "new": 1
+     }
+    },
+    "store": {
+     "services": [
+      "db_001",
+      "db_002",
+      "db_003",
+      "db_004",
+      "db_005",
+      "db_006",
+      "db_007",
+      "db_008",
+      "db_009",
+      "db_010",
+      "db_011",
+      "db_012",
+      "db_013",
+      "docker_001",
+      "docker_002",
+      "docker_003",
+      "docker_004",
+      "docker_005",
+      "docker_006",
+      "docker_007",
+      "docker_008",
+      "os_001",
+      "os_002",
+      "os_003",
+      "os_004",
+      "os_005",
+      "os_006",
+      "os_007",
+      "os_008",
+      "os_009",
+      "os_010",
+      "os_011",
+      "os_012",
+      "os_013",
+      "os_014",
+      "os_015",
+      "os_016",
+      "os_017",
+      "os_018",
+      "os_019",
+      "os_020",
+      "os_021",
+      "os_022",
+      "redis_001",
+      "redis_002",
+      "redis_003",
+      "redis_004",
+      "redis_005",
+      "redis_006",
+      "redis_007",
+      "redis_008",
+      "redis_009",
+      "redis_010",
+      "redis_011",
+      "redis_012"
+     ],
+     "hot_windows": 96249,
+     "segment_windows": 3550802,
+     "segments": 1094,
+     "segment_ram_bytes": 214763512,
+     "segment_ram_bytes_per_window": 60.48309987433825,
+     "segment_disk_bytes": 2958251831,
+     "library_windows": 960,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 388122240,
+     "incidents": 32
+    },
+    "latency_ms": {
+     "p50": 444.61109999974724,
+     "p99": 1188.230220003172
+    }
+   },
+   {
+    "holdout": "db close",
+    "days": 51.0,
+    "wall_s": 10195.908460140228,
+    "stats": {
+     "labels": 46,
+     "background_skipped": 382,
+     "samples": 1746720,
+     "lines": 0,
+     "no_data": {
+      "new": 1,
+      "repeat": 1
+     }
+    },
+    "store": {
+     "services": [
+      "db_001",
+      "db_002",
+      "db_003",
+      "db_004",
+      "db_005",
+      "db_006",
+      "db_007",
+      "db_008",
+      "db_009",
+      "db_010",
+      "db_011",
+      "db_012",
+      "db_013",
+      "docker_001",
+      "docker_002",
+      "docker_003",
+      "docker_004",
+      "docker_005",
+      "docker_006",
+      "docker_007",
+      "docker_008",
+      "os_001",
+      "os_002",
+      "os_003",
+      "os_004",
+      "os_005",
+      "os_006",
+      "os_007",
+      "os_008",
+      "os_009",
+      "os_010",
+      "os_011",
+      "os_012",
+      "os_013",
+      "os_014",
+      "os_015",
+      "os_016",
+      "os_017",
+      "os_018",
+      "os_019",
+      "os_020",
+      "os_021",
+      "os_022",
+      "redis_001",
+      "redis_002",
+      "redis_003",
+      "redis_004",
+      "redis_005",
+      "redis_006",
+      "redis_007",
+      "redis_008",
+      "redis_009",
+      "redis_010",
+      "redis_011",
+      "redis_012"
+     ],
+     "hot_windows": 96248,
+     "segment_windows": 3550804,
+     "segments": 1094,
+     "segment_ram_bytes": 214763632,
+     "segment_ram_bytes_per_window": 60.48309960223093,
+     "segment_disk_bytes": 2958253471,
+     "library_windows": 1380,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 388122240,
+     "incidents": 46
+    },
+    "latency_ms": {
+     "p50": 254.1654000087874,
+     "p99": 711.8518799933378
+    }
+   },
+   {
+    "holdout": "db connection limit",
+    "days": 51.0,
+    "wall_s": 10167.003161430359,
+    "stats": {
+     "labels": 44,
+     "background_skipped": 382,
+     "samples": 1746720,
+     "lines": 0,
+     "no_data": {
+      "repeat": 2
+     }
+    },
+    "store": {
+     "services": [
+      "db_001",
+      "db_002",
+      "db_003",
+      "db_004",
+      "db_005",
+      "db_006",
+      "db_007",
+      "db_008",
+      "db_009",
+      "db_010",
+      "db_011",
+      "db_012",
+      "db_013",
+      "docker_001",
+      "docker_002",
+      "docker_003",
+      "docker_004",
+      "docker_005",
+      "docker_006",
+      "docker_007",
+      "docker_008",
+      "os_001",
+      "os_002",
+      "os_003",
+      "os_004",
+      "os_005",
+      "os_006",
+      "os_007",
+      "os_008",
+      "os_009",
+      "os_010",
+      "os_011",
+      "os_012",
+      "os_013",
+      "os_014",
+      "os_015",
+      "os_016",
+      "os_017",
+      "os_018",
+      "os_019",
+      "os_020",
+      "os_021",
+      "os_022",
+      "redis_001",
+      "redis_002",
+      "redis_003",
+      "redis_004",
+      "redis_005",
+      "redis_006",
+      "redis_007",
+      "redis_008",
+      "redis_009",
+      "redis_010",
+      "redis_011",
+      "redis_012"
+     ],
+     "hot_windows": 96249,
+     "segment_windows": 3550836,
+     "segments": 1094,
+     "segment_ram_bytes": 214765552,
+     "segment_ram_bytes_per_window": 60.48309524855555,
+     "segment_disk_bytes": 2958280119,
+     "library_windows": 1320,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 388122240,
+     "incidents": 44
+    },
+    "latency_ms": {
+     "p50": 267.66090000455733,
+     "p99": 805.3419739971288
+    }
+   },
+   {
+    "holdout": "network delay",
+    "days": 51.0,
+    "wall_s": 10235.044439792633,
+    "stats": {
+     "labels": 38,
+     "background_skipped": 382,
+     "samples": 1746720,
+     "lines": 0,
+     "no_data": {
+      "repeat": 2
+     }
+    },
+    "store": {
+     "services": [
+      "db_001",
+      "db_002",
+      "db_003",
+      "db_004",
+      "db_005",
+      "db_006",
+      "db_007",
+      "db_008",
+      "db_009",
+      "db_010",
+      "db_011",
+      "db_012",
+      "db_013",
+      "docker_001",
+      "docker_002",
+      "docker_003",
+      "docker_004",
+      "docker_005",
+      "docker_006",
+      "docker_007",
+      "docker_008",
+      "os_001",
+      "os_002",
+      "os_003",
+      "os_004",
+      "os_005",
+      "os_006",
+      "os_007",
+      "os_008",
+      "os_009",
+      "os_010",
+      "os_011",
+      "os_012",
+      "os_013",
+      "os_014",
+      "os_015",
+      "os_016",
+      "os_017",
+      "os_018",
+      "os_019",
+      "os_020",
+      "os_021",
+      "os_022",
+      "redis_001",
+      "redis_002",
+      "redis_003",
+      "redis_004",
+      "redis_005",
+      "redis_006",
+      "redis_007",
+      "redis_008",
+      "redis_009",
+      "redis_010",
+      "redis_011",
+      "redis_012"
+     ],
+     "hot_windows": 96249,
+     "segment_windows": 3550823,
+     "segments": 1094,
+     "segment_ram_bytes": 214764772,
+     "segment_ram_bytes_per_window": 60.48309701722671,
+     "segment_disk_bytes": 2958269303,
+     "library_windows": 1140,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 388122240,
+     "incidents": 38
+    },
+    "latency_ms": {
+     "p50": 264.06210000277497,
+     "p99": 851.7637999978631
+    }
+   },
+   {
+    "holdout": "network loss",
+    "days": 51.0,
+    "wall_s": 10139.617111444473,
+    "stats": {
+     "labels": 44,
+     "background_skipped": 382,
+     "samples": 1746720,
+     "lines": 0,
+     "no_data": {
+      "repeat": 2
+     }
+    },
+    "store": {
+     "services": [
+      "db_001",
+      "db_002",
+      "db_003",
+      "db_004",
+      "db_005",
+      "db_006",
+      "db_007",
+      "db_008",
+      "db_009",
+      "db_010",
+      "db_011",
+      "db_012",
+      "db_013",
+      "docker_001",
+      "docker_002",
+      "docker_003",
+      "docker_004",
+      "docker_005",
+      "docker_006",
+      "docker_007",
+      "docker_008",
+      "os_001",
+      "os_002",
+      "os_003",
+      "os_004",
+      "os_005",
+      "os_006",
+      "os_007",
+      "os_008",
+      "os_009",
+      "os_010",
+      "os_011",
+      "os_012",
+      "os_013",
+      "os_014",
+      "os_015",
+      "os_016",
+      "os_017",
+      "os_018",
+      "os_019",
+      "os_020",
+      "os_021",
+      "os_022",
+      "redis_001",
+      "redis_002",
+      "redis_003",
+      "redis_004",
+      "redis_005",
+      "redis_006",
+      "redis_007",
+      "redis_008",
+      "redis_009",
+      "redis_010",
+      "redis_011",
+      "redis_012"
+     ],
+     "hot_windows": 96248,
+     "segment_windows": 3550833,
+     "segments": 1094,
+     "segment_ram_bytes": 214765372,
+     "segment_ram_bytes_per_window": 60.48309565670929,
+     "segment_disk_bytes": 2958277605,
+     "library_windows": 1320,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 388122240,
+     "incidents": 44
+    },
+    "latency_ms": {
+     "p50": 256.6774000006262,
+     "p99": 649.1905660007618
+    }
+   }
+  ],
+  "calibration": [
+   {
+    "at": 1586535900,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 1,
+    "tau": {
+     "v0.6 default": -0.24841500000000014,
+     "novelty in gate": -2.1845700000000017,
+     "auto strictness": -2.1845700000000017,
+     "gap edges out": -0.24841500000000014,
+     "auto strictness + gap edges out": -2.1845700000000017
+    },
+    "library_r1": null,
+    "library_r1_incidents": 0
+   },
+   {
+    "at": 1587312000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 6,
+    "tau": {
+     "v0.6 default": -0.1662250000000004,
+     "novelty in gate": -2.0316350000000005,
+     "auto strictness": -2.0316350000000005,
+     "gap edges out": -0.1662250000000004,
+     "auto strictness + gap edges out": -2.0316350000000005
+    },
+    "library_r1": null,
+    "library_r1_incidents": 4
+   },
+   {
+    "at": 1587398400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 6,
+    "tau": {
+     "v0.6 default": -100.03958,
+     "novelty in gate": -101.05977,
+     "auto strictness": -101.05977,
+     "gap edges out": -100.0367,
+     "auto strictness + gap edges out": -101.05205000000001
+    },
+    "library_r1": null,
+    "library_r1_incidents": 4
+   },
+   {
+    "at": 1587484800,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 6,
+    "tau": {
+     "v0.6 default": -100.184685,
+     "novelty in gate": -101.53987000000001,
+     "auto strictness": -101.53987000000001,
+     "gap edges out": -100.193565,
+     "auto strictness + gap edges out": -101.618535
+    },
+    "library_r1": null,
+    "library_r1_incidents": 4
+   },
+   {
+    "at": 1587571200,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 6,
+    "tau": {
+     "v0.6 default": -100.177435,
+     "novelty in gate": -101.35629999999999,
+     "auto strictness": -101.35629999999999,
+     "gap edges out": -100.12367499999999,
+     "auto strictness + gap edges out": -101.35589999999999
+    },
+    "library_r1": null,
+    "library_r1_incidents": 4
+   },
+   {
+    "at": 1590076800,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 6,
+    "tau": {
+     "v0.6 default": -100.17367,
+     "novelty in gate": -101.38831,
+     "auto strictness": -101.38831,
+     "gap edges out": -100.16752,
+     "auto strictness + gap edges out": -101.37121
+    },
+    "library_r1": null,
+    "library_r1_incidents": 4
+   },
+   {
+    "at": 1590163200,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 10,
+    "tau": {
+     "v0.6 default": -100.04943,
+     "novelty in gate": -100.97112,
+     "auto strictness": -100.97112,
+     "gap edges out": -100.05608,
+     "auto strictness + gap edges out": -101.02146
+    },
+    "library_r1": 0.625,
+    "library_r1_incidents": 8
+   },
+   {
+    "at": 1590249600,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 16,
+    "tau": {
+     "v0.6 default": -100.12187,
+     "novelty in gate": -101.10961499999999,
+     "auto strictness": -101.10961499999999,
+     "gap edges out": -100.12509,
+     "auto strictness + gap edges out": -101.1475
+    },
+    "library_r1": 0.5,
+    "library_r1_incidents": 16
+   },
+   {
+    "at": 1590336000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 19,
+    "tau": {
+     "v0.6 default": -100.098325,
+     "novelty in gate": -101.20215999999999,
+     "auto strictness": -101.20215999999999,
+     "gap edges out": -100.09695,
+     "auto strictness + gap edges out": -101.19946
+    },
+    "library_r1": 0.5789473684210527,
+    "library_r1_incidents": 19
+   },
+   {
+    "at": 1590422400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 22,
+    "tau": {
+     "v0.6 default": -100.09219499999999,
+     "novelty in gate": -101.082105,
+     "auto strictness": -100.09219499999999,
+     "gap edges out": -100.112385,
+     "auto strictness + gap edges out": -100.112385
+    },
+    "library_r1": 0.7272727272727273,
+    "library_r1_incidents": 22
+   },
+   {
+    "at": 1590508800,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 29,
+    "tau": {
+     "v0.6 default": -100.112955,
+     "novelty in gate": -101.16479000000001,
+     "auto strictness": -100.112955,
+     "gap edges out": -100.111865,
+     "auto strictness + gap edges out": -100.111865
+    },
+    "library_r1": 0.7241379310344828,
+    "library_r1_incidents": 29
+   },
+   {
+    "at": 1590595200,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 37,
+    "tau": {
+     "v0.6 default": -100.016185,
+     "novelty in gate": -100.60351,
+     "auto strictness": -100.016185,
+     "gap edges out": -100.02118,
+     "auto strictness + gap edges out": -100.02118
+    },
+    "library_r1": 0.7027027027027027,
+    "library_r1_incidents": 37
+   },
+   {
+    "at": 1590681600,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 39,
+    "tau": {
+     "v0.6 default": -100.04844,
+     "novelty in gate": -100.9769,
+     "auto strictness": -100.9769,
+     "gap edges out": -100.057685,
+     "auto strictness + gap edges out": -100.98348
+    },
+    "library_r1": 0.6923076923076923,
+    "library_r1_incidents": 39
+   },
+   {
+    "at": 1590768000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 42,
+    "tau": {
+     "v0.6 default": -100.07858,
+     "novelty in gate": -101.008265,
+     "auto strictness": -100.07858,
+     "gap edges out": -100.07216000000001,
+     "auto strictness + gap edges out": -100.07216000000001
+    },
+    "library_r1": 0.7142857142857143,
+    "library_r1_incidents": 42
+   },
+   {
+    "at": 1590854400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 47,
+    "tau": {
+     "v0.6 default": -95.0522300000017,
+     "novelty in gate": -95.66703000000169,
+     "auto strictness": -95.0522300000017,
+     "gap edges out": -60.18894000000227,
+     "auto strictness + gap edges out": -60.18894000000227
+    },
+    "library_r1": 0.7446808510638298,
+    "library_r1_incidents": 47
+   }
+  ],
+  "faults": {
+   "CPU fault": 19,
+   "db connection limit": 7,
+   "db close": 5,
+   "network delay": 13,
+   "network loss": 7
+  },
+  "services": 55,
+  "notes": {
+   "slots": {
+    "docker": {
+     "file": "metric_container.csv",
+     "cpu": "container_cpu_used",
+     "mem": "container_mem_used",
+     "rps": "container_session_used",
+     "p50": "container_thread_running",
+     "p95": "container_thread_used_pct",
+     "p99": "container_fgct",
+     "error_rate": "container_fgc",
+     "saturation": "container_thread_total"
+    },
+    "os": {
+     "file": "metric_node.csv",
+     "cpu": "CPU_util_pct",
+     "mem": "Memory_used_pct",
+     "rps": "Incoming_network_traffic",
+     "p50": "Outgoing_network_traffic",
+     "p95": "Disk_io_util",
+     "p99": "ICMP_ping",
+     "error_rate": "Received_errors_packets",
+     "saturation": "Processor_load_1_min"
+    },
+    "db": {
+     "file": "metric_service.csv",
+     "cpu": "CPU_free_pct",
+     "mem": "MEM_Used_Pct",
+     "rps": "Call_Per_Sec",
+     "p50": "Sess_Active",
+     "p95": "DbTime",
+     "p99": "tnsping_result_time",
+     "error_rate": "On_Off_State",
+     "saturation": "Session_pct"
+    },
+    "redis": {
+     "file": "metric_middleware.csv",
+     "cpu": "used_cpu_sys",
+     "mem": "used_memory",
+     "rps": "instantaneous_ops_per_sec",
+     "p50": "connected_clients",
+     "p95": "instantaneous_input_kbps",
+     "p99": "instantaneous_output_kbps",
+     "error_rate": "rejected_connections (rate)",
+     "saturation": "total_connections_received (rate)"
+    }
+   },
+   "hold_s": 180,
+   "fault_duration_s": 600,
+   "days": [
+    "2020_04_11",
+    "2020_04_20",
+    "2020_04_21",
+    "2020_04_22",
+    "2020_04_23",
+    "2020_05_22",
+    "2020_05_23",
+    "2020_05_24",
+    "2020_05_25",
+    "2020_05_26",
+    "2020_05_27",
+    "2020_05_28",
+    "2020_05_29",
+    "2020_05_30",
+    "2020_05_31"
+   ],
+   "logs": "none in the dataset",
+   "faults_dropped_unknown_component": 0,
+   "traces": {
+    "rule": "src/darius/bench/traces.py",
+    "window_s": 60,
+    "slots": [
+     "p50",
+     "p95",
+     "p99",
+     "error_rate"
+    ],
+    "components_coverage": {
+     "docker_001": 0.07364061365286856,
+     "docker_002": 0.07363834422657953,
+     "docker_003": 0.07334331880900509,
+     "docker_004": 0.07362018881626725,
+     "docker_005": 0.06845497458242557,
+     "docker_006": 0.06845951343500363,
+     "docker_007": 0.07361111111111111,
+     "docker_008": 0.07361564996368918
+    }
+   }
+  }
+ }
+}

@@ -4,7 +4,14 @@ When an alert fires, darius answers one question: has this failure happened befo
 
 It embeds 5-minute windows of service metrics and log templates as vectors and keeps months of history as 1-bit RaBitQ codes (about 60 B of RAM per window). It compares the failure against labelled incidents and against normal history, then attaches the closest past incident to the Alertmanager notification, or says it looks new.
 
-**Status: v0.6 prototype, tuned on short real fault-injection recordings (RCAEval) and on a dev split of multi-week real recordings (GAIA, OpenRCA), then scored once on a held-out test split.** It works end to end. On GAIA's held-out weeks 5–9, it ranks the right fault type first 98% of the time, and 93% of repeats get the right incident type and pass its own threshold (v0.5: 32%). On recordings with only host-level metrics, ranking stays at 31–47%, and on OpenRCA Market 43% of never-seen failure types still pass as repeats. Read [docs/findings.md](docs/findings.md) before relying on it.
+**Status: v0.7 prototype. Settings are chosen on multi-week real recordings (GAIA, OpenRCA Bank and Market), and each version is scored once on a system it has not seen (v0.7: OpenRCA Telecom).** It works end to end.
+- On GAIA, it ranks the right fault type first 97% of the time, and 88% of repeats get the right incident type and pass its own threshold.
+- It now measures how well its own incident library tells incidents apart, and gets stricter when it can't. On OpenRCA Market that cuts never-seen failure types passing as repeats from 43–46% to 4–6%, but it also passes few real repeats there.
+- On host-level metrics, ranking stays at 29–47%.
+- On the held-out Telecom system, ranking is 77%, but a veto against normal history rejects most repeats (14% pass, 36% with trace-derived latency on its containers).
+- Queries take 79 ms at p99 over two months of history.
+
+Read [docs/findings.md](docs/findings.md) before relying on it.
 
 ```
 [FIRING] checkout-api ServiceDegraded
@@ -27,7 +34,7 @@ pip install -e ".[fast,dev,bench]"                 # fast = numba scan kernel (o
 darius demo                                        # replay a simulated fleet, label incidents, fire alerts
 darius serve --data ./data --port 8090             # HTTP API (set DARIUS_API_TOKEN to require auth)
 darius bench --out results                         # synthetic dev/test benchmark, ~25 min
-pytest                                             # 49 tests
+pytest                                             # 58 tests
 ```
 
 Docker: `docker build -t darius . && docker run -p 8090:8090 -v $PWD/data:/data -e DARIUS_API_TOKEN=... darius`.
@@ -66,10 +73,12 @@ alert -> last 3 windows -> library score per incident (fused 0.5 metrics / 0.5 l
 - **Hybrid scoring.** Each part is a config switch. v0.4 defaults were chosen on RCAEval RE1-OB, with a self-calibration check on the synthetic dev fleet; v0.6 changed two of them on the replay dev split.
   - **Shortlist rerank** (`rerank = "dtw"`, K = 20, `rerank_alpha = 0.25`): re-orders darius's top 20 by DTW distance on raw z-score windows, using rank fusion that mostly trusts the reranker.
   - **Magnitude term** (`magnitude_beta = 0.5`): penalizes an incident whose window is much bigger or smaller than the alert's. Since v0.6 it also applies to unlabelled history (`history_magnitude = "size"`, from each window's stored size), so a small flicker with a fault's shape cannot cancel the fault.
-  - **Novelty term** (`novelty_gamma`, off since v0.6): lowers the decision by the relative distance to the closest shortlisted incident. On long replays it rejected most real repeats. Every result still reports `novelty`. `novelty_gamma = 2.0` with `novelty_mode = "rank"` uses it only to order alerts, which was the better setting on OpenRCA Market.
+  - **Novelty term** (`novelty_gamma = 2.0`): lowers the decision by the relative distance to the closest shortlisted incident.
+    - `novelty_mode = "auto"` (v0.7): at each calibration, darius measures leave-one-out R@1 over its own incident library. Below 0.7, or with fewer than 5 incidents that share a type, the term is in the gate. Otherwise it only orders alerts.
+    - Every result reports `novelty` and the `novelty_mode` in force. `"gate"` and `"rank"` fix the mode by hand.
   - **Ratio veto** (`rerank_ratio_max = 1.25`): turns a match into "looks new" when the alert sits closer to unlabelled normal history than to the best incident.
 - **Storage:**
-  - Segments under 20k windows are flat and zero-centred, so a single lookup table covers every segment. A numba kernel scans them all at once.
+  - Segments under 20k windows are flat and zero-centred, so a single lookup table covers every segment. Numba kernels scan them all at once and turn the scan into distance estimates in the same pass.
   - RAM per window: 32 B metric code + 16 B log code + four fp16 factors + 4 B uint32 timestamp. Each window's size (fp16, 2 B) stays on disk, memory-mapped.
   - Float16 vectors for rerank stay on disk, memory-mapped.
   - The incident library keeps each window's z-scores for the reranker: 2,030 B per library window, up from 1,548.
@@ -167,6 +176,40 @@ python scripts/v06_replay.py test --baseline shift --jobs 12 --variants results/
 
 GAIA is the [GAIA-DataSet](https://github.com/CloudWise-OpenSource/GAIA-DataSet) MicroSS folder (metric, business, run; unzipped). OpenRCA is the [Google Drive data](https://github.com/microsoft/OpenRCA) for Bank and Market. The first run builds a cache (about 1 hour for GAIA's 24 GB of logs).
 
+### Self-calibrated strictness and a held-out system (v0.7)
+
+Every v0.6 recording is dev, and OpenRCA Telecom, never seen before, is test. Protocol: [results/v07/dev_protocol.md](results/v07/dev_protocol.md). Choice: [results/v07/dev_choice.json](results/v07/dev_choice.json).
+
+| Dev, v0.6 → v0.7 default | GAIA (62 days) | Bank | Market-1 | Market-2 |
+| --- | --- | --- | --- | --- |
+| Repeats | 1254 | 128 | 53 | 63 |
+| Library LOO R@1 measured by darius (mode) | 0.83–1.0 (rank) | 0.22–0.40 (gate) | 0.45 (gate) | 0.33 (gate) |
+| Right match and passes τ | 0.879 → 0.875 | 0.141 → 0.109 | 0.321 → 0.151 | 0.238 → 0.063 |
+| New failures passing τ | 0.009 → 0.013 | 0.167 → 0.144 | 0.461 → 0.061 | 0.426 → 0.041 |
+| J | +0.870 → +0.862 | −0.026 → −0.035 | −0.140 → +0.090 | −0.188 → +0.022 |
+
+Mean dev J goes from 0.129 to 0.235. Trace-derived latency and error roles, gap-edge exclusion and a longer level-correction window were tried and not adopted; see findings.
+
+| Test: OpenRCA Telecom (44 repeats), every variant | |
+| --- | --- |
+| R@1 | 0.773 |
+| Right match and passes τ / new failures passing τ | 0.136 / 0.030 |
+| J | +0.106 (the same for v0.6 and v0.7) |
+| Repeats vetoed as closer to normal history | 37 of 44 |
+
+With trace-derived latency on Telecom's containers, which otherwise carry only CPU and memory, R@1 is 0.818, right-and-pass 0.364 and J +0.318. Dev had called trace roles a tie (+0.002), so they were not adopted. Test disagrees in size: on Bank and Market traces replaced live proxy metrics, while on Telecom they filled dead slots. See findings, v0.7.
+
+| Query latency alone, GAIA 62 days (1.11 M windows) | p50 | p99 |
+| --- | --- | --- |
+| v0.6 | 136 ms | 152 ms |
+| v0.7, same results | 69 ms | 79 ms |
+
+```bash
+python scripts/v07_replay.py dev-base --jobs 8          # and dev-traces; test runs only once dev_choice.json exists
+python results/v07/select.py dev
+python scripts/v07_latency.py path/cache/gaia path/latency-store
+```
+
 ## What the benchmarks say
 
 Details and numbers are in [docs/findings.md](docs/findings.md).
@@ -206,15 +249,20 @@ Details and numbers are in [docs/findings.md](docs/findings.md).
     - Out of the gate: GAIA right-and-pass is 0.76 → 0.92 on test.
     - But never-seen Market failures passing jump from 4% to 43%.
     - Dev chose "off" over "ranking only" by 0.002 AUROC; on test, ranking-only was ahead by 0.019 (all on Market).
+16. **v0.7: darius can tell when its own library can't be trusted.** Leave-one-out R@1 over its incident library tracks the replay's R@1 (GAIA 0.83–1.0 vs 0.97; Bank and Market 0.22–0.48 vs 0.31–0.47). Using it to choose strictness raised mean dev J from 0.129 to 0.235. On Market the gain is strictness, not better matching.
+17. **v0.7: trace latency helps where it fills dead slots, not where it replaces live proxies.** On Bank and Market-1, R@1 fell when span latency replaced proxy metrics, and dev called it a tie. On Telecom, where the containers had only CPU and memory, it raised J from 0.106 to 0.318.
+18. **v0.7: on a held-out system, ranking held up and the veto did not.** On Telecom, 77% of repeats rank right, but the ratio veto rejects 37 of 44 repeats: containers with only CPU and memory look like each other's normal history.
+19. **v0.7: query time was not in the scan.** Library chaining and fp16 copies took most of it. Removing them halved latency with the same results; more threads did not help.
 
 ## Limitations
 
 - RCAEval recordings are short (12–70 min), so z-scores use each case's pre-injection period instead of the seasonal baseline. Queries use the root-cause service, which is an oracle choice; real alerts often fire on the frontend.
 - On harder systems (Sock Shop, 6 fault types), the top-1 match is the right fault type only 58–70% of the time. The right one is usually in the top 5 (92–95%).
 - darius rejects normal traffic on real data, but most never-labelled fault types still clear the threshold (see findings, v0.3 and v0.4). Treat "matches INC-x" as "looks like an incident of this family", not as proof of the same root cause.
-- Without the novelty term in the gate (v0.6 default), never-seen failure types pass as repeats far more often on OpenRCA Market: 43–46%, against 2–6% with it. On GAIA they stay at 0–3%. On a fleet like Market, try `novelty_gamma = 2.0` with `novelty_mode = "gate"` (stricter) or `"rank"` (order only).
+- When its library can't tell its incidents apart (OpenRCA Bank and Market), darius gets strict: few never-seen failures pass, but few real repeats pass either (6–15% on Market). When the library's own R@1 sits near the 0.7 cut (Telecom), the mode can switch from day to day.
+- The ratio veto rejects most repeats on systems whose components have few live metrics (Telecom containers: CPU and memory only). Set `rerank_ratio_max = inf` to turn it off on such a fleet, at the cost of more look-alikes passing.
 - On long recordings, the seasonal z-score still saturates for metrics that are flat within an hour but shift between hours. The v0.6 level correction cuts this sharply on GAIA, less on Bank (50% of normal steps at |z| ≥ 3, down from 69%). On Bank it also absorbs some faults. See findings, v0.5 and v0.6.
-- Query latency grows linearly with history: p99 153 ms at two months and 1.1 M windows. That's over the 100 ms target.
+- Query latency grows linearly with history: p99 79 ms at two months and 1.1 M windows (v0.7), under the 100 ms target.
 - RE2 logs were capped at 20 lines per service per 10 s and truncated to 200 characters to keep Drain3 tractable. Production ingest has no such cap yet; add one before pointing a chatty service at it.
 - No exponential histograms (OTLP), no multi-tenant isolation, single process.
 
@@ -224,22 +272,23 @@ Details and numbers are in [docs/findings.md](docs/findings.md).
 src/darius/
   config.py      geometry, roles, engine defaults (synthetic dev split; RE1-OB; replay dev split)
   featurize.py   seasonal baseline, metric/log vectors (batch + streaming)
-  rabitq.py      IVF + 1-bit RaBitQ, LUT scan (numba kernel when available)
+  rabitq.py      IVF + 1-bit RaBitQ, LUT scan and distance estimate (numba kernels when available)
   segments.py    exact and RaBitQ segments, FlatView, temporal chain scoring
   store.py       hot/daily/weekly tiers, retention, incident library, z-score series
   query.py       search, background contrast, incident ranking, hybrid gate + rerank
   rerank.py      DTW/Euclidean distances, magnitude term, novelty term, rank fusion, ratio veto
-  engine.py      streaming ingest with watermarks, self-calibration
+  engine.py      streaming ingest with watermarks, self-calibration, library leave-one-out R@1
   server.py      FastAPI app, auth, OTLP and remote_write receivers
   ingest/        metric-to-role mapping, OTLP and remote_write decoding
   notify.py      Slack text and alert annotations
   sim.py         synthetic fleet + fault injection
   bench/         synthetic dev/test benchmark (+ v0.3 stage), RCAEval harness, v0.4 real-dev tuning,
-                 multi-week replay (replay.py, v0.5; dev/test spans and variants, v0.6) and GAIA/OpenRCA
-                 loaders (recordings.py)
+                 multi-week replay (replay.py, v0.5; dev/test spans and variants, v0.6; v0.7 variants),
+                 GAIA/OpenRCA loaders incl. Telecom (recordings.py), trace-derived roles (traces.py, v0.7)
 docs/            findings, integrations
 examples/        OTel Collector, Prometheus, mapping rules
-scripts/         one-off tools: latency probe on a replayed store, z-scale probe, v0.6 dev/test replay driver
+scripts/         one-off tools: latency probes, z-scale probe, v0.6 and v0.7 replay drivers, trace caches,
+                 Bank fault-length check
 results/         reports and raw JSON
 ```
 

@@ -1,0 +1,112 @@
+1 {'p50_ms': 141.9811999949161, 'p99_ms': 150.4472049960168, 'identical_to_4': True}
+2 {'p50_ms': 131.46209999831626, 'p99_ms': 139.74725200547255, 'identical_to_4': True}
+4 {'p50_ms': 129.82649999321438, 'p99_ms': 147.28914300896574, 'identical_to_4': True}
+6 {'p50_ms': 138.22310000250582, 'p99_ms': 151.18054700098583, 'identical_to_4': True}
+8 {'p50_ms': 144.50154999940423, 'p99_ms': 154.78936600062298, 'identical_to_4': True}
+12 {'p50_ms': 151.0437999968417, 'p99_ms': 159.1191669953696, 'identical_to_4': True}
+16 {'p50_ms': 151.93210000143154, 'p99_ms': 166.18612200007192, 'identical_to_4': True}
+         816070 function calls (815392 primitive calls) in 4.094 seconds
+
+   Ordered by: cumulative time
+   List reduced from 191 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        3    0.005    0.002    4.094    1.365 C:\projects\darius\scripts\v07_latency.py:65(run_round)
+       30    0.026    0.001    4.089    0.136 C:\projects\darius\src\darius\query.py:250(find_matches)
+       30    0.289    0.010    1.965    0.066 C:\projects\darius\src\darius\query.py:148(score_library)
+      288    0.786    0.003    1.640    0.006 C:\projects\darius\src\darius\segments.py:93(chain)
+       30    0.010    0.000    1.526    0.051 C:\projects\darius\src\darius\query.py:38(search_windows)
+       30    0.083    0.003    1.364    0.045 C:\projects\darius\src\darius\segments.py:394(search_parts)
+       60    0.488    0.008    0.917    0.015 C:\projects\darius\src\darius\segments.py:377(_estimate)
+     2874    0.002    0.000    0.478    0.000 C:\projects\darius\.venv\Lib\site-packages\numpy\_core\fromnumeric.py:48(_wrapfunc)
+       75    0.357    0.005    0.357    0.005 C:\projects\darius\src\darius\segments.py:159(vectors)
+       60    0.072    0.001    0.267    0.004 C:\projects\darius\src\darius\segments.py:386(_top)
+       30    0.002    0.000    0.257    0.009 C:\projects\darius\src\darius\query.py:206(rerank_distances)
+       60    0.249    0.004    0.250    0.004 C:\projects\darius\src\darius\rabitq.py:39(scan_ip)
+      405    0.006    0.000    0.243    0.001 C:\projects\darius\.venv\Lib\site-packages\numpy\lib\_arraysetops_impl.py:145(unique)
+      405    0.002    0.000    0.237    0.001 C:\projects\darius\.venv\Lib\site-packages\numpy\lib\_arraysetops_impl.py:350(_unique1d)
+       30    0.000    0.000    0.214    0.007 C:\projects\darius\.venv\Lib\site-packages\numpy\lib\_arraysetops_impl.py:958(isin)
+       30    0.213    0.007    0.214    0.007 C:\projects\darius\.venv\Lib\site-packages\numpy\lib\_arraysetops_impl.py:806(_isin)
+      405    0.202    0.000    0.202    0.000 {built-in method numpy._core._multiarray_umath._unique_hash}
+      360    0.001    0.000    0.199    0.001 C:\projects\darius\.venv\Lib\site-packages\numpy\_core\fromnumeric.py:848(argpartition)
+      360    0.198    0.001    0.198    0.001 {method 'argpartition' of 'numpy.ndarray' objects}
+      120    0.149    0.001    0.196    0.002 C:\projects\darius\src\darius\query.py:101(map_incidents)
+     5058    0.190    0.000    0.190    0.000 {method 'astype' of 'numpy.ndarray' objects}
+      606    0.000    0.000    0.182    0.000 C:\projects\darius\.venv\Lib\site-packages\numpy\_core\fromnumeric.py:1459(searchsorted)
+      606    0.180    0.000    0.180    0.000 {method 'searchsorted' of 'numpy.ndarray' objects}
+      300    0.064    0.000    0.083    0.000 C:\projects\darius\src\darius\segments.py:170(search)
+      330    0.000    0.000    0.076    0.000 C:\projects\darius\.venv\Lib\site-packages\numpy\_core\fromnumeric.py:1115(argsort)
+      330    0.075    0.000    0.075    0.000 {method 'argsort' of 'numpy.ndarray' objects}
+     2367    0.004    0.000    0.070    0.000 C:\projects\darius\src\darius\segments.py:279(vectors)
+       30    0.006    0.000    0.056    0.002 C:\projects\darius\src\darius\query.py:137(unlabelled_clusters)
+       30    0.001    0.000    0.054    0.002 C:\projects\darius\src\darius\query.py:124(rank_incidents)
+       30    0.001    0.000    0.049    0.002 C:\projects\darius\src\darius\query.py:190(background_score)
+
+
+
+{
+ "recording": "gaia",
+ "ingest_s": 1215.5095493793488,
+ "library_r1": 1.0,
+ "novelty_mode": "auto",
+ "services": [
+  "dbservice1",
+  "dbservice2",
+  "logservice1",
+  "logservice2",
+  "mobservice1",
+  "mobservice2",
+  "redisservice1",
+  "redisservice2",
+  "webservice1",
+  "webservice2"
+ ],
+ "rounds": 20,
+ "hot_windows": 19198,
+ "segment_windows": 1113325,
+ "segments": 214,
+ "segment_ram_bytes": 67135052,
+ "segment_ram_bytes_per_window": 60.301396267936134,
+ "segment_disk_bytes": 927066666,
+ "library_windows": 41951,
+ "library_ram_bytes_per_window": 2030.0,
+ "zseries_disk_bytes": 84404480,
+ "incidents": 1481,
+ "threads": {
+  "1": {
+   "p50_ms": 141.9811999949161,
+   "p99_ms": 150.4472049960168,
+   "identical_to_4": true
+  },
+  "2": {
+   "p50_ms": 131.46209999831626,
+   "p99_ms": 139.74725200547255,
+   "identical_to_4": true
+  },
+  "4": {
+   "p50_ms": 129.82649999321438,
+   "p99_ms": 147.28914300896574,
+   "identical_to_4": true
+  },
+  "6": {
+   "p50_ms": 138.22310000250582,
+   "p99_ms": 151.18054700098583,
+   "identical_to_4": true
+  },
+  "8": {
+   "p50_ms": 144.50154999940423,
+   "p99_ms": 154.78936600062298,
+   "identical_to_4": true
+  },
+  "12": {
+   "p50_ms": 151.0437999968417,
+   "p99_ms": 159.1191669953696,
+   "identical_to_4": true
+  },
+  "16": {
+   "p50_ms": 151.93210000143154,
+   "p99_ms": 166.18612200007192,
+   "identical_to_4": true
+  }
+ }
+}
