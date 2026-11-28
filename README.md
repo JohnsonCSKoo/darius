@@ -4,12 +4,13 @@ When an alert fires, darius answers one question: has this failure happened befo
 
 It embeds 5-minute windows of service metrics and log templates as vectors and keeps months of history as 1-bit RaBitQ codes (about 60 B of RAM per window). It compares the failure against labelled incidents and against normal history, then attaches the closest past incident to the Alertmanager notification, or says it looks new.
 
-**Status: v0.7 prototype. Settings are chosen on multi-week real recordings (GAIA, OpenRCA Bank and Market), and each version is scored once on a system it has not seen (v0.7: OpenRCA Telecom).** It works end to end.
+**Status: v0.8 prototype. Settings are chosen on multi-week real recordings (GAIA, OpenRCA Bank, Market and Telecom), and each version is scored once on a system it has not seen. v0.7 was scored on Telecom; v0.8's held-out set has not been picked yet, so v0.8 has dev results only.** It works end to end.
 - On GAIA, it ranks the right fault type first 97% of the time, and 88% of repeats get the right incident type and pass its own threshold.
 - It now measures how well its own incident library tells incidents apart, and gets stricter when it can't. On OpenRCA Market that cuts never-seen failure types passing as repeats from 43–46% to 4–6%, but it also passes few real repeats there.
 - On host-level metrics, ranking stays at 29–47%.
 - On the held-out Telecom system, ranking is 77%, but a veto against normal history rejects most repeats (14% pass, 36% with trace-derived latency on its containers).
 - Queries take 79 ms at p99 over two months of history.
+- v0.8 tried three ways to loosen that veto on alerts with few live metrics. None helped on the base dev recordings, because the self-calibrated threshold then rejects the same repeats.
 
 Read [docs/findings.md](docs/findings.md) before relying on it.
 
@@ -34,7 +35,7 @@ pip install -e ".[fast,dev,bench]"                 # fast = numba scan kernel (o
 darius demo                                        # replay a simulated fleet, label incidents, fire alerts
 darius serve --data ./data --port 8090             # HTTP API (set DARIUS_API_TOKEN to require auth)
 darius bench --out results                         # synthetic dev/test benchmark, ~25 min
-pytest                                             # 58 tests
+pytest                                             # 62 tests
 ```
 
 Docker: `docker build -t darius . && docker run -p 8090:8090 -v $PWD/data:/data -e DARIUS_API_TOKEN=... darius`.
@@ -210,6 +211,28 @@ python results/v07/select.py dev
 python scripts/v07_latency.py path/cache/gaia path/latency-store
 ```
 
+### The veto, dead-slot trace roles and hysteresis (v0.8, dev only)
+
+Telecom is now dev; no held-out test set has been picked yet ([candidates](results/v08/test_candidates.md)). Protocol: [results/v08/dev_protocol.md](results/v08/dev_protocol.md). Choice: [results/v08/dev_choice.json](results/v08/dev_choice.json).
+
+| Mean dev J (GAIA, Bank, Market-1, Market-2, Telecom) | No traces | Traces in every slot | Traces in dead slots |
+| --- | --- | --- | --- |
+| v0.7 default | 0.209 | 0.253 | **0.248** (chosen) |
+| veto against own service only | 0.207 | 0.281 | 0.257 |
+| veto margin × √(8 / live roles) | 0.209 | 0.278 | 0.268 |
+| no veto below 4 live roles | 0.199 | 0.227 | 0.235 |
+| hysteresis on the strictness cut | 0.209 | 0.253 | 0.248 |
+
+- The engine defaults are unchanged; the variant is chosen on the no-traces column first.
+- The dead-slot trace rule is adopted for the OpenRCA loaders, but its whole margin is Telecom's. Without Telecom it is slightly worse than no traces.
+- Removing vetoes on Telecom moved the rejection to the self-calibrated τ.
+- Hysteresis stopped the strictness mode from flipping on Telecom (3 switches → 0) and changed no decision.
+
+```bash
+python scripts/v08_replay.py dev-base --jobs 7          # and dev-traces, dev-deadtraces
+python results/v08/select.py
+```
+
 ## What the benchmarks say
 
 Details and numbers are in [docs/findings.md](docs/findings.md).
@@ -253,14 +276,17 @@ Details and numbers are in [docs/findings.md](docs/findings.md).
 17. **v0.7: trace latency helps where it fills dead slots, not where it replaces live proxies.** On Bank and Market-1, R@1 fell when span latency replaced proxy metrics, and dev called it a tie. On Telecom, where the containers had only CPU and memory, it raised J from 0.106 to 0.318.
 18. **v0.7: on a held-out system, ranking held up and the veto did not.** On Telecom, 77% of repeats rank right, but the ratio veto rejects 37 of 44 repeats: containers with only CPU and memory look like each other's normal history.
 19. **v0.7: query time was not in the scan.** Library chaining and fp16 copies took most of it. Removing them halved latency with the same results; more threads did not help.
+20. **v0.8: on Telecom, the veto was hiding a threshold problem.** Three ways to veto less cut vetoed repeats from 37 to 19–23 of 44, but τ rose from about −100 to a real score, and the same repeats failed the threshold instead. Unlabelled CPU bumps on two-metric containers score like CPU faults; that is the cause to fix, not the veto.
+21. **v0.8: span latency helps where every latency slot is dead, not where it sits next to a live proxy.** On Telecom it raised J from 0.106 to 0.318. On Market, filling only the dead slots beside a live packet-count proxy lowered Market-1 R@1 from 0.472 to 0.302.
 
 ## Limitations
 
 - RCAEval recordings are short (12–70 min), so z-scores use each case's pre-injection period instead of the seasonal baseline. Queries use the root-cause service, which is an oracle choice; real alerts often fire on the frontend.
 - On harder systems (Sock Shop, 6 fault types), the top-1 match is the right fault type only 58–70% of the time. The right one is usually in the top 5 (92–95%).
 - darius rejects normal traffic on real data, but most never-labelled fault types still clear the threshold (see findings, v0.3 and v0.4). Treat "matches INC-x" as "looks like an incident of this family", not as proof of the same root cause.
-- When its library can't tell its incidents apart (OpenRCA Bank and Market), darius gets strict: few never-seen failures pass, but few real repeats pass either (6–15% on Market). When the library's own R@1 sits near the 0.7 cut (Telecom), the mode can switch from day to day.
-- The ratio veto rejects most repeats on systems whose components have few live metrics (Telecom containers: CPU and memory only). Set `rerank_ratio_max = inf` to turn it off on such a fleet, at the cost of more look-alikes passing.
+- When its library can't tell its incidents apart (OpenRCA Bank and Market), darius gets strict: few never-seen failures pass, but few real repeats pass either (6–15% on Market). When the library's own R@1 sits near the 0.7 cut (Telecom), the mode can switch from day to day; `strict_band = 0.05` stops that.
+- On systems whose components have few live metrics (Telecom containers: CPU and memory only), most repeats are rejected. Loosening the ratio veto (`veto_scope`, `veto_live`) does not help on its own: the self-calibrated threshold then rejects them, because unlabelled windows there score as high as real repeats.
+- v0.8 has no held-out test result yet.
 - On long recordings, the seasonal z-score still saturates for metrics that are flat within an hour but shift between hours. The v0.6 level correction cuts this sharply on GAIA, less on Bank (50% of normal steps at |z| ≥ 3, down from 69%). On Bank it also absorbs some faults. See findings, v0.5 and v0.6.
 - Query latency grows linearly with history: p99 79 ms at two months and 1.1 M windows (v0.7), under the 100 ms target.
 - RE2 logs were capped at 20 lines per service per 10 s and truncated to 200 characters to keep Drain3 tractable. Production ingest has no such cap yet; add one before pointing a chatty service at it.
@@ -284,11 +310,12 @@ src/darius/
   sim.py         synthetic fleet + fault injection
   bench/         synthetic dev/test benchmark (+ v0.3 stage), RCAEval harness, v0.4 real-dev tuning,
                  multi-week replay (replay.py, v0.5; dev/test spans and variants, v0.6; v0.7 variants),
-                 GAIA/OpenRCA loaders incl. Telecom (recordings.py), trace-derived roles (traces.py, v0.7)
+                 GAIA/OpenRCA loaders incl. Telecom (recordings.py), trace-derived roles (traces.py, v0.7;
+                 dead-slot rule, v0.8), Windows power-throttling helper for replay workers (winproc.py)
 docs/            findings, integrations
 examples/        OTel Collector, Prometheus, mapping rules
-scripts/         one-off tools: latency probes, z-scale probe, v0.6 and v0.7 replay drivers, trace caches,
-                 Bank fault-length check
+scripts/         one-off tools: latency probes, z-scale probe, v0.6-v0.8 replay drivers, trace caches,
+                 Bank fault-length check, v0.8 structure probe (live roles, dead slots), no_power_throttle
 results/         reports and raw JSON
 ```
 

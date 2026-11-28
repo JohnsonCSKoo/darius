@@ -749,3 +749,99 @@ Three changes remove work without changing the maths instead:
 2. **Trace latency only where a component has no live latency signal** (see "Where test agrees", item 1). This is a mapping rule for the loaders and for `ingest/` mapping, tested on dev first.
 3. **Hysteresis on the strictness cut,** so a library at about 0.7 does not flip the mode daily.
 4. **Matching on host-level systems** is still the main open problem. Bank and Market R@1 stay at 0.29–0.47 whatever fills the latency slots. A matcher-only benchmark built for "same fault type, not same shape" ([READ-Bench](https://huggingface.co/datasets/c3aiia3c/read-bench), 12 datasets with published baselines) would test the matcher apart from the gate. It needs a channel-agnostic feature path first, and its licence is non-commercial.
+
+# v0.8: the veto, trace roles in dead slots, hysteresis (dev only so far)
+
+Numbers: [dev scores](../results/v08/dev_scores.txt), reports in [dev-base](../results/v08/dev-base/report.md), [dev-traces](../results/v08/dev-traces/report.md) and [dev-deadtraces](../results/v08/dev-deadtraces/report.md). Raw: `replay.json` and `runs/` in each folder.
+
+v0.8 acts on the v0.7 next steps. Telecom, the v0.7 test set, has been seen and is now dev. No unseen multi-day recording is left, so **this version has no test result yet**. Candidates for a new held-out set are in [test_candidates.md](../results/v08/test_candidates.md); nothing is scored as test until one is picked.
+
+| Split | Recordings | Repeats |
+| --- | --- | --- |
+| dev | GAIA (62 days), OpenRCA Bank, Market-1, Market-2, Telecom; the four OpenRCA ones also with trace roles under two rules | 1254 + 128 + 53 + 63 + 44 |
+| test | not picked | - |
+
+- The protocol was written before any v0.8 replay started: [results/v08/dev_protocol.md](../results/v08/dev_protocol.md). Selection is by mean J over the five recordings; margins under 0.01 are ties, and the simpler option wins a tie.
+- The variant was chosen on the base recordings first, then the trace rule with that variant.
+- The choice is in [results/v08/dev_choice.json](../results/v08/dev_choice.json).
+
+## What changed
+
+1. **Trace roles in dead slots only** (benchmark loaders). In the OpenRCA recordings, span-derived p50/p95/p99, and the error fraction where spans carry a status, now fill only the slots that are missing or constant on a component's first recorded day. Live proxies stay.
+   - The rule is `bench.traces.dead_slots`: a slot is dead if it is finite on under 10% of the component's data steps, or constant, counting steps more than 1 h from its faults.
+   - The recordings are cached as `<kind>+deadtraces`.
+   - **Adopted by the protocol, but on one recording's strength.** See (b).
+2. **Nothing changed in the engine's defaults.** The veto options and the hysteresis are in the code (`veto_scope`, `veto_live`, `veto_min_live`, `strict_band`), off by default. Results now report the alert's `live_roles`.
+
+## (a) The ratio veto on alerts with few live roles
+
+The options, fixed before the replays:
+- **a1:** veto only against the alert's own service's unlabelled history.
+- **a2:** veto limit 1.25 × √(8 / live roles).
+- **a3:** no veto below 4 live roles.
+
+A role is live if any |z| in the alert window exceeds 0.01; a dead role z-scores to exactly 0.
+
+| Base recordings, J | GAIA | Bank | Market-1 | Market-2 | Telecom | Mean |
+| --- | --- | --- | --- | --- | --- | --- |
+| v0.7 default | +0.862 | −0.035 | +0.090 | +0.022 | +0.106 | **0.209** |
+| a1, own service | +0.869 | **−0.123** | +0.120 | +0.035 | +0.136 | 0.207 |
+| a2, margin by live roles | +0.869 | −0.007 | +0.112 | +0.019 | +0.053 | 0.209 |
+| a3, off below 4 live roles | +0.862 | −0.048 | +0.090 | +0.022 | +0.068 | 0.199 |
+
+None of the three beats the v0.7 default by 0.01, so the veto is unchanged. What happened on Telecom, the system the change was aimed at:
+- **The vetoes did fall.** Repeats vetoed went from 37 of 44 to 22 (a1), 23 (a2) and 19 (a3). Under a3, none of the 16 CPU-fault repeats is vetoed any more.
+- **τ rose to replace them.** With the veto, almost every calibration window was vetoed too, so τ sat near −100 (the veto offset). With fewer vetoes, τ settles at a real score (about −0.03 to −1), and the score gate rejects the same repeats: right-and-pass is 5–8 of 44, against 6 before.
+- **So the veto was hiding the real problem.** On Telecom, unlabelled anomalous windows score as high as the real repeats, so a threshold at their 95th percentile rejects the repeats whichever check fires first.
+- **On Bank, a1 is clearly worse, by the same mechanism.**
+  - Vetoes fall (74 → 53 of 128 repeats), but the median τ rises from −0.95 to −0.35.
+  - Right matches that escape the veto but miss τ go from 8 to 28.
+  - Right-and-pass drops from 14 to 2.
+
+**With trace roles, the picture differs.** On the all-slot trace store, a1 and a2 raise mean J by +0.028 and +0.025 (Telecom +0.09 and +0.05, Market-1 +0.06 and +0.02). The protocol chose the variant on the base recordings, so that is a candidate for the next version, not a v0.8 change.
+
+## (b) Trace latency only in dead slots
+
+Mean J with the v0.7 default:
+
+| | GAIA | Bank | Market-1 | Market-2 | Telecom | Mean | Mean without Telecom |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| No traces | +0.862 | −0.035 | +0.090 | +0.022 | +0.106 | 0.209 | 0.235 |
+| Every slot (v0.7 rule) | +0.862 | +0.035 | +0.040 | +0.010 | **+0.318** | 0.253 | 0.237 |
+| Dead slots only (v0.8 rule) | +0.862 | −0.028 | +0.037 | +0.050 | **+0.318** | 0.248 | 0.230 |
+| R@1 (none / every / dead) | 0.970 | 0.312 / 0.289 / 0.328 | 0.472 / 0.358 / **0.302** | 0.381 / 0.413 / 0.381 | 0.773 / 0.818 / 0.818 | | |
+
+- **Both rules clear the 0.01 bar over no traces, and they tie with each other** (0.005 apart). By the protocol's tie-break, the dead-slot rule wins, since it replaces fewer slots.
+- **The whole margin is Telecom's.** There, the two rules give the same recording: every slot on its containers was dead.
+  - On Bank, Market-1 and Market-2, the dead-slot rule is slightly worse than no traces (mean J 0.020 vs 0.026).
+  - Market-1 R@1 falls further than under the v0.7 rule (0.472 → 0.302).
+  - On Market, the rule keeps the live p50 proxy (packets out) and fills p95, p99 and the error slot. A packet count next to span percentiles is evidently a worse combination than either alone.
+- **The hypothesis from v0.7,** "span latency helps where a slot is dead and hurts where it replaces a live proxy", is **half supported.** It helps where everything was dead (Telecom). Where slots are only partly dead (Market), filling them did not help.
+
+## (c) Hysteresis on the strictness cut
+
+- **The band (strict below 0.65, relax at or above 0.75) stopped the flipping.** On Telecom the mode switched 3 times in 15 calibrations without it and never with it: the library never reached 0.75, so it stayed strict. GAIA (1 switch, at the start) and Bank (none) are unchanged.
+- **J is the same on every recording**, because on Telecom the veto decides before the novelty term does.
+- **Open-set AUROC rose slightly,** 0.750 → 0.752 on the mean, and 0.730 → 0.737 on Telecom.
+- A tie, so it was not adopted. It stays available as `strict_band = 0.05`.
+
+## Run time: replays were 4× slower on efficiency cores
+
+- **What happened:** the first hours of the v0.8 replays ran at about a quarter of v0.7's speed, while the machine sat mostly idle (14% CPU).
+- **The cause:** Windows 11 treats background below-normal processes as EcoQoS, which on this hybrid CPU (6 performance and 4 efficiency cores) kept all 14 workers on the 4 efficiency cores. In v0.7 the workers had accidentally inherited Normal priority, and so ran on the performance cores.
+- **The fix:** switching off power throttling for each replay process (`bench/winproc.py`; `scripts/no_power_throttle.py` for processes already running). Their total went from 3.4 to 14.4 cores, still at below-normal priority, so they still yield to interactive work. Replay workers now do this to themselves at start.
+- Results are unaffected: it changes only which cores run them.
+
+## What did not help
+
+- **All three veto options on the base recordings** (a1 −0.002, a2 +0.000, a3 −0.010). Removing the veto on Telecom only moved the rejection to τ.
+- **The veto against the alert's own service only (a1) on Bank:** J −0.035 → −0.123.
+- **Trace values in Market's dead slots** next to a live packet-count proxy: Market-1 R@1 0.472 → 0.302.
+- **Hysteresis:** it fixed the flipping but changed no decision.
+
+## Next
+
+1. **Pick and score a held-out test set** ([test_candidates.md](../results/v08/test_candidates.md)).
+2. **Why Telecom's normal windows score like incidents.** The veto and τ are two symptoms of one cause: on containers with two live roles, unlabelled CPU bumps look like CPU faults. Background contrast against the alert's own service, or scoring only live roles, attacks the cause rather than the gate.
+3. **Veto options on trace-filled recordings.** a1 and a2 gained +0.025–0.028 there; that should be chosen on dev with the trace store as the base, in a protocol that says so in advance.
+4. **The Market trace mapping:** fill all latency slots or none per component, rather than mixing a live proxy with span percentiles.

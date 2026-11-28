@@ -1,0 +1,232 @@
+openrca-telecom+deadtraces: identical to openrca-telecom+traces, not replayed (its dev-traces results stand for both)
+[11:51:04] replay: 35 runs on 3 processes
+[11:55:47]   [openrca-bank+deadtraces holdout=JVM Out of Memory (OOM) Heap] day 1: 16 queries, 12 labels, tau=-2.014, repeats correct+pass 3/7, 282s
+[11:55:48]   [openrca-bank+deadtraces holdout=None] day 1: 16 queries, 16 labels, tau=-2.014, repeats correct+pass 3/10, 282s
+[11:55:49]   [openrca-bank+deadtraces holdout=high CPU usage] day 1: 16 queries, 14 labels, tau=-2.363, repeats correct+pass 2/9, 284s
+[12:00:36]   [openrca-bank+deadtraces holdout=JVM Out of Memory (OOM) Heap] day 2: 22 queries, 12 labels, tau=-1.209, repeats correct+pass 3/7, 570s
+[12:00:38]   [openrca-bank+deadtraces holdout=high CPU usage] day 2: 22 queries, 14 labels, tau=-1.518, repeats correct+pass 2/9, 572s
+[12:00:38]   [openrca-bank+deadtraces holdout=None] day 2: 22 queries, 16 labels, tau=-1.723, repeats correct+pass 3/10, 573s
+[12:06:58]   [openrca-bank+deadtraces holdout=JVM Out of Memory (OOM) Heap] day 3: 44 queries, 23 labels, tau=-1.027, repeats correct+pass 3/16, 953s
+[12:07:01]   [openrca-bank+deadtraces holdout=high CPU usage] day 3: 44 queries, 22 labels, tau=-2.200, repeats correct+pass 2/15, 956s
+[12:07:07]   [openrca-bank+deadtraces holdout=None] day 3: 44 queries, 27 labels, tau=-1.584, repeats correct+pass 3/19, 961s
+[12:14:06]   [openrca-bank+deadtraces holdout=JVM Out of Memory (OOM) Heap] day 4: 63 queries, 38 labels, tau=-1.072, repeats correct+pass 4/31, 1381s
+[12:14:09]   [openrca-bank+deadtraces holdout=high CPU usage] day 4: 63 queries, 32 labels, tau=-1.434, repeats correct+pass 4/25, 1383s
+[12:14:16]   [openrca-bank+deadtraces holdout=None] day 4: 63 queries, 43 labels, tau=-1.286, repeats correct+pass 6/35, 1391s
+[12:19:19]   [openrca-bank+deadtraces holdout=high CPU usage] day 5: 63 queries, 32 labels, tau=-95.395, repeats correct+pass 4/25, 1693s
+[12:19:24]   [openrca-bank+deadtraces holdout=JVM Out of Memory (OOM) Heap] day 5: 63 queries, 38 labels, tau=-0.810, repeats correct+pass 4/31, 1698s
+[12:19:29]   [openrca-bank+deadtraces holdout=None] day 5: 63 queries, 43 labels, tau=-1.069, repeats correct+pass 6/35, 1704s
+[12:27:51]   [openrca-bank+deadtraces holdout=high CPU usage] day 6: 87 queries, 47 labels, tau=-0.977, repeats correct+pass 5/41, 2205s
+[12:27:52]   [openrca-bank+deadtraces holdout=JVM Out of Memory (OOM) Heap] day 6: 87 queries, 57 labels, tau=-1.653, repeats correct+pass 9/51, 2207s
+[12:28:02]   [openrca-bank+deadtraces holdout=None] day 6: 87 queries, 63 labels, tau=-1.421, repeats correct+pass 11/56, 2217s
+[12:36:04]   [openrca-bank+deadtraces holdout=high CPU usage] day 7: 107 queries, 61 labels, tau=-1.208, repeats correct+pass 6/54, 2698s
+[12:36:09]   [openrca-bank+deadtraces holdout=JVM Out of Memory (OOM) Heap] day 7: 107 queries, 73 labels, tau=-1.013, repeats correct+pass 10/66, 2704s
+[12:36:25]   [openrca-bank+deadtraces holdout=None] day 7: 107 queries, 80 labels, tau=-0.793, repeats correct+pass 12/72, 2720s
+[12:43:02]   [openrca-bank+deadtraces holdout=high CPU usage] day 8: 107 queries, 61 labels, tau=-0.966, repeats correct+pass 6/54, 3117s
+[12:43:07]   [openrca-bank+deadtraces holdout=JVM Out of Memory (OOM) Heap] day 8: 107 queries, 73 labels, tau=-0.448, repeats correct+pass 10/66, 3121s
+[12:43:27]   [openrca-bank+deadtraces holdout=None] day 8: 107 queries, 80 labels, tau=-1.591, repeats correct+pass 12/72, 3141s
+[12:52:59]   [openrca-bank+deadtraces holdout=high CPU usage] day 9: 126 queries, 70 labels, tau=-0.985, repeats correct+pass 7/63, 3714s
+[12:53:04]   [openrca-bank+deadtraces holdout=JVM Out of Memory (OOM) Heap] day 9: 126 queries, 86 labels, tau=-0.935, repeats correct+pass 13/79, 3719s
+[12:53:33]   [openrca-bank+deadtraces holdout=None] day 9: 126 queries, 93 labels, tau=-1.324, repeats correct+pass 14/85, 3748s
+[13:19:10]   [openrca-bank+deadtraces holdout=high CPU usage] day 19: 126 queries, 70 labels, tau=-0.837, repeats correct+pass 7/63, 5285s
+[13:19:11]   [openrca-bank+deadtraces holdout=high CPU usage] day 19: 126 queries, 70 labels, tau=-0.837, repeats correct+pass 7/63, 5286s
+[13:19:12]   [openrca-bank+deadtraces holdout=high CPU usage] day 19: 126 queries, 70 labels, tau=-0.837, repeats correct+pass 7/63, 5287s
+[13:19:13]   [openrca-bank+deadtraces holdout=high CPU usage] day 19: 126 queries, 70 labels, tau=-0.837, repeats correct+pass 7/63, 5288s
+[13:19:14]   [openrca-bank+deadtraces holdout=JVM Out of Memory (OOM) Heap] day 19: 126 queries, 86 labels, tau=-0.897, repeats correct+pass 13/79, 5288s
+[13:19:14]   [openrca-bank+deadtraces holdout=high CPU usage] day 19: 126 queries, 70 labels, tau=-0.837, repeats correct+pass 7/63, 5289s
+[13:19:15]   [openrca-bank+deadtraces holdout=JVM Out of Memory (OOM) Heap] day 19: 126 queries, 86 labels, tau=-0.897, repeats correct+pass 13/79, 5289s
+[13:19:15]   [openrca-bank+deadtraces holdout=high CPU usage] day 19: 126 queries, 70 labels, tau=-0.837, repeats correct+pass 7/63, 5290s
+[13:19:16]   [openrca-bank+deadtraces holdout=JVM Out of Memory (OOM) Heap] day 19: 126 queries, 86 labels, tau=-0.897, repeats correct+pass 13/79, 5290s
+[13:19:16]   [openrca-bank+deadtraces holdout=high CPU usage] day 19: 126 queries, 70 labels, tau=-0.837, repeats correct+pass 7/63, 5291s
+[13:19:17]   [openrca-bank+deadtraces holdout=JVM Out of Memory (OOM) Heap] day 19: 126 queries, 86 labels, tau=-0.897, repeats correct+pass 13/79, 5291s
+[13:19:17]   [openrca-bank+deadtraces holdout=high CPU usage] day 19: 126 queries, 70 labels, tau=-0.837, repeats correct+pass 7/63, 5292s
+[13:19:18]   [openrca-bank+deadtraces holdout=JVM Out of Memory (OOM) Heap] day 19: 126 queries, 86 labels, tau=-0.897, repeats correct+pass 13/79, 5292s
+[13:19:18]   [openrca-bank+deadtraces holdout=high CPU usage] day 19: 126 queries, 70 labels, tau=-0.837, repeats correct+pass 7/63, 5293s
+[13:19:19]   [openrca-bank+deadtraces holdout=JVM Out of Memory (OOM) Heap] day 19: 126 queries, 86 labels, tau=-0.897, repeats correct+pass 13/79, 5293s
+[13:19:19]   [openrca-bank+deadtraces holdout=high CPU usage] day 19: 126 queries, 70 labels, tau=-0.837, repeats correct+pass 7/63, 5294s
+[13:19:20]   [openrca-bank+deadtraces holdout=JVM Out of Memory (OOM) Heap] day 19: 126 queries, 86 labels, tau=-0.897, repeats correct+pass 13/79, 5294s
+[13:19:21]   [openrca-bank+deadtraces holdout=JVM Out of Memory (OOM) Heap] day 19: 126 queries, 86 labels, tau=-0.897, repeats correct+pass 13/79, 5295s
+[13:19:22]   [openrca-bank+deadtraces holdout=JVM Out of Memory (OOM) Heap] day 19: 126 queries, 86 labels, tau=-0.897, repeats correct+pass 13/79, 5296s
+[13:19:23]   [openrca-bank+deadtraces holdout=JVM Out of Memory (OOM) Heap] day 19: 126 queries, 86 labels, tau=-0.897, repeats correct+pass 13/79, 5297s
+[13:19:32]   [openrca-bank+deadtraces holdout=None] day 19: 126 queries, 93 labels, tau=-1.394, repeats correct+pass 14/85, 5307s
+[13:19:33]   [openrca-bank+deadtraces holdout=None] day 19: 126 queries, 93 labels, tau=-1.394, repeats correct+pass 14/85, 5308s
+[13:19:34]   [openrca-bank+deadtraces holdout=None] day 19: 126 queries, 93 labels, tau=-1.394, repeats correct+pass 14/85, 5309s
+[13:19:35]   [openrca-bank+deadtraces holdout=None] day 19: 126 queries, 93 labels, tau=-1.394, repeats correct+pass 14/85, 5310s
+[13:19:36]   [openrca-bank+deadtraces holdout=None] day 19: 126 queries, 93 labels, tau=-1.394, repeats correct+pass 14/85, 5311s
+[13:19:37]   [openrca-bank+deadtraces holdout=None] day 19: 126 queries, 93 labels, tau=-1.394, repeats correct+pass 14/85, 5312s
+[13:19:38]   [openrca-bank+deadtraces holdout=None] day 19: 126 queries, 93 labels, tau=-1.394, repeats correct+pass 14/85, 5313s
+[13:19:39]   [openrca-bank+deadtraces holdout=None] day 19: 126 queries, 93 labels, tau=-1.394, repeats correct+pass 14/85, 5314s
+[13:19:40]   [openrca-bank+deadtraces holdout=None] day 19: 126 queries, 93 labels, tau=-1.394, repeats correct+pass 14/85, 5315s
+[13:19:41]   [openrca-bank+deadtraces holdout=None] day 19: 126 queries, 93 labels, tau=-1.394, repeats correct+pass 14/85, 5315s
+[13:32:35]   [openrca-bank+deadtraces holdout=high CPU usage] day 20: 145 queries, 82 labels, tau=-100.094, repeats correct+pass 8/75, 6090s
+[13:32:45]   [openrca-bank+deadtraces holdout=JVM Out of Memory (OOM) Heap] day 20: 145 queries, 100 labels, tau=-0.901, repeats correct+pass 13/93, 6100s
+[13:33:07]   [openrca-bank+deadtraces holdout=None] day 20: 145 queries, 107 labels, tau=-0.657, repeats correct+pass 15/99, 6122s
+[13:44:29]   [openrca-bank+deadtraces holdout=high CPU usage] day 21: 164 queries, 91 labels, tau=-1.035, repeats correct+pass 8/84, 6803s
+[13:44:41]   [openrca-bank+deadtraces holdout=JVM Out of Memory (OOM) Heap] day 21: 164 queries, 110 labels, tau=-0.885, repeats correct+pass 13/103, 6816s
+[13:45:13]   [openrca-bank+deadtraces holdout=None] day 21: 164 queries, 117 labels, tau=-100.082, repeats correct+pass 15/109, 6848s
+[13:59:48]   [openrca-bank+deadtraces] holdout=high CPU usage: 185 queries in 7723s
+[14:00:14]   [openrca-bank+deadtraces] holdout=JVM Out of Memory (OOM) Heap: 185 queries in 7749s
+[14:00:45]   [openrca-bank+deadtraces] holdout=None: 185 queries in 7779s
+[14:05:44]   [openrca-bank+deadtraces holdout=high disk I/O read usage] day 1: 16 queries, 15 labels, tau=-2.014, repeats correct+pass 3/10, 344s
+[14:05:59]   [openrca-bank+deadtraces holdout=high disk space usage] day 1: 16 queries, 16 labels, tau=-2.014, repeats correct+pass 3/10, 335s
+[14:06:21]   [openrca-bank+deadtraces holdout=high memory usage] day 1: 16 queries, 11 labels, tau=-1.746, repeats correct+pass 1/6, 325s
+[14:11:38]   [openrca-bank+deadtraces holdout=high disk I/O read usage] day 2: 22 queries, 15 labels, tau=-1.502, repeats correct+pass 3/10, 697s
+[14:11:59]   [openrca-bank+deadtraces holdout=high disk space usage] day 2: 22 queries, 16 labels, tau=-1.723, repeats correct+pass 3/10, 695s
+[14:12:21]   [openrca-bank+deadtraces holdout=high memory usage] day 2: 22 queries, 11 labels, tau=-2.047, repeats correct+pass 1/6, 684s
+[14:20:56]   [openrca-bank+deadtraces holdout=high disk I/O read usage] day 3: 44 queries, 25 labels, tau=-1.060, repeats correct+pass 3/18, 1256s
+[14:21:17]   [openrca-bank+deadtraces holdout=high disk space usage] day 3: 44 queries, 26 labels, tau=-1.584, repeats correct+pass 3/19, 1253s
+[14:21:29]   [openrca-bank+deadtraces holdout=high memory usage] day 3: 44 queries, 21 labels, tau=-1.371, repeats correct+pass 1/14, 1232s
+[14:29:23]   [openrca-bank+deadtraces holdout=high disk I/O read usage] day 4: 63 queries, 39 labels, tau=-1.019, repeats correct+pass 4/32, 1763s
+[14:29:37]   [openrca-bank+deadtraces holdout=high disk space usage] day 4: 63 queries, 42 labels, tau=-0.858, repeats correct+pass 4/35, 1753s
+[14:29:38]   [openrca-bank+deadtraces holdout=high memory usage] day 4: 63 queries, 36 labels, tau=-100.394, repeats correct+pass 4/29, 1721s
+[14:34:50]   [openrca-bank+deadtraces holdout=high disk I/O read usage] day 5: 63 queries, 39 labels, tau=-0.979, repeats correct+pass 4/32, 2090s
+[14:34:55]   [openrca-bank+deadtraces holdout=high memory usage] day 5: 63 queries, 36 labels, tau=-1.077, repeats correct+pass 4/29, 2039s
+[14:34:57]   [openrca-bank+deadtraces holdout=high disk space usage] day 5: 63 queries, 42 labels, tau=-0.685, repeats correct+pass 4/35, 2073s
+[14:43:24]   [openrca-bank+deadtraces holdout=high disk I/O read usage] day 6: 87 queries, 57 labels, tau=-95.355, repeats correct+pass 9/51, 2603s
+[14:43:24]   [openrca-bank+deadtraces holdout=high memory usage] day 6: 87 queries, 56 labels, tau=-1.379, repeats correct+pass 9/49, 2547s
+[14:43:28]   [openrca-bank+deadtraces holdout=high disk space usage] day 6: 87 queries, 60 labels, tau=-95.173, repeats correct+pass 9/54, 2584s
+[14:52:24]   [openrca-bank+deadtraces holdout=high memory usage] day 7: 107 queries, 72 labels, tau=-1.257, repeats correct+pass 11/65, 3087s
+[14:52:26]   [openrca-bank+deadtraces holdout=high disk I/O read usage] day 7: 107 queries, 69 labels, tau=-1.450, repeats correct+pass 11/62, 3145s
+[14:52:31]   [openrca-bank+deadtraces holdout=high disk space usage] day 7: 107 queries, 76 labels, tau=-1.868, repeats correct+pass 12/69, 3127s
+[14:55:49]   [openrca-bank+deadtraces holdout=high disk I/O read usage] day 8: 107 queries, 69 labels, tau=-0.809, repeats correct+pass 11/62, 3348s
+[14:55:49]   [openrca-bank+deadtraces holdout=high disk space usage] day 8: 107 queries, 76 labels, tau=-1.155, repeats correct+pass 12/69, 3325s
+[14:56:09]   [openrca-bank+deadtraces holdout=high memory usage] day 8: 107 queries, 72 labels, tau=-100.108, repeats correct+pass 11/65, 3312s
+[14:58:22]   [openrca-bank+deadtraces holdout=high disk space usage] day 9: 126 queries, 89 labels, tau=-1.172, repeats correct+pass 14/82, 3478s
+[14:58:24]   [openrca-bank+deadtraces holdout=high disk I/O read usage] day 9: 126 queries, 81 labels, tau=-1.006, repeats correct+pass 13/74, 3504s
+[14:59:14]   [openrca-bank+deadtraces holdout=high memory usage] day 9: 126 queries, 84 labels, tau=-1.492, repeats correct+pass 13/77, 3497s
+[15:04:35]   [openrca-bank+deadtraces holdout=high disk space usage] day 19: 126 queries, 89 labels, tau=-0.787, repeats correct+pass 14/82, 3851s
+[15:04:35]   [openrca-bank+deadtraces holdout=high disk space usage] day 19: 126 queries, 89 labels, tau=-0.787, repeats correct+pass 14/82, 3851s
+[15:04:35]   [openrca-bank+deadtraces holdout=high disk space usage] day 19: 126 queries, 89 labels, tau=-0.787, repeats correct+pass 14/82, 3851s
+[15:04:35]   [openrca-bank+deadtraces holdout=high disk space usage] day 19: 126 queries, 89 labels, tau=-0.787, repeats correct+pass 14/82, 3852s
+[15:04:36]   [openrca-bank+deadtraces holdout=high disk space usage] day 19: 126 queries, 89 labels, tau=-0.787, repeats correct+pass 14/82, 3852s
+[15:04:36]   [openrca-bank+deadtraces holdout=high disk space usage] day 19: 126 queries, 89 labels, tau=-0.787, repeats correct+pass 14/82, 3852s
+[15:04:36]   [openrca-bank+deadtraces holdout=high disk space usage] day 19: 126 queries, 89 labels, tau=-0.787, repeats correct+pass 14/82, 3852s
+[15:04:36]   [openrca-bank+deadtraces holdout=high disk space usage] day 19: 126 queries, 89 labels, tau=-0.787, repeats correct+pass 14/82, 3853s
+[15:04:37]   [openrca-bank+deadtraces holdout=high disk space usage] day 19: 126 queries, 89 labels, tau=-0.787, repeats correct+pass 14/82, 3853s
+[15:04:37]   [openrca-bank+deadtraces holdout=high disk I/O read usage] day 19: 126 queries, 81 labels, tau=-0.884, repeats correct+pass 13/74, 3876s
+[15:04:37]   [openrca-bank+deadtraces holdout=high disk space usage] day 19: 126 queries, 89 labels, tau=-0.787, repeats correct+pass 14/82, 3853s
+[15:04:37]   [openrca-bank+deadtraces holdout=high disk I/O read usage] day 19: 126 queries, 81 labels, tau=-0.884, repeats correct+pass 13/74, 3876s
+[15:04:37]   [openrca-bank+deadtraces holdout=high disk I/O read usage] day 19: 126 queries, 81 labels, tau=-0.884, repeats correct+pass 13/74, 3877s
+[15:04:38]   [openrca-bank+deadtraces holdout=high disk I/O read usage] day 19: 126 queries, 81 labels, tau=-0.884, repeats correct+pass 13/74, 3877s
+[15:04:38]   [openrca-bank+deadtraces holdout=high disk I/O read usage] day 19: 126 queries, 81 labels, tau=-0.884, repeats correct+pass 13/74, 3877s
+[15:04:38]   [openrca-bank+deadtraces holdout=high disk I/O read usage] day 19: 126 queries, 81 labels, tau=-0.884, repeats correct+pass 13/74, 3877s
+[15:04:38]   [openrca-bank+deadtraces holdout=high disk I/O read usage] day 19: 126 queries, 81 labels, tau=-0.884, repeats correct+pass 13/74, 3877s
+[15:04:38]   [openrca-bank+deadtraces holdout=high disk I/O read usage] day 19: 126 queries, 81 labels, tau=-0.884, repeats correct+pass 13/74, 3878s
+[15:04:39]   [openrca-bank+deadtraces holdout=high disk I/O read usage] day 19: 126 queries, 81 labels, tau=-0.884, repeats correct+pass 13/74, 3878s
+[15:04:39]   [openrca-bank+deadtraces holdout=high disk I/O read usage] day 19: 126 queries, 81 labels, tau=-0.884, repeats correct+pass 13/74, 3878s
+[15:05:42]   [openrca-bank+deadtraces holdout=high memory usage] day 19: 126 queries, 84 labels, tau=-1.030, repeats correct+pass 13/77, 3885s
+[15:05:42]   [openrca-bank+deadtraces holdout=high memory usage] day 19: 126 queries, 84 labels, tau=-1.030, repeats correct+pass 13/77, 3885s
+[15:05:42]   [openrca-bank+deadtraces holdout=high memory usage] day 19: 126 queries, 84 labels, tau=-1.030, repeats correct+pass 13/77, 3885s
+[15:05:42]   [openrca-bank+deadtraces holdout=high memory usage] day 19: 126 queries, 84 labels, tau=-1.030, repeats correct+pass 13/77, 3885s
+[15:05:43]   [openrca-bank+deadtraces holdout=high memory usage] day 19: 126 queries, 84 labels, tau=-1.030, repeats correct+pass 13/77, 3886s
+[15:05:43]   [openrca-bank+deadtraces holdout=high memory usage] day 19: 126 queries, 84 labels, tau=-1.030, repeats correct+pass 13/77, 3886s
+[15:05:43]   [openrca-bank+deadtraces holdout=high memory usage] day 19: 126 queries, 84 labels, tau=-1.030, repeats correct+pass 13/77, 3886s
+[15:05:43]   [openrca-bank+deadtraces holdout=high memory usage] day 19: 126 queries, 84 labels, tau=-1.030, repeats correct+pass 13/77, 3886s
+[15:05:43]   [openrca-bank+deadtraces holdout=high memory usage] day 19: 126 queries, 84 labels, tau=-1.030, repeats correct+pass 13/77, 3886s
+[15:05:43]   [openrca-bank+deadtraces holdout=high memory usage] day 19: 126 queries, 84 labels, tau=-1.030, repeats correct+pass 13/77, 3887s
+[15:07:36]   [openrca-bank+deadtraces holdout=high disk I/O read usage] day 20: 145 queries, 92 labels, tau=-1.081, repeats correct+pass 13/85, 4055s
+[15:07:40]   [openrca-bank+deadtraces holdout=high disk space usage] day 20: 145 queries, 103 labels, tau=-0.549, repeats correct+pass 14/96, 4036s
+[15:09:15]   [openrca-bank+deadtraces holdout=high memory usage] day 20: 145 queries, 97 labels, tau=-1.474, repeats correct+pass 14/90, 4099s
+[15:10:30]   [openrca-bank+deadtraces holdout=high disk I/O read usage] day 21: 164 queries, 101 labels, tau=-0.540, repeats correct+pass 13/94, 4229s
+[15:10:37]   [openrca-bank+deadtraces holdout=high disk space usage] day 21: 164 queries, 112 labels, tau=-1.496, repeats correct+pass 14/105, 4213s
+[15:12:59]   [openrca-bank+deadtraces holdout=high memory usage] day 21: 164 queries, 107 labels, tau=-0.975, repeats correct+pass 14/100, 4322s
+[15:13:48]   [openrca-bank+deadtraces] holdout=high disk I/O read usage: 185 queries in 4428s
+[15:13:53]   [openrca-bank+deadtraces] holdout=high disk space usage: 185 queries in 4410s
+[15:15:08]   [openrca-bank+deadtraces holdout=network latency] day 1: 16 queries, 15 labels, tau=-2.014, repeats correct+pass 3/10, 77s
+[15:15:17]   [openrca-bank+deadtraces holdout=network packet loss] day 1: 16 queries, 16 labels, tau=-2.014, repeats correct+pass 3/10, 81s
+[15:16:35]   [openrca-bank+deadtraces holdout=network latency] day 2: 22 queries, 15 labels, tau=-1.170, repeats correct+pass 3/10, 164s
+[15:16:38]   [openrca-bank+deadtraces holdout=network packet loss] day 2: 22 queries, 16 labels, tau=-1.723, repeats correct+pass 3/10, 162s
+[15:16:43]   [openrca-bank+deadtraces] holdout=high memory usage: 185 queries in 4546s
+[15:18:22]   [openrca-bank+deadtraces holdout=network packet loss] day 3: 44 queries, 26 labels, tau=-1.584, repeats correct+pass 3/19, 266s
+[15:18:24]   [openrca-bank+deadtraces holdout=network latency] day 3: 44 queries, 22 labels, tau=-1.494, repeats correct+pass 3/15, 273s
+[15:20:14]   [openrca-bank+deadtraces holdout=network latency] day 4: 63 queries, 35 labels, tau=-95.193, repeats correct+pass 6/28, 383s
+[15:20:16]   [openrca-bank+deadtraces holdout=network packet loss] day 4: 63 queries, 39 labels, tau=-1.264, repeats correct+pass 6/32, 380s
+[15:20:49]   [openrca-market-1+deadtraces holdout=None] day 1: 33 queries, 33 labels, tau=-0.630, repeats correct+pass 0/17, 245s
+[15:21:42]   [openrca-bank+deadtraces holdout=network latency] day 5: 63 queries, 35 labels, tau=-1.280, repeats correct+pass 6/28, 471s
+[15:21:45]   [openrca-bank+deadtraces holdout=network packet loss] day 5: 63 queries, 39 labels, tau=-1.387, repeats correct+pass 6/32, 469s
+[15:24:02]   [openrca-bank+deadtraces holdout=network packet loss] day 6: 87 queries, 54 labels, tau=-1.037, repeats correct+pass 11/48, 605s
+[15:24:02]   [openrca-bank+deadtraces holdout=network latency] day 6: 87 queries, 50 labels, tau=-1.352, repeats correct+pass 11/44, 611s
+[15:25:38]   [openrca-market-1+deadtraces] holdout=None: 83 queries in 534s
+[15:26:22]   [openrca-bank+deadtraces holdout=network packet loss] day 7: 107 queries, 68 labels, tau=-0.567, repeats correct+pass 12/61, 746s
+[15:26:23]   [openrca-bank+deadtraces holdout=network latency] day 7: 107 queries, 64 labels, tau=-100.208, repeats correct+pass 14/57, 753s
+[15:28:08]   [openrca-bank+deadtraces holdout=network latency] day 8: 107 queries, 64 labels, tau=-1.082, repeats correct+pass 14/57, 857s
+[15:28:08]   [openrca-bank+deadtraces holdout=network packet loss] day 8: 107 queries, 68 labels, tau=-1.373, repeats correct+pass 12/61, 852s
+[15:29:29]   [openrca-market-1+deadtraces holdout=container CPU load] day 1: 33 queries, 29 labels, tau=-0.630, repeats correct+pass 0/14, 229s
+[15:30:14]   [openrca-bank+deadtraces holdout=network packet loss] day 9: 126 queries, 74 labels, tau=-1.048, repeats correct+pass 13/67, 978s
+[15:30:17]   [openrca-bank+deadtraces holdout=network latency] day 9: 126 queries, 77 labels, tau=-1.166, repeats correct+pass 16/70, 986s
+[15:36:25]   [openrca-market-1+deadtraces] holdout=container CPU load: 83 queries in 645s
+[15:38:24]   [openrca-bank+deadtraces holdout=network latency] day 19: 126 queries, 77 labels, tau=-1.761, repeats correct+pass 16/70, 1473s
+[15:38:24]   [openrca-bank+deadtraces holdout=network latency] day 19: 126 queries, 77 labels, tau=-1.761, repeats correct+pass 16/70, 1473s
+[15:38:24]   [openrca-bank+deadtraces holdout=network latency] day 19: 126 queries, 77 labels, tau=-1.761, repeats correct+pass 16/70, 1474s
+[15:38:25]   [openrca-bank+deadtraces holdout=network latency] day 19: 126 queries, 77 labels, tau=-1.761, repeats correct+pass 16/70, 1474s
+[15:38:25]   [openrca-bank+deadtraces holdout=network latency] day 19: 126 queries, 77 labels, tau=-1.761, repeats correct+pass 16/70, 1474s
+[15:38:25]   [openrca-bank+deadtraces holdout=network latency] day 19: 126 queries, 77 labels, tau=-1.761, repeats correct+pass 16/70, 1474s
+[15:38:25]   [openrca-bank+deadtraces holdout=network latency] day 19: 126 queries, 77 labels, tau=-1.761, repeats correct+pass 16/70, 1474s
+[15:38:25]   [openrca-bank+deadtraces holdout=network latency] day 19: 126 queries, 77 labels, tau=-1.761, repeats correct+pass 16/70, 1474s
+[15:38:25]   [openrca-bank+deadtraces holdout=network latency] day 19: 126 queries, 77 labels, tau=-1.761, repeats correct+pass 16/70, 1474s
+[15:38:25]   [openrca-bank+deadtraces holdout=network latency] day 19: 126 queries, 77 labels, tau=-1.761, repeats correct+pass 16/70, 1474s
+[15:38:29]   [openrca-bank+deadtraces holdout=network packet loss] day 19: 126 queries, 74 labels, tau=-1.472, repeats correct+pass 13/67, 1473s
+[15:38:29]   [openrca-bank+deadtraces holdout=network packet loss] day 19: 126 queries, 74 labels, tau=-1.472, repeats correct+pass 13/67, 1473s
+[15:38:29]   [openrca-bank+deadtraces holdout=network packet loss] day 19: 126 queries, 74 labels, tau=-1.472, repeats correct+pass 13/67, 1473s
+[15:38:29]   [openrca-bank+deadtraces holdout=network packet loss] day 19: 126 queries, 74 labels, tau=-1.472, repeats correct+pass 13/67, 1473s
+[15:38:30]   [openrca-bank+deadtraces holdout=network packet loss] day 19: 126 queries, 74 labels, tau=-1.472, repeats correct+pass 13/67, 1473s
+[15:38:30]   [openrca-bank+deadtraces holdout=network packet loss] day 19: 126 queries, 74 labels, tau=-1.472, repeats correct+pass 13/67, 1474s
+[15:38:30]   [openrca-bank+deadtraces holdout=network packet loss] day 19: 126 queries, 74 labels, tau=-1.472, repeats correct+pass 13/67, 1474s
+[15:38:30]   [openrca-bank+deadtraces holdout=network packet loss] day 19: 126 queries, 74 labels, tau=-1.472, repeats correct+pass 13/67, 1474s
+[15:38:30]   [openrca-bank+deadtraces holdout=network packet loss] day 19: 126 queries, 74 labels, tau=-1.472, repeats correct+pass 13/67, 1474s
+[15:38:30]   [openrca-bank+deadtraces holdout=network packet loss] day 19: 126 queries, 74 labels, tau=-1.472, repeats correct+pass 13/67, 1474s
+[15:41:21]   [openrca-market-1+deadtraces holdout=container memory load] day 1: 33 queries, 29 labels, tau=-0.630, repeats correct+pass 0/14, 295s
+[15:43:05]   [openrca-bank+deadtraces holdout=network latency] day 20: 145 queries, 88 labels, tau=-1.093, repeats correct+pass 18/81, 1754s
+[15:43:15]   [openrca-bank+deadtraces holdout=network packet loss] day 20: 145 queries, 83 labels, tau=-1.057, repeats correct+pass 14/76, 1759s
+[15:47:44]   [openrca-bank+deadtraces holdout=network latency] day 21: 164 queries, 94 labels, tau=-1.188, repeats correct+pass 18/87, 2033s
+[15:47:45]   [openrca-bank+deadtraces holdout=network packet loss] day 21: 164 queries, 90 labels, tau=-1.107, repeats correct+pass 14/83, 2029s
+[15:48:24]   [openrca-market-1+deadtraces] holdout=container memory load: 83 queries in 718s
+[15:52:44]   [openrca-bank+deadtraces] holdout=network latency: 185 queries in 2333s
+[15:52:45]   [openrca-bank+deadtraces] holdout=network packet loss: 185 queries in 2329s
+[15:54:18]   [openrca-market-1+deadtraces holdout=container network latency] day 1: 33 queries, 30 labels, tau=-0.630, repeats correct+pass 0/16, 353s
+[15:57:01]   [openrca-market-1+deadtraces holdout=container network packet retransmission] day 1: 33 queries, 31 labels, tau=-0.630, repeats correct+pass 0/16, 255s
+[15:57:09]   [openrca-market-1+deadtraces holdout=container network packet corruption] day 1: 33 queries, 30 labels, tau=-0.630, repeats correct+pass 0/15, 264s
+[16:01:33]   [openrca-market-1+deadtraces] holdout=container network latency: 83 queries in 788s
+[16:03:31]   [openrca-market-1+deadtraces] holdout=container network packet retransmission: 83 queries in 645s
+[16:03:42]   [openrca-market-1+deadtraces] holdout=container network packet corruption: 83 queries in 657s
+[16:06:57]   [openrca-market-1+deadtraces holdout=container process termination] day 1: 33 queries, 30 labels, tau=-0.630, repeats correct+pass 0/15, 322s
+[16:08:57]   [openrca-market-1+deadtraces holdout=container read I/O load] day 1: 33 queries, 31 labels, tau=-0.630, repeats correct+pass 0/16, 324s
+[16:09:05]   [openrca-market-1+deadtraces holdout=node CPU load] day 1: 33 queries, 31 labels, tau=-0.630, repeats correct+pass 0/17, 322s
+[16:13:16]   [openrca-market-1+deadtraces] holdout=container process termination: 83 queries in 701s
+[16:15:29]   [openrca-market-1+deadtraces] holdout=container read I/O load: 83 queries in 716s
+[16:15:41]   [openrca-market-1+deadtraces] holdout=node CPU load: 83 queries in 718s
+[16:18:39]   [openrca-market-1+deadtraces holdout=node disk read I/O consumption] day 1: 33 queries, 30 labels, tau=-0.630, repeats correct+pass 0/15, 322s
+[16:20:11]   [openrca-market-1+deadtraces holdout=node disk space consumption] day 1: 33 queries, 32 labels, tau=-0.630, repeats correct+pass 0/17, 281s
+[16:20:30]   [openrca-market-1+deadtraces holdout=node disk write I/O consumption] day 1: 33 queries, 31 labels, tau=-0.630, repeats correct+pass 0/16, 288s
+[16:25:37]   [openrca-market-1+deadtraces] holdout=node disk read I/O consumption: 83 queries in 741s
+[16:26:38]   [openrca-market-1+deadtraces] holdout=node disk space consumption: 83 queries in 668s
+[16:26:43]   [openrca-market-1+deadtraces] holdout=node disk write I/O consumption: 83 queries in 661s
+[16:30:56]   [openrca-market-1+deadtraces holdout=node memory consumption] day 1: 33 queries, 31 labels, tau=-0.630, repeats correct+pass 0/16, 317s
+[16:31:32]   [openrca-market-2+deadtraces holdout=None] day 1: 32 queries, 32 labels, tau=-0.630, repeats correct+pass 0/20, 293s
+[16:31:56]   [openrca-market-2+deadtraces holdout=container CPU load] day 1: 32 queries, 29 labels, tau=-0.630, repeats correct+pass 0/18, 312s
+[16:37:37]   [openrca-market-1+deadtraces] holdout=node memory consumption: 83 queries in 719s
+[16:38:29]   [openrca-market-2+deadtraces] holdout=None: 90 queries in 709s
+[16:38:51]   [openrca-market-2+deadtraces] holdout=container CPU load: 90 queries in 727s
+[16:43:04]   [openrca-market-2+deadtraces holdout=container memory load] day 1: 32 queries, 30 labels, tau=-0.630, repeats correct+pass 0/19, 326s
+[16:43:31]   [openrca-market-2+deadtraces holdout=container network latency] day 1: 32 queries, 29 labels, tau=-0.630, repeats correct+pass 0/18, 301s
+[16:43:53]   [openrca-market-2+deadtraces holdout=container network packet corruption] day 1: 32 queries, 31 labels, tau=-0.630, repeats correct+pass 0/20, 300s
+[16:49:06]   [openrca-market-2+deadtraces] holdout=container network latency: 90 queries in 636s
+[16:49:07]   [openrca-market-2+deadtraces] holdout=container memory load: 90 queries in 688s
+[16:49:20]   [openrca-market-2+deadtraces] holdout=container network packet corruption: 90 queries in 628s
+[16:52:20]   [openrca-market-2+deadtraces holdout=container network packet retransmission] day 1: 32 queries, 27 labels, tau=-0.630, repeats correct+pass 0/16, 194s
+[16:52:33]   [openrca-market-2+deadtraces holdout=container packet loss] day 1: 32 queries, 32 labels, tau=-0.630, repeats correct+pass 0/20, 205s
+[16:52:34]   [openrca-market-2+deadtraces holdout=container read I/O load] day 1: 32 queries, 28 labels, tau=-0.630, repeats correct+pass 0/17, 193s
+[16:56:55]   [openrca-market-2+deadtraces] holdout=container network packet retransmission: 90 queries in 469s
+[16:57:13]   [openrca-market-2+deadtraces] holdout=container read I/O load: 90 queries in 472s
+[16:57:38]   [openrca-market-2+deadtraces] holdout=container packet loss: 90 queries in 511s
+[17:00:27]   [openrca-market-2+deadtraces holdout=container write I/O load] day 1: 32 queries, 29 labels, tau=-0.630, repeats correct+pass 0/18, 211s
+[17:01:09]   [openrca-market-2+deadtraces holdout=node CPU load] day 1: 32 queries, 29 labels, tau=-0.630, repeats correct+pass 0/18, 235s
+[17:01:54]   [openrca-market-2+deadtraces holdout=node disk read I/O consumption] day 1: 32 queries, 30 labels, tau=-0.630, repeats correct+pass 0/19, 255s
+[17:06:15]   [openrca-market-2+deadtraces] holdout=container write I/O load: 90 queries in 559s
+[17:06:58]   [openrca-market-2+deadtraces] holdout=node CPU load: 90 queries in 584s
+[17:08:03]   [openrca-market-2+deadtraces] holdout=node disk read I/O consumption: 90 queries in 623s
+[17:10:12]   [openrca-market-2+deadtraces holdout=node disk space consumption] day 1: 32 queries, 31 labels, tau=-0.630, repeats correct+pass 0/20, 237s
+[17:11:03]   [openrca-market-2+deadtraces holdout=node disk write I/O consumption] day 1: 32 queries, 29 labels, tau=-0.630, repeats correct+pass 0/18, 244s
+[17:12:29]   [openrca-market-2+deadtraces holdout=node memory consumption] day 1: 32 queries, 32 labels, tau=-0.630, repeats correct+pass 0/20, 265s
+[17:15:47]   [openrca-market-2+deadtraces] holdout=node disk space consumption: 90 queries in 571s
+[17:16:50]   [openrca-market-2+deadtraces] holdout=node disk write I/O consumption: 90 queries in 591s
+[17:18:16]   [openrca-market-2+deadtraces] holdout=node memory consumption: 90 queries in 612s

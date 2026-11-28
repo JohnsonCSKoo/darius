@@ -1,0 +1,282 @@
+{
+ "kind": "openrca-market-1",
+ "alerts": 70,
+ "live_roles_hist": {
+  "3": 2,
+  "4": 7,
+  "5": 8,
+  "6": 11,
+  "7": 42
+ },
+ "live_roles_by_fault_type": {
+  "container network latency": {
+   "3": 1,
+   "4": 1,
+   "5": 1,
+   "6": 1
+  },
+  "container read I/O load": {
+   "7": 8
+  },
+  "node memory consumption": {
+   "6": 1,
+   "7": 4
+  },
+  "container memory load": {
+   "7": 7
+  },
+  "container network packet corruption": {
+   "3": 1,
+   "4": 3,
+   "5": 2
+  },
+  "node disk read I/O consumption": {
+   "7": 5
+  },
+  "container CPU load": {
+   "6": 2,
+   "7": 5
+  },
+  "node disk write I/O consumption": {
+   "6": 1,
+   "7": 4
+  },
+  "node CPU load": {
+   "5": 1,
+   "6": 2,
+   "7": 1
+  },
+  "container process termination": {
+   "6": 2,
+   "7": 2
+  },
+  "container network packet retransmission": {
+   "4": 1,
+   "5": 4
+  },
+  "node CPU spike": {
+   "4": 1,
+   "6": 1
+  },
+  "container packet loss": {
+   "4": 1,
+   "6": 1
+  },
+  "node disk space consumption": {
+   "7": 5
+  },
+  "container write I/O load": {
+   "7": 1
+  }
+ },
+ "dead_slots": {
+  "adservice-0": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "adservice-1": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "adservice-2": [
+   "p99",
+   "error_rate"
+  ],
+  "adservice2-0": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "cartservice-0": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "cartservice-1": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "cartservice-2": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "cartservice2-0": [
+   "p99",
+   "error_rate"
+  ],
+  "checkoutservice-0": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "checkoutservice-1": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "checkoutservice-2": [
+   "p99",
+   "error_rate"
+  ],
+  "checkoutservice2-0": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "currencyservice-0": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "currencyservice-1": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "currencyservice-2": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "currencyservice2-0": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "emailservice-0": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "emailservice-1": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "emailservice-2": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "emailservice2-0": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "frontend-0": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "frontend-1": [
+   "p99",
+   "error_rate"
+  ],
+  "frontend-2": [
+   "p99",
+   "error_rate"
+  ],
+  "frontend2-0": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "paymentservice-0": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "paymentservice-1": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "paymentservice-2": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "paymentservice2-0": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "productcatalogservice-0": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "productcatalogservice-1": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "productcatalogservice-2": [
+   "p99",
+   "error_rate"
+  ],
+  "productcatalogservice2-0": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "recommendationservice-0": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "recommendationservice-1": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "recommendationservice-2": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "recommendationservice2-0": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "redis-cart-0": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "redis-cart2-0": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "shippingservice-0": [
+   "p99",
+   "error_rate"
+  ],
+  "shippingservice-1": [
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "shippingservice-2": [
+   "p99",
+   "error_rate"
+  ],
+  "shippingservice2-0": [
+   "p95",
+   "p99",
+   "error_rate"
+  ]
+ },
+ "dead_slot_counts": {
+  "p95": 34,
+  "p99": 42,
+  "error_rate": 42
+ },
+ "components_checked": 42
+}

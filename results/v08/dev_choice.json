@@ -1,0 +1,27 @@
+{
+ "written": "2026-11-28, after dev-base, dev-traces and dev-deadtraces finished; no test set has been picked or scored",
+ "protocol": "results/v08/dev_protocol.md",
+ "scores": "results/v08/dev_scores.txt",
+ "variant": "v0.7 default",
+ "config": {"novelty_gamma": 2.0, "novelty_mode": "auto", "strict_below": 0.7, "strict_band": 0.0,
+            "veto_scope": "all", "veto_live": "fixed", "rerank_ratio_max": 1.25,
+            "gap_edges": "keep", "history_magnitude": "size", "baseline": "shift"},
+ "trace_rule": "dead",
+ "trace_rule_meaning": "in the OpenRCA loaders, span-derived p50/p95/p99 (and error fraction where spans carry a status) fill only the latency/error slots that are missing or constant on a component's first recorded day (bench.traces.dead_slots); live proxies stay",
+ "dev_mean_J_base": {"v0.7 default": 0.2089, "veto own service": 0.2073, "veto margin by live roles": 0.2092,
+                     "veto off below 4 live roles": 0.1988, "hysteresis": 0.2089,
+                     "veto own service + hysteresis": 0.1981, "veto margin + hysteresis": 0.1998,
+                     "veto off below 4 + hysteresis": 0.1943},
+ "dev_mean_J_by_trace_rule_v07_default": {"none": 0.2089, "all": 0.2531, "dead": 0.2479},
+ "reasons": {
+  "a": "no veto option beats the v0.7 default by 0.01 on the base recordings (a1 -0.002, a2 +0.0003, a3 -0.010): not adopted",
+  "c": "hysteresis gives the same J on every recording (+0.000); open-set AUROC +0.002 (Telecom 0.730 -> 0.737): a tie, not adopted",
+  "b": "with the v0.7 default, both trace rules beat no traces by >= 0.01 (all +0.044, dead +0.039) and are within 0.01 of each other, so the dead-slot rule is adopted by the protocol's tie-break"
+ },
+ "caveats": {
+  "b_rests_on_telecom": "the whole trace margin comes from Telecom (J +0.106 -> +0.318, where the dead-slot and all-slot recordings are identical). Over Bank, Market-1 and Market-2 the mean J is none 0.026, all 0.028, dead 0.020: the dead-slot rule is slightly worse than no traces there, and Market-1 R@1 falls 0.472 -> 0.302",
+  "a_on_telecom": "the veto options cut Telecom repeat vetoes from 37 to 19-23 (a3 removes all 16 CPU-fault vetoes), but tau then rises from about -100 (a mostly vetoed calibration sample) to about -0.03..-1, and the score gate rejects the same repeats: right-and-pass 6 -> 5..8 of 44",
+  "a_with_traces": "on the trace stores, a1 and a2 would add +0.025..+0.028 mean J (all-slot rule); the protocol chose the variant on the base recordings first, so this is a candidate for the next version, not a v0.8 change"
+ },
+ "test": "not picked yet (results/v08/test_candidates.md); nothing scored"
+}

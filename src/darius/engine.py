@@ -69,6 +69,7 @@ class Engine:
             self.calibration = json.loads(cal.read_text())
             self.cfg.threshold = float(self.calibration["threshold"])
             self.store.library_r1 = self.calibration.get("library_r1")
+            self.store.library_r1_history = list(self.calibration.get("library_r1_history", []))
 
     # ---------------------------------------------------------------- state io
     def _load_log_state(self):
@@ -294,6 +295,7 @@ class Engine:
             if self.cfg.novelty_mode == "auto":
                 r1, n_loo = library_recall(self.store, self.cfg)
                 self.store.library_r1 = r1
+                self.store.library_r1_history = (self.store.library_r1_history + [r1])[-LOO_HISTORY:]
             scores = calibration_decisions(self.store, samples, self.cfg)
             if len(scores) < self.cfg.calibration_min_samples:
                 return {**self.calibration, "skipped": f"only {len(scores)} normal samples scored"}
@@ -301,7 +303,8 @@ class Engine:
             self.calibration = {"threshold": tau, "source": "self-calibrated", "sample": kind, "samples": len(scores),
                                 "quantile": self.cfg.calibration_quantile, "incidents": len(self.store.incidents),
                                 "normal_score_median": float(np.median(scores)), "at": int(time.time()),
-                                "library_r1": r1, "library_r1_incidents": n_loo}
+                                "library_r1": r1, "library_r1_incidents": n_loo,
+                                "library_r1_history": self.store.library_r1_history}
             self.cfg.threshold = tau
             (self.root / "calibration.json").write_text(json.dumps(self.calibration, indent=1))
             return self.calibration
@@ -330,6 +333,7 @@ def calibration_decisions(store, samples, cfg: EngineConfig) -> list[float]:
 
 
 LOO_MIN_INCIDENTS = 5
+LOO_HISTORY = 500          # calibrations kept for the strictness hysteresis (v0.8)
 LOO_ALERT_S = 240          # the replay's alert delay: query each incident where its alert would fire
 
 

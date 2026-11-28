@@ -144,6 +144,15 @@ class HybridParams:
 
 
 VETO_DROP = 100.0                  # vetoed answers are pushed below every real score
+LIVE_EPS = 0.01                    # v0.8: a role is live in a window if any |z| exceeds this
+
+
+def live_roles(z: np.ndarray | None) -> int:
+    """v0.8: roles with any |z| > LIVE_EPS over the window. Dead roles (missing, or constant:
+    a constant equals its own median) z-score to exactly 0."""
+    if z is None:
+        return 0
+    return int((np.abs(np.nan_to_num(np.asarray(z, np.float32))) > LIVE_EPS).any(axis=0).sum())
 
 
 def blend(order: list, dist: dict, k: int, alpha: float, c: float) -> list:

@@ -135,6 +135,7 @@ class Store:
         # and the library's leave-one-out R@1 from the last calibration (novelty_mode "auto")
         self.edges: dict[str, set[int]] = defaultdict(set)
         self.library_r1: float | None = None
+        self.library_r1_history: list = []          # v0.8: every calibration's value (strict_band)
         # Per-step z-scores (fp16, 16 B per 10 s step): the incident library needs raw
         # z windows for the reranker, and compressed segments cannot reproduce them.
         (self.root / "zseries").mkdir(parents=True, exist_ok=True)

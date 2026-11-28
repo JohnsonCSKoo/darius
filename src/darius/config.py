@@ -69,6 +69,10 @@ class EngineConfig:
     # it is at or above it (engine.library_recall). Needs novelty_gamma > 0 to matter.
     novelty_mode: str = "auto"
     strict_below: float = 0.7
+    # v0.8: hysteresis on that cut. 0 = v0.7 (the latest LOO R@1 decides). With a band b, the
+    # mode turns strict below strict_below - b, relaxes at or above strict_below + b, and in
+    # between keeps the mode it had (strict until the library is first measured).
+    strict_band: float = 0.0
     loo_incidents: int = 60         # most recent incidents (with a same-title sibling) in the LOO estimate
     # v0.6: magnitude term on history hits too (normal and incident windows found in the
     # segments, not only the library): "size" = each window's stored pre-normalisation norm
@@ -80,6 +84,14 @@ class EngineConfig:
     # v0.7: "skip" leaves windows at data-gap edges (a step with no data in any role inside
     # the window) out of history hits and of the calibration sample; "keep" = v0.6.
     gap_edges: str = "keep"
+    # v0.8: the ratio veto (rerank_ratio_max) on alerts with few live roles (rerank.live_roles).
+    #   veto_scope "all" = nearest unlabelled history on any service (v0.7); "own" = only the
+    #     alert's own service's unlabelled history.
+    #   veto_live "fixed" = v0.7; "scaled" = ratio_max * sqrt(N_ROLES / live roles);
+    #     "off_below" = no veto when the alert window has fewer than veto_min_live live roles.
+    veto_scope: str = "all"
+    veto_live: str = "fixed"
+    veto_min_live: int = 4
     auto_threshold: bool = True
     calibration_quantile: float = 0.95
     calibration_samples: int = 200

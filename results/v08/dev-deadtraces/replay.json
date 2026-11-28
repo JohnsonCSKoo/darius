@@ -1,0 +1,5930 @@
+{
+ "openrca-bank+deadtraces": {
+  "scores": {
+   "v0.7 default": {
+    "no_signal_excluded": 1,
+    "repeats": 128,
+    "recall@1": 0.328125,
+    "recall@3": 0.6171875,
+    "repeat_pass": 0.3125,
+    "repeat_correct_and_pass": 0.1328125,
+    "new": 180,
+    "new_pass": 0.16111111111111112,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 49,
+    "background_pass": 0.12244897959183673,
+    "open_set_auroc": 0.6115017361111111,
+    "per_kind": {
+     "JVM Out of Memory (OOM) Heap": {
+      "n": 6,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.16666666666666666
+     },
+     "high CPU usage": {
+      "n": 32,
+      "recall@1": 0.625,
+      "pass": 0.5625
+     },
+     "high JVM CPU load": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "high disk I/O read usage": {
+      "n": 18,
+      "recall@1": 0.2777777777777778,
+      "pass": 0.4444444444444444
+     },
+     "high disk space usage": {
+      "n": 4,
+      "recall@1": 0.25,
+      "pass": 0.25
+     },
+     "high memory usage": {
+      "n": 9,
+      "recall@1": 0.4444444444444444,
+      "pass": 0.3333333333333333
+     },
+     "network latency": {
+      "n": 26,
+      "recall@1": 0.15384615384615385,
+      "pass": 0.15384615384615385
+     },
+     "network packet loss": {
+      "n": 31,
+      "recall@1": 0.1935483870967742,
+      "pass": 0.16129032258064516
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 72,
+      "correct_and_pass": 0.16666666666666666,
+      "background_pass": 0.07407407407407407
+     },
+     {
+      "week": 2,
+      "repeats": 13,
+      "correct_and_pass": 0.15384615384615385,
+      "background_pass": 0.16666666666666666
+     },
+     {
+      "week": 3,
+      "repeats": 24,
+      "correct_and_pass": 0.041666666666666664,
+      "background_pass": 0.07142857142857142
+     },
+     {
+      "week": 4,
+      "repeats": 19,
+      "correct_and_pass": 0.10526315789473684,
+      "background_pass": 1.0
+     }
+    ]
+   },
+   "veto own service": {
+    "no_signal_excluded": 1,
+    "repeats": 128,
+    "recall@1": 0.328125,
+    "recall@3": 0.6171875,
+    "repeat_pass": 0.0625,
+    "repeat_correct_and_pass": 0.0390625,
+    "new": 180,
+    "new_pass": 0.15555555555555556,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 49,
+    "background_pass": 0.04081632653061224,
+    "open_set_auroc": 0.5439453125,
+    "per_kind": {
+     "JVM Out of Memory (OOM) Heap": {
+      "n": 6,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.0
+     },
+     "high CPU usage": {
+      "n": 32,
+      "recall@1": 0.625,
+      "pass": 0.125
+     },
+     "high JVM CPU load": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "high disk I/O read usage": {
+      "n": 18,
+      "recall@1": 0.2777777777777778,
+      "pass": 0.0
+     },
+     "high disk space usage": {
+      "n": 4,
+      "recall@1": 0.25,
+      "pass": 0.0
+     },
+     "high memory usage": {
+      "n": 9,
+      "recall@1": 0.4444444444444444,
+      "pass": 0.0
+     },
+     "network latency": {
+      "n": 26,
+      "recall@1": 0.15384615384615385,
+      "pass": 0.07692307692307693
+     },
+     "network packet loss": {
+      "n": 31,
+      "recall@1": 0.1935483870967742,
+      "pass": 0.06451612903225806
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 72,
+      "correct_and_pass": 0.027777777777777776,
+      "background_pass": 0.0
+     },
+     {
+      "week": 2,
+      "repeats": 13,
+      "correct_and_pass": 0.15384615384615385,
+      "background_pass": 0.16666666666666666
+     },
+     {
+      "week": 3,
+      "repeats": 24,
+      "correct_and_pass": 0.0,
+      "background_pass": 0.07142857142857142
+     },
+     {
+      "week": 4,
+      "repeats": 19,
+      "correct_and_pass": 0.05263157894736842,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "veto margin by live roles": {
+    "no_signal_excluded": 1,
+    "repeats": 128,
+    "recall@1": 0.328125,
+    "recall@3": 0.6171875,
+    "repeat_pass": 0.109375,
+    "repeat_correct_and_pass": 0.0703125,
+    "new": 180,
+    "new_pass": 0.06666666666666667,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 49,
+    "background_pass": 0.04081632653061224,
+    "open_set_auroc": 0.5881293402777777,
+    "per_kind": {
+     "JVM Out of Memory (OOM) Heap": {
+      "n": 6,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.16666666666666666
+     },
+     "high CPU usage": {
+      "n": 32,
+      "recall@1": 0.625,
+      "pass": 0.15625
+     },
+     "high JVM CPU load": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "high disk I/O read usage": {
+      "n": 18,
+      "recall@1": 0.2777777777777778,
+      "pass": 0.16666666666666666
+     },
+     "high disk space usage": {
+      "n": 4,
+      "recall@1": 0.25,
+      "pass": 0.0
+     },
+     "high memory usage": {
+      "n": 9,
+      "recall@1": 0.4444444444444444,
+      "pass": 0.2222222222222222
+     },
+     "network latency": {
+      "n": 26,
+      "recall@1": 0.15384615384615385,
+      "pass": 0.038461538461538464
+     },
+     "network packet loss": {
+      "n": 31,
+      "recall@1": 0.1935483870967742,
+      "pass": 0.06451612903225806
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 72,
+      "correct_and_pass": 0.09722222222222222,
+      "background_pass": 0.037037037037037035
+     },
+     {
+      "week": 2,
+      "repeats": 13,
+      "correct_and_pass": 0.07692307692307693,
+      "background_pass": 0.16666666666666666
+     },
+     {
+      "week": 3,
+      "repeats": 24,
+      "correct_and_pass": 0.0,
+      "background_pass": 0.0
+     },
+     {
+      "week": 4,
+      "repeats": 19,
+      "correct_and_pass": 0.05263157894736842,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "veto off below 4 live roles": {
+    "no_signal_excluded": 1,
+    "repeats": 128,
+    "recall@1": 0.328125,
+    "recall@3": 0.6171875,
+    "repeat_pass": 0.1015625,
+    "repeat_correct_and_pass": 0.0703125,
+    "new": 180,
+    "new_pass": 0.07222222222222222,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 49,
+    "background_pass": 0.10204081632653061,
+    "open_set_auroc": 0.5753038194444444,
+    "per_kind": {
+     "JVM Out of Memory (OOM) Heap": {
+      "n": 6,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.0
+     },
+     "high CPU usage": {
+      "n": 32,
+      "recall@1": 0.625,
+      "pass": 0.1875
+     },
+     "high JVM CPU load": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "high disk I/O read usage": {
+      "n": 18,
+      "recall@1": 0.2777777777777778,
+      "pass": 0.05555555555555555
+     },
+     "high disk space usage": {
+      "n": 4,
+      "recall@1": 0.25,
+      "pass": 0.0
+     },
+     "high memory usage": {
+      "n": 9,
+      "recall@1": 0.4444444444444444,
+      "pass": 0.3333333333333333
+     },
+     "network latency": {
+      "n": 26,
+      "recall@1": 0.15384615384615385,
+      "pass": 0.038461538461538464
+     },
+     "network packet loss": {
+      "n": 31,
+      "recall@1": 0.1935483870967742,
+      "pass": 0.06451612903225806
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 72,
+      "correct_and_pass": 0.08333333333333333,
+      "background_pass": 0.037037037037037035
+     },
+     {
+      "week": 2,
+      "repeats": 13,
+      "correct_and_pass": 0.15384615384615385,
+      "background_pass": 0.16666666666666666
+     },
+     {
+      "week": 3,
+      "repeats": 24,
+      "correct_and_pass": 0.0,
+      "background_pass": 0.14285714285714285
+     },
+     {
+      "week": 4,
+      "repeats": 19,
+      "correct_and_pass": 0.05263157894736842,
+      "background_pass": 0.5
+     }
+    ]
+   },
+   "hysteresis": {
+    "no_signal_excluded": 1,
+    "repeats": 128,
+    "recall@1": 0.328125,
+    "recall@3": 0.6171875,
+    "repeat_pass": 0.3125,
+    "repeat_correct_and_pass": 0.1328125,
+    "new": 180,
+    "new_pass": 0.16111111111111112,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 49,
+    "background_pass": 0.12244897959183673,
+    "open_set_auroc": 0.6115017361111111,
+    "per_kind": {
+     "JVM Out of Memory (OOM) Heap": {
+      "n": 6,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.16666666666666666
+     },
+     "high CPU usage": {
+      "n": 32,
+      "recall@1": 0.625,
+      "pass": 0.5625
+     },
+     "high JVM CPU load": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "high disk I/O read usage": {
+      "n": 18,
+      "recall@1": 0.2777777777777778,
+      "pass": 0.4444444444444444
+     },
+     "high disk space usage": {
+      "n": 4,
+      "recall@1": 0.25,
+      "pass": 0.25
+     },
+     "high memory usage": {
+      "n": 9,
+      "recall@1": 0.4444444444444444,
+      "pass": 0.3333333333333333
+     },
+     "network latency": {
+      "n": 26,
+      "recall@1": 0.15384615384615385,
+      "pass": 0.15384615384615385
+     },
+     "network packet loss": {
+      "n": 31,
+      "recall@1": 0.1935483870967742,
+      "pass": 0.16129032258064516
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 72,
+      "correct_and_pass": 0.16666666666666666,
+      "background_pass": 0.07407407407407407
+     },
+     {
+      "week": 2,
+      "repeats": 13,
+      "correct_and_pass": 0.15384615384615385,
+      "background_pass": 0.16666666666666666
+     },
+     {
+      "week": 3,
+      "repeats": 24,
+      "correct_and_pass": 0.041666666666666664,
+      "background_pass": 0.07142857142857142
+     },
+     {
+      "week": 4,
+      "repeats": 19,
+      "correct_and_pass": 0.10526315789473684,
+      "background_pass": 1.0
+     }
+    ]
+   },
+   "veto own service + hysteresis": {
+    "no_signal_excluded": 1,
+    "repeats": 128,
+    "recall@1": 0.328125,
+    "recall@3": 0.6171875,
+    "repeat_pass": 0.0625,
+    "repeat_correct_and_pass": 0.0390625,
+    "new": 180,
+    "new_pass": 0.15555555555555556,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 49,
+    "background_pass": 0.04081632653061224,
+    "open_set_auroc": 0.5439453125,
+    "per_kind": {
+     "JVM Out of Memory (OOM) Heap": {
+      "n": 6,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.0
+     },
+     "high CPU usage": {
+      "n": 32,
+      "recall@1": 0.625,
+      "pass": 0.125
+     },
+     "high JVM CPU load": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "high disk I/O read usage": {
+      "n": 18,
+      "recall@1": 0.2777777777777778,
+      "pass": 0.0
+     },
+     "high disk space usage": {
+      "n": 4,
+      "recall@1": 0.25,
+      "pass": 0.0
+     },
+     "high memory usage": {
+      "n": 9,
+      "recall@1": 0.4444444444444444,
+      "pass": 0.0
+     },
+     "network latency": {
+      "n": 26,
+      "recall@1": 0.15384615384615385,
+      "pass": 0.07692307692307693
+     },
+     "network packet loss": {
+      "n": 31,
+      "recall@1": 0.1935483870967742,
+      "pass": 0.06451612903225806
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 72,
+      "correct_and_pass": 0.027777777777777776,
+      "background_pass": 0.0
+     },
+     {
+      "week": 2,
+      "repeats": 13,
+      "correct_and_pass": 0.15384615384615385,
+      "background_pass": 0.16666666666666666
+     },
+     {
+      "week": 3,
+      "repeats": 24,
+      "correct_and_pass": 0.0,
+      "background_pass": 0.07142857142857142
+     },
+     {
+      "week": 4,
+      "repeats": 19,
+      "correct_and_pass": 0.05263157894736842,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "veto margin + hysteresis": {
+    "no_signal_excluded": 1,
+    "repeats": 128,
+    "recall@1": 0.328125,
+    "recall@3": 0.6171875,
+    "repeat_pass": 0.109375,
+    "repeat_correct_and_pass": 0.0703125,
+    "new": 180,
+    "new_pass": 0.06666666666666667,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 49,
+    "background_pass": 0.04081632653061224,
+    "open_set_auroc": 0.5881293402777777,
+    "per_kind": {
+     "JVM Out of Memory (OOM) Heap": {
+      "n": 6,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.16666666666666666
+     },
+     "high CPU usage": {
+      "n": 32,
+      "recall@1": 0.625,
+      "pass": 0.15625
+     },
+     "high JVM CPU load": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "high disk I/O read usage": {
+      "n": 18,
+      "recall@1": 0.2777777777777778,
+      "pass": 0.16666666666666666
+     },
+     "high disk space usage": {
+      "n": 4,
+      "recall@1": 0.25,
+      "pass": 0.0
+     },
+     "high memory usage": {
+      "n": 9,
+      "recall@1": 0.4444444444444444,
+      "pass": 0.2222222222222222
+     },
+     "network latency": {
+      "n": 26,
+      "recall@1": 0.15384615384615385,
+      "pass": 0.038461538461538464
+     },
+     "network packet loss": {
+      "n": 31,
+      "recall@1": 0.1935483870967742,
+      "pass": 0.06451612903225806
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 72,
+      "correct_and_pass": 0.09722222222222222,
+      "background_pass": 0.037037037037037035
+     },
+     {
+      "week": 2,
+      "repeats": 13,
+      "correct_and_pass": 0.07692307692307693,
+      "background_pass": 0.16666666666666666
+     },
+     {
+      "week": 3,
+      "repeats": 24,
+      "correct_and_pass": 0.0,
+      "background_pass": 0.0
+     },
+     {
+      "week": 4,
+      "repeats": 19,
+      "correct_and_pass": 0.05263157894736842,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "veto off below 4 + hysteresis": {
+    "no_signal_excluded": 1,
+    "repeats": 128,
+    "recall@1": 0.328125,
+    "recall@3": 0.6171875,
+    "repeat_pass": 0.1015625,
+    "repeat_correct_and_pass": 0.0703125,
+    "new": 180,
+    "new_pass": 0.07222222222222222,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 49,
+    "background_pass": 0.10204081632653061,
+    "open_set_auroc": 0.5753038194444444,
+    "per_kind": {
+     "JVM Out of Memory (OOM) Heap": {
+      "n": 6,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.0
+     },
+     "high CPU usage": {
+      "n": 32,
+      "recall@1": 0.625,
+      "pass": 0.1875
+     },
+     "high JVM CPU load": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "high disk I/O read usage": {
+      "n": 18,
+      "recall@1": 0.2777777777777778,
+      "pass": 0.05555555555555555
+     },
+     "high disk space usage": {
+      "n": 4,
+      "recall@1": 0.25,
+      "pass": 0.0
+     },
+     "high memory usage": {
+      "n": 9,
+      "recall@1": 0.4444444444444444,
+      "pass": 0.3333333333333333
+     },
+     "network latency": {
+      "n": 26,
+      "recall@1": 0.15384615384615385,
+      "pass": 0.038461538461538464
+     },
+     "network packet loss": {
+      "n": 31,
+      "recall@1": 0.1935483870967742,
+      "pass": 0.06451612903225806
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 72,
+      "correct_and_pass": 0.08333333333333333,
+      "background_pass": 0.037037037037037035
+     },
+     {
+      "week": 2,
+      "repeats": 13,
+      "correct_and_pass": 0.15384615384615385,
+      "background_pass": 0.16666666666666666
+     },
+     {
+      "week": 3,
+      "repeats": 24,
+      "correct_and_pass": 0.0,
+      "background_pass": 0.14285714285714285
+     },
+     {
+      "week": 4,
+      "repeats": 19,
+      "correct_and_pass": 0.05263157894736842,
+      "background_pass": 0.5
+     }
+    ]
+   },
+   "DTW-kNN": {
+    "no_signal_excluded": 1,
+    "repeats": 128,
+    "recall@1": 0.3125,
+    "recall@3": 0.3125
+   }
+  },
+  "span_days": null,
+  "baseline": "shift",
+  "runs": [
+   {
+    "holdout": null,
+    "days": 22.0,
+    "wall_s": 7771.158817052841,
+    "stats": {
+     "labels": 136,
+     "background_skipped": 127,
+     "samples": 1207493,
+     "lines": 3687147,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "IG01",
+      "IG02",
+      "MG01",
+      "MG02",
+      "Mysql01",
+      "Mysql02",
+      "Redis01",
+      "Redis02",
+      "Tomcat01",
+      "Tomcat02",
+      "Tomcat03",
+      "Tomcat04",
+      "apache01",
+      "apache02"
+     ],
+     "hot_windows": 26852,
+     "segment_windows": 608086,
+     "segments": 218,
+     "segment_ram_bytes": 36826984,
+     "segment_ram_bytes_per_window": 60.562131014363096,
+     "segment_disk_bytes": 506721332,
+     "library_windows": 4080,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 42617344,
+     "incidents": 136
+    },
+    "latency_ms": {
+     "p50": 211.180999991484,
+     "p99": 596.1077160085551
+    }
+   },
+   {
+    "holdout": "high CPU usage",
+    "days": 22.0,
+    "wall_s": 7714.286831378937,
+    "stats": {
+     "labels": 103,
+     "background_skipped": 127,
+     "samples": 1207493,
+     "lines": 3687147,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "IG01",
+      "IG02",
+      "MG01",
+      "MG02",
+      "Mysql01",
+      "Mysql02",
+      "Redis01",
+      "Redis02",
+      "Tomcat01",
+      "Tomcat02",
+      "Tomcat03",
+      "Tomcat04",
+      "apache01",
+      "apache02"
+     ],
+     "hot_windows": 26852,
+     "segment_windows": 607996,
+     "segments": 218,
+     "segment_ram_bytes": 36821584,
+     "segment_ram_bytes_per_window": 60.562214225093584,
+     "segment_disk_bytes": 506646447,
+     "library_windows": 3090,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 42617344,
+     "incidents": 103
+    },
+    "latency_ms": {
+     "p50": 218.77169999061152,
+     "p99": 579.516712008044
+    }
+   },
+   {
+    "holdout": "high disk I/O read usage",
+    "days": 22.0,
+    "wall_s": 4426.401051282883,
+    "stats": {
+     "labels": 117,
+     "background_skipped": 127,
+     "samples": 1207493,
+     "lines": 3687147,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "IG01",
+      "IG02",
+      "MG01",
+      "MG02",
+      "Mysql01",
+      "Mysql02",
+      "Redis01",
+      "Redis02",
+      "Tomcat01",
+      "Tomcat02",
+      "Tomcat03",
+      "Tomcat04",
+      "apache01",
+      "apache02"
+     ],
+     "hot_windows": 26852,
+     "segment_windows": 608043,
+     "segments": 218,
+     "segment_ram_bytes": 36824404,
+     "segment_ram_bytes_per_window": 60.56217076752795,
+     "segment_disk_bytes": 506685552,
+     "library_windows": 3510,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 42617344,
+     "incidents": 117
+    },
+    "latency_ms": {
+     "p50": 137.7603999862913,
+     "p99": 488.67613199166937
+    }
+   },
+   {
+    "holdout": "high disk space usage",
+    "days": 22.0,
+    "wall_s": 4408.497021198273,
+    "stats": {
+     "labels": 131,
+     "background_skipped": 127,
+     "samples": 1207493,
+     "lines": 3687147,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "IG01",
+      "IG02",
+      "MG01",
+      "MG02",
+      "Mysql01",
+      "Mysql02",
+      "Redis01",
+      "Redis02",
+      "Tomcat01",
+      "Tomcat02",
+      "Tomcat03",
+      "Tomcat04",
+      "apache01",
+      "apache02"
+     ],
+     "hot_windows": 26852,
+     "segment_windows": 608058,
+     "segments": 218,
+     "segment_ram_bytes": 36825304,
+     "segment_ram_bytes_per_window": 60.5621568995063,
+     "segment_disk_bytes": 506698032,
+     "library_windows": 3930,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 42617344,
+     "incidents": 131
+    },
+    "latency_ms": {
+     "p50": 142.4385000136681,
+     "p99": 431.0182200069537
+    }
+   },
+   {
+    "holdout": "high memory usage",
+    "days": 22.0,
+    "wall_s": 4544.8459458351135,
+    "stats": {
+     "labels": 126,
+     "background_skipped": 127,
+     "samples": 1207493,
+     "lines": 3687147,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "IG01",
+      "IG02",
+      "MG01",
+      "MG02",
+      "Mysql01",
+      "Mysql02",
+      "Redis01",
+      "Redis02",
+      "Tomcat01",
+      "Tomcat02",
+      "Tomcat03",
+      "Tomcat04",
+      "apache01",
+      "apache02"
+     ],
+     "hot_windows": 26852,
+     "segment_windows": 608031,
+     "segments": 218,
+     "segment_ram_bytes": 36823684,
+     "segment_ram_bytes_per_window": 60.56218186243793,
+     "segment_disk_bytes": 506675572,
+     "library_windows": 3780,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 42617344,
+     "incidents": 126
+    },
+    "latency_ms": {
+     "p50": 145.04830000805669,
+     "p99": 471.18137998273596
+    }
+   },
+   {
+    "holdout": "JVM Out of Memory (OOM) Heap",
+    "days": 22.0,
+    "wall_s": 7740.707971334457,
+    "stats": {
+     "labels": 129,
+     "background_skipped": 127,
+     "samples": 1207493,
+     "lines": 3687147,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "IG01",
+      "IG02",
+      "MG01",
+      "MG02",
+      "Mysql01",
+      "Mysql02",
+      "Redis01",
+      "Redis02",
+      "Tomcat01",
+      "Tomcat02",
+      "Tomcat03",
+      "Tomcat04",
+      "apache01",
+      "apache02"
+     ],
+     "hot_windows": 26852,
+     "segment_windows": 608060,
+     "segments": 218,
+     "segment_ram_bytes": 36825424,
+     "segment_ram_bytes_per_window": 60.562155050488435,
+     "segment_disk_bytes": 506699696,
+     "library_windows": 3870,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 42617344,
+     "incidents": 129
+    },
+    "latency_ms": {
+     "p50": 207.59569999063388,
+     "p99": 584.9406439962329
+    }
+   },
+   {
+    "holdout": "network latency",
+    "days": 22.0,
+    "wall_s": 2330.957309484482,
+    "stats": {
+     "labels": 109,
+     "background_skipped": 127,
+     "samples": 1207493,
+     "lines": 3687147,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "IG01",
+      "IG02",
+      "MG01",
+      "MG02",
+      "Mysql01",
+      "Mysql02",
+      "Redis01",
+      "Redis02",
+      "Tomcat01",
+      "Tomcat02",
+      "Tomcat03",
+      "Tomcat04",
+      "apache01",
+      "apache02"
+     ],
+     "hot_windows": 26852,
+     "segment_windows": 607933,
+     "segments": 218,
+     "segment_ram_bytes": 36817804,
+     "segment_ram_bytes_per_window": 60.562272487264224,
+     "segment_disk_bytes": 506594032,
+     "library_windows": 3270,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 42617344,
+     "incidents": 109
+    },
+    "latency_ms": {
+     "p50": 70.12550000217743,
+     "p99": 264.43106002057897
+    }
+   },
+   {
+    "holdout": "network packet loss",
+    "days": 22.0,
+    "wall_s": 2327.358807325363,
+    "stats": {
+     "labels": 104,
+     "background_skipped": 127,
+     "samples": 1207493,
+     "lines": 3687147,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "IG01",
+      "IG02",
+      "MG01",
+      "MG02",
+      "Mysql01",
+      "Mysql02",
+      "Redis01",
+      "Redis02",
+      "Tomcat01",
+      "Tomcat02",
+      "Tomcat03",
+      "Tomcat04",
+      "apache01",
+      "apache02"
+     ],
+     "hot_windows": 26878,
+     "segment_windows": 607859,
+     "segments": 218,
+     "segment_ram_bytes": 36813364,
+     "segment_ram_bytes_per_window": 60.56234093761876,
+     "segment_disk_bytes": 506532463,
+     "library_windows": 3120,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 42617344,
+     "incidents": 104
+    },
+    "latency_ms": {
+     "p50": 69.27070001256652,
+     "p99": 221.4892119960859
+    }
+   }
+  ],
+  "calibration": [
+   {
+    "at": 1614790440,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 1,
+    "tau": {
+     "v0.7 default": -2.34556,
+     "veto own service": -1.5959750000000001,
+     "veto margin by live roles": -1.6802400000000017,
+     "veto off below 4 live roles": -2.1966650000000025,
+     "hysteresis": -2.34556,
+     "veto own service + hysteresis": -1.5959750000000001,
+     "veto margin + hysteresis": -1.6802400000000017,
+     "veto off below 4 + hysteresis": -2.1966650000000025
+    },
+    "library_r1": null,
+    "library_r1_incidents": 0
+   },
+   {
+    "at": 1614816000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 6,
+    "tau": {
+     "v0.7 default": -2.0141350000000022,
+     "veto own service": -0.48755500000000024,
+     "veto margin by live roles": -1.4754550000000008,
+     "veto off below 4 live roles": -1.4507000000000037,
+     "hysteresis": -2.0141350000000022,
+     "veto own service + hysteresis": -0.48755500000000024,
+     "veto margin + hysteresis": -1.4754550000000008,
+     "veto off below 4 + hysteresis": -1.4507000000000037
+    },
+    "library_r1": null,
+    "library_r1_incidents": 3
+   },
+   {
+    "at": 1614902400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 16,
+    "tau": {
+     "v0.7 default": -1.7230500000000015,
+     "veto own service": -0.6606450000000003,
+     "veto margin by live roles": -0.9168450000000012,
+     "veto off below 4 live roles": -0.6910450000000008,
+     "hysteresis": -1.7230500000000015,
+     "veto own service + hysteresis": -0.6606450000000003,
+     "veto margin + hysteresis": -0.9168450000000012,
+     "veto off below 4 + hysteresis": -0.6910450000000008
+    },
+    "library_r1": 0.42857142857142855,
+    "library_r1_incidents": 14
+   },
+   {
+    "at": 1614988800,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 21,
+    "tau": {
+     "v0.7 default": -1.5843650000000062,
+     "veto own service": -0.5147250000000001,
+     "veto margin by live roles": -0.5994400000000013,
+     "veto off below 4 live roles": -0.5258100000000001,
+     "hysteresis": -1.5843650000000062,
+     "veto own service + hysteresis": -0.5147250000000001,
+     "veto margin + hysteresis": -0.5994400000000013,
+     "veto off below 4 + hysteresis": -0.5258100000000001
+    },
+    "library_r1": 0.3333333333333333,
+    "library_r1_incidents": 21
+   },
+   {
+    "at": 1615075200,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 33,
+    "tau": {
+     "v0.7 default": -1.285835,
+     "veto own service": -0.404695,
+     "veto margin by live roles": -0.47877500000000034,
+     "veto off below 4 live roles": -0.479300000000001,
+     "hysteresis": -1.285835,
+     "veto own service + hysteresis": -0.404695,
+     "veto margin + hysteresis": -0.47877500000000034,
+     "veto off below 4 + hysteresis": -0.479300000000001
+    },
+    "library_r1": 0.25,
+    "library_r1_incidents": 32
+   },
+   {
+    "at": 1615219140,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 43,
+    "tau": {
+     "v0.7 default": -1.0690500000000007,
+     "veto own service": -0.4113400000000003,
+     "veto margin by live roles": -0.4510550000000003,
+     "veto off below 4 live roles": -0.45551500000000006,
+     "hysteresis": -1.0690500000000007,
+     "veto own service + hysteresis": -0.4113400000000003,
+     "veto margin + hysteresis": -0.4510550000000003,
+     "veto off below 4 + hysteresis": -0.45551500000000006
+    },
+    "library_r1": 0.3333333333333333,
+    "library_r1_incidents": 42
+   },
+   {
+    "at": 1615248000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 45,
+    "tau": {
+     "v0.7 default": -1.420665000000004,
+     "veto own service": -0.501185,
+     "veto margin by live roles": -0.7695150000000031,
+     "veto off below 4 live roles": -0.6692900000000014,
+     "hysteresis": -1.420665000000004,
+     "veto own service + hysteresis": -0.501185,
+     "veto margin + hysteresis": -0.7695150000000031,
+     "veto off below 4 + hysteresis": -0.6692900000000014
+    },
+    "library_r1": 0.3111111111111111,
+    "library_r1_incidents": 45
+   },
+   {
+    "at": 1615334400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 69,
+    "tau": {
+     "v0.7 default": -0.7929400000000019,
+     "veto own service": -0.42901000000000067,
+     "veto margin by live roles": -0.42891500000000105,
+     "veto off below 4 live roles": -0.4281400000000013,
+     "hysteresis": -0.7929400000000019,
+     "veto own service + hysteresis": -0.42901000000000067,
+     "veto margin + hysteresis": -0.42891500000000105,
+     "veto off below 4 + hysteresis": -0.4281400000000013
+    },
+    "library_r1": 0.26666666666666666,
+    "library_r1_incidents": 60
+   },
+   {
+    "at": 1615478340,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 80,
+    "tau": {
+     "v0.7 default": -1.590510000000004,
+     "veto own service": -0.6429850000000008,
+     "veto margin by live roles": -0.4349800000000002,
+     "veto off below 4 live roles": -0.39114500000000013,
+     "hysteresis": -1.590510000000004,
+     "veto own service + hysteresis": -0.6429850000000008,
+     "veto margin + hysteresis": -0.4349800000000002,
+     "veto off below 4 + hysteresis": -0.39114500000000013
+    },
+    "library_r1": 0.35,
+    "library_r1_incidents": 60
+   },
+   {
+    "at": 1615507200,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 80,
+    "tau": {
+     "v0.7 default": -1.3238150000000037,
+     "veto own service": -0.6012250000000007,
+     "veto margin by live roles": -0.6585150000000003,
+     "veto off below 4 live roles": -0.5657950000000004,
+     "hysteresis": -1.3238150000000037,
+     "veto own service + hysteresis": -0.6012250000000007,
+     "veto margin + hysteresis": -0.6585150000000003,
+     "veto off below 4 + hysteresis": -0.5657950000000004
+    },
+    "library_r1": 0.35,
+    "library_r1_incidents": 60
+   },
+   {
+    "at": 1616428800,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 93,
+    "tau": {
+     "v0.7 default": -1.3939600000000003,
+     "veto own service": -0.5864100000000002,
+     "veto margin by live roles": -0.686540000000002,
+     "veto off below 4 live roles": -0.5333500000000002,
+     "hysteresis": -1.3939600000000003,
+     "veto own service + hysteresis": -0.5864100000000002,
+     "veto margin + hysteresis": -0.686540000000002,
+     "veto off below 4 + hysteresis": -0.5333500000000002
+    },
+    "library_r1": 0.36666666666666664,
+    "library_r1_incidents": 60
+   },
+   {
+    "at": 1616457600,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 98,
+    "tau": {
+     "v0.7 default": -0.6574550000000006,
+     "veto own service": -0.3756500000000001,
+     "veto margin by live roles": -0.3824550000000001,
+     "veto off below 4 live roles": -0.3038200000000016,
+     "hysteresis": -0.6574550000000006,
+     "veto own service + hysteresis": -0.3756500000000001,
+     "veto margin + hysteresis": -0.3824550000000001,
+     "veto off below 4 + hysteresis": -0.3038200000000016
+    },
+    "library_r1": 0.36666666666666664,
+    "library_r1_incidents": 60
+   },
+   {
+    "at": 1616544000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 107,
+    "tau": {
+     "v0.7 default": -100.082015,
+     "veto own service": -0.40797000000000017,
+     "veto margin by live roles": -0.40648500000000065,
+     "veto off below 4 live roles": -0.5392300000000001,
+     "hysteresis": -100.082015,
+     "veto own service + hysteresis": -0.40797000000000017,
+     "veto margin + hysteresis": -0.40648500000000065,
+     "veto off below 4 + hysteresis": -0.5392300000000001
+    },
+    "library_r1": 0.36666666666666664,
+    "library_r1_incidents": 60
+   },
+   {
+    "at": 1616630400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 122,
+    "tau": {
+     "v0.7 default": -0.7768800000000001,
+     "veto own service": -0.2669700000000001,
+     "veto margin by live roles": -0.28277,
+     "veto off below 4 live roles": -0.3814400000000014,
+     "hysteresis": -0.7768800000000001,
+     "veto own service + hysteresis": -0.2669700000000001,
+     "veto margin + hysteresis": -0.28277,
+     "veto off below 4 + hysteresis": -0.3814400000000014
+    },
+    "library_r1": 0.4,
+    "library_r1_incidents": 60
+   }
+  ],
+  "faults": {
+   "high memory usage": 10,
+   "high JVM CPU load": 3,
+   "JVM Out of Memory (OOM) Heap": 7,
+   "high CPU usage": 33,
+   "network latency": 27,
+   "high disk I/O read usage": 19,
+   "high disk space usage": 5,
+   "network packet loss": 32
+  },
+  "services": 14,
+  "notes": {
+   "slots": {
+    "cpu": [
+     "^OSLinux-CPU_CPU_CPUCpuUtil$"
+    ],
+    "mem": [
+     "^OSLinux-OSLinux_MEMORY_MEMORY_MEMUsedMemPerc$"
+    ],
+    "rps": [
+     "^OSLinux-OSLinux_NETWORK_ens160_NETPacketsIn$"
+    ],
+    "p50": [
+     "^OSLinux-OSLinux_NETWORK_ens160_NETPacketsOut$"
+    ],
+    "p95": [
+     "^OSLinux-OSLinux_LOCALDISK_LOCALDISK-sd._DSKRead$"
+    ],
+    "p99": [
+     "JVMMemoryUsedPercent$"
+    ],
+    "error_rate": [
+     "^OSLinux-OSLinux_NETWORK_ens160_NETInErrPrc$"
+    ],
+    "saturation": [
+     "^OSLinux-OSLinux_FILESYSTEM_.*_FSCapacity$"
+    ]
+   },
+   "hold_s": 300,
+   "fault_duration_s": 600,
+   "days": [
+    "2021_03_04",
+    "2021_03_05",
+    "2021_03_06",
+    "2021_03_07",
+    "2021_03_09",
+    "2021_03_10",
+    "2021_03_12",
+    "2021_03_23",
+    "2021_03_24",
+    "2021_03_25"
+   ],
+   "log_lines_read": 21356870,
+   "log_lines_kept": 3687147,
+   "faults_dropped_unknown_component": 0,
+   "traces": {
+    "rule": "src/darius/bench/traces.py (dead)",
+    "window_s": 60,
+    "slots": [
+     "p50",
+     "p95",
+     "p99"
+    ],
+    "components_coverage": {
+     "IG01": {
+      "coverage": 0.29005155723905723,
+      "slots": [
+       "p99"
+      ]
+     },
+     "IG02": {
+      "coverage": 0.2899252946127946,
+      "slots": [
+       "p99"
+      ]
+     },
+     "MG01": {
+      "coverage": 0.28857323232323234,
+      "slots": [
+       "p99"
+      ]
+     },
+     "MG02": {
+      "coverage": 0.2880313552188552,
+      "slots": [
+       "p99"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "openrca-market-1+deadtraces": {
+  "scores": {
+   "v0.7 default": {
+    "no_signal_excluded": 2,
+    "repeats": 53,
+    "recall@1": 0.3018867924528302,
+    "recall@3": 0.6415094339622641,
+    "repeat_pass": 0.11320754716981132,
+    "repeat_correct_and_pass": 0.09433962264150944,
+    "new": 245,
+    "new_pass": 0.05714285714285714,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 13,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.7192529842125529,
+    "per_kind": {
+     "container CPU load": {
+      "n": 6,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.0
+     },
+     "container memory load": {
+      "n": 6,
+      "recall@1": 0.0,
+      "pass": 0.16666666666666666
+     },
+     "container network latency": {
+      "n": 2,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "container network packet corruption": {
+      "n": 5,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container network packet retransmission": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container packet loss": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container process termination": {
+      "n": 3,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.0
+     },
+     "container read I/O load": {
+      "n": 7,
+      "recall@1": 0.5714285714285714,
+      "pass": 0.42857142857142855
+     },
+     "node CPU load": {
+      "n": 2,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "node CPU spike": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk read I/O consumption": {
+      "n": 4,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "node disk space consumption": {
+      "n": 4,
+      "recall@1": 0.75,
+      "pass": 0.5
+     },
+     "node disk write I/O consumption": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node memory consumption": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 53,
+      "correct_and_pass": 0.09433962264150944,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "veto own service": {
+    "no_signal_excluded": 2,
+    "repeats": 53,
+    "recall@1": 0.3018867924528302,
+    "recall@3": 0.6415094339622641,
+    "repeat_pass": 0.1320754716981132,
+    "repeat_correct_and_pass": 0.11320754716981132,
+    "new": 245,
+    "new_pass": 0.053061224489795916,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 13,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.7178667693492491,
+    "per_kind": {
+     "container CPU load": {
+      "n": 6,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.3333333333333333
+     },
+     "container memory load": {
+      "n": 6,
+      "recall@1": 0.0,
+      "pass": 0.16666666666666666
+     },
+     "container network latency": {
+      "n": 2,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "container network packet corruption": {
+      "n": 5,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container network packet retransmission": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container packet loss": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container process termination": {
+      "n": 3,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.0
+     },
+     "container read I/O load": {
+      "n": 7,
+      "recall@1": 0.5714285714285714,
+      "pass": 0.2857142857142857
+     },
+     "node CPU load": {
+      "n": 2,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "node CPU spike": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk read I/O consumption": {
+      "n": 4,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "node disk space consumption": {
+      "n": 4,
+      "recall@1": 0.75,
+      "pass": 0.5
+     },
+     "node disk write I/O consumption": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node memory consumption": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 53,
+      "correct_and_pass": 0.11320754716981132,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "veto margin by live roles": {
+    "no_signal_excluded": 2,
+    "repeats": 53,
+    "recall@1": 0.3018867924528302,
+    "recall@3": 0.6415094339622641,
+    "repeat_pass": 0.11320754716981132,
+    "repeat_correct_and_pass": 0.09433962264150944,
+    "new": 245,
+    "new_pass": 0.04897959183673469,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 13,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.7234886407393146,
+    "per_kind": {
+     "container CPU load": {
+      "n": 6,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.0
+     },
+     "container memory load": {
+      "n": 6,
+      "recall@1": 0.0,
+      "pass": 0.16666666666666666
+     },
+     "container network latency": {
+      "n": 2,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "container network packet corruption": {
+      "n": 5,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container network packet retransmission": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container packet loss": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container process termination": {
+      "n": 3,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.0
+     },
+     "container read I/O load": {
+      "n": 7,
+      "recall@1": 0.5714285714285714,
+      "pass": 0.42857142857142855
+     },
+     "node CPU load": {
+      "n": 2,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "node CPU spike": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk read I/O consumption": {
+      "n": 4,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "node disk space consumption": {
+      "n": 4,
+      "recall@1": 0.75,
+      "pass": 0.5
+     },
+     "node disk write I/O consumption": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node memory consumption": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 53,
+      "correct_and_pass": 0.09433962264150944,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "veto off below 4 live roles": {
+    "no_signal_excluded": 2,
+    "repeats": 53,
+    "recall@1": 0.3018867924528302,
+    "recall@3": 0.6415094339622641,
+    "repeat_pass": 0.11320754716981132,
+    "repeat_correct_and_pass": 0.09433962264150944,
+    "new": 245,
+    "new_pass": 0.05714285714285714,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 13,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.7192529842125529,
+    "per_kind": {
+     "container CPU load": {
+      "n": 6,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.0
+     },
+     "container memory load": {
+      "n": 6,
+      "recall@1": 0.0,
+      "pass": 0.16666666666666666
+     },
+     "container network latency": {
+      "n": 2,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "container network packet corruption": {
+      "n": 5,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container network packet retransmission": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container packet loss": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container process termination": {
+      "n": 3,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.0
+     },
+     "container read I/O load": {
+      "n": 7,
+      "recall@1": 0.5714285714285714,
+      "pass": 0.42857142857142855
+     },
+     "node CPU load": {
+      "n": 2,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "node CPU spike": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk read I/O consumption": {
+      "n": 4,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "node disk space consumption": {
+      "n": 4,
+      "recall@1": 0.75,
+      "pass": 0.5
+     },
+     "node disk write I/O consumption": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node memory consumption": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 53,
+      "correct_and_pass": 0.09433962264150944,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "hysteresis": {
+    "no_signal_excluded": 2,
+    "repeats": 53,
+    "recall@1": 0.3018867924528302,
+    "recall@3": 0.6415094339622641,
+    "repeat_pass": 0.11320754716981132,
+    "repeat_correct_and_pass": 0.09433962264150944,
+    "new": 245,
+    "new_pass": 0.05714285714285714,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 13,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.7192529842125529,
+    "per_kind": {
+     "container CPU load": {
+      "n": 6,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.0
+     },
+     "container memory load": {
+      "n": 6,
+      "recall@1": 0.0,
+      "pass": 0.16666666666666666
+     },
+     "container network latency": {
+      "n": 2,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "container network packet corruption": {
+      "n": 5,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container network packet retransmission": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container packet loss": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container process termination": {
+      "n": 3,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.0
+     },
+     "container read I/O load": {
+      "n": 7,
+      "recall@1": 0.5714285714285714,
+      "pass": 0.42857142857142855
+     },
+     "node CPU load": {
+      "n": 2,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "node CPU spike": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk read I/O consumption": {
+      "n": 4,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "node disk space consumption": {
+      "n": 4,
+      "recall@1": 0.75,
+      "pass": 0.5
+     },
+     "node disk write I/O consumption": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node memory consumption": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 53,
+      "correct_and_pass": 0.09433962264150944,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "veto own service + hysteresis": {
+    "no_signal_excluded": 2,
+    "repeats": 53,
+    "recall@1": 0.3018867924528302,
+    "recall@3": 0.6415094339622641,
+    "repeat_pass": 0.1320754716981132,
+    "repeat_correct_and_pass": 0.11320754716981132,
+    "new": 245,
+    "new_pass": 0.053061224489795916,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 13,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.7178667693492491,
+    "per_kind": {
+     "container CPU load": {
+      "n": 6,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.3333333333333333
+     },
+     "container memory load": {
+      "n": 6,
+      "recall@1": 0.0,
+      "pass": 0.16666666666666666
+     },
+     "container network latency": {
+      "n": 2,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "container network packet corruption": {
+      "n": 5,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container network packet retransmission": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container packet loss": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container process termination": {
+      "n": 3,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.0
+     },
+     "container read I/O load": {
+      "n": 7,
+      "recall@1": 0.5714285714285714,
+      "pass": 0.2857142857142857
+     },
+     "node CPU load": {
+      "n": 2,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "node CPU spike": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk read I/O consumption": {
+      "n": 4,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "node disk space consumption": {
+      "n": 4,
+      "recall@1": 0.75,
+      "pass": 0.5
+     },
+     "node disk write I/O consumption": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node memory consumption": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 53,
+      "correct_and_pass": 0.11320754716981132,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "veto margin + hysteresis": {
+    "no_signal_excluded": 2,
+    "repeats": 53,
+    "recall@1": 0.3018867924528302,
+    "recall@3": 0.6415094339622641,
+    "repeat_pass": 0.11320754716981132,
+    "repeat_correct_and_pass": 0.09433962264150944,
+    "new": 245,
+    "new_pass": 0.04897959183673469,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 13,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.7234886407393146,
+    "per_kind": {
+     "container CPU load": {
+      "n": 6,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.0
+     },
+     "container memory load": {
+      "n": 6,
+      "recall@1": 0.0,
+      "pass": 0.16666666666666666
+     },
+     "container network latency": {
+      "n": 2,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "container network packet corruption": {
+      "n": 5,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container network packet retransmission": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container packet loss": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container process termination": {
+      "n": 3,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.0
+     },
+     "container read I/O load": {
+      "n": 7,
+      "recall@1": 0.5714285714285714,
+      "pass": 0.42857142857142855
+     },
+     "node CPU load": {
+      "n": 2,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "node CPU spike": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk read I/O consumption": {
+      "n": 4,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "node disk space consumption": {
+      "n": 4,
+      "recall@1": 0.75,
+      "pass": 0.5
+     },
+     "node disk write I/O consumption": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node memory consumption": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 53,
+      "correct_and_pass": 0.09433962264150944,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "veto off below 4 + hysteresis": {
+    "no_signal_excluded": 2,
+    "repeats": 53,
+    "recall@1": 0.3018867924528302,
+    "recall@3": 0.6415094339622641,
+    "repeat_pass": 0.11320754716981132,
+    "repeat_correct_and_pass": 0.09433962264150944,
+    "new": 245,
+    "new_pass": 0.05714285714285714,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 13,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.7192529842125529,
+    "per_kind": {
+     "container CPU load": {
+      "n": 6,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.0
+     },
+     "container memory load": {
+      "n": 6,
+      "recall@1": 0.0,
+      "pass": 0.16666666666666666
+     },
+     "container network latency": {
+      "n": 2,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "container network packet corruption": {
+      "n": 5,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container network packet retransmission": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container packet loss": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container process termination": {
+      "n": 3,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.0
+     },
+     "container read I/O load": {
+      "n": 7,
+      "recall@1": 0.5714285714285714,
+      "pass": 0.42857142857142855
+     },
+     "node CPU load": {
+      "n": 2,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "node CPU spike": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk read I/O consumption": {
+      "n": 4,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "node disk space consumption": {
+      "n": 4,
+      "recall@1": 0.75,
+      "pass": 0.5
+     },
+     "node disk write I/O consumption": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node memory consumption": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 53,
+      "correct_and_pass": 0.09433962264150944,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "DTW-kNN": {
+    "no_signal_excluded": 2,
+    "repeats": 53,
+    "recall@1": 0.3018867924528302,
+    "recall@3": 0.3018867924528302
+   }
+  },
+  "span_days": null,
+  "baseline": "shift",
+  "runs": [
+   {
+    "holdout": null,
+    "days": 2.0,
+    "wall_s": 532.9409065246582,
+    "stats": {
+     "labels": 69,
+     "background_skipped": 3,
+     "samples": 829440,
+     "lines": 2238952,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2071,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 69
+    },
+    "latency_ms": {
+     "p50": 74.10779999918304,
+     "p99": 574.1910960013029
+    }
+   },
+   {
+    "holdout": "container CPU load",
+    "days": 2.0,
+    "wall_s": 644.0807650089264,
+    "stats": {
+     "labels": 62,
+     "background_skipped": 3,
+     "samples": 829440,
+     "lines": 2238952,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 1861,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 62
+    },
+    "latency_ms": {
+     "p50": 67.805300001055,
+     "p99": 1008.8107519980933
+    }
+   },
+   {
+    "holdout": "container memory load",
+    "days": 2.0,
+    "wall_s": 716.9231472015381,
+    "stats": {
+     "labels": 62,
+     "background_skipped": 3,
+     "samples": 829440,
+     "lines": 2238952,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 1861,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 62
+    },
+    "latency_ms": {
+     "p50": 130.01140000415035,
+     "p99": 760.0931219884612
+    }
+   },
+   {
+    "holdout": "container network latency",
+    "days": 2.0,
+    "wall_s": 787.1082398891449,
+    "stats": {
+     "labels": 65,
+     "background_skipped": 3,
+     "samples": 829440,
+     "lines": 2238952,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 1951,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 65
+    },
+    "latency_ms": {
+     "p50": 98.96979999030009,
+     "p99": 1038.0186899891075
+    }
+   },
+   {
+    "holdout": "container network packet corruption",
+    "days": 2.0,
+    "wall_s": 656.0591793060303,
+    "stats": {
+     "labels": 63,
+     "background_skipped": 3,
+     "samples": 829440,
+     "lines": 2238952,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 1891,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 63
+    },
+    "latency_ms": {
+     "p50": 124.09779999870807,
+     "p99": 965.6628519919446
+    }
+   },
+   {
+    "holdout": "container network packet retransmission",
+    "days": 2.0,
+    "wall_s": 644.0205879211426,
+    "stats": {
+     "labels": 64,
+     "background_skipped": 3,
+     "samples": 829440,
+     "lines": 2238952,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 1921,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 64
+    },
+    "latency_ms": {
+     "p50": 111.40399999567308,
+     "p99": 738.5423480143043
+    }
+   },
+   {
+    "holdout": "container process termination",
+    "days": 2.0,
+    "wall_s": 699.8551423549652,
+    "stats": {
+     "labels": 65,
+     "background_skipped": 3,
+     "samples": 829440,
+     "lines": 2238952,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 1951,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 65
+    },
+    "latency_ms": {
+     "p50": 124.57899999571964,
+     "p99": 994.0995359857288
+    }
+   },
+   {
+    "holdout": "container read I/O load",
+    "days": 2.0,
+    "wall_s": 715.019611120224,
+    "stats": {
+     "labels": 61,
+     "background_skipped": 3,
+     "samples": 829440,
+     "lines": 2238952,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 1831,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 61
+    },
+    "latency_ms": {
+     "p50": 105.97460001008585,
+     "p99": 952.4123299930898
+    }
+   },
+   {
+    "holdout": "node CPU load",
+    "days": 2.0,
+    "wall_s": 716.6102147102356,
+    "stats": {
+     "labels": 66,
+     "background_skipped": 3,
+     "samples": 829440,
+     "lines": 2238952,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 1981,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 66
+    },
+    "latency_ms": {
+     "p50": 102.22470000735484,
+     "p99": 996.1877859948364
+    }
+   },
+   {
+    "holdout": "node disk read I/O consumption",
+    "days": 2.0,
+    "wall_s": 739.6221735477448,
+    "stats": {
+     "labels": 64,
+     "background_skipped": 3,
+     "samples": 829440,
+     "lines": 2238952,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 1921,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 64
+    },
+    "latency_ms": {
+     "p50": 110.23230000864714,
+     "p99": 913.7357640027692
+    }
+   },
+   {
+    "holdout": "node disk space consumption",
+    "days": 2.0,
+    "wall_s": 666.930253982544,
+    "stats": {
+     "labels": 64,
+     "background_skipped": 3,
+     "samples": 829440,
+     "lines": 2238952,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 1921,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 64
+    },
+    "latency_ms": {
+     "p50": 105.27240001829341,
+     "p99": 787.1286479849339
+    }
+   },
+   {
+    "holdout": "node disk write I/O consumption",
+    "days": 2.0,
+    "wall_s": 659.7815577983856,
+    "stats": {
+     "labels": 64,
+     "background_skipped": 3,
+     "samples": 829440,
+     "lines": 2238952,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 1921,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 64
+    },
+    "latency_ms": {
+     "p50": 113.66450000787154,
+     "p99": 901.9964019936722
+    }
+   },
+   {
+    "holdout": "node memory consumption",
+    "days": 2.0,
+    "wall_s": 717.3817095756531,
+    "stats": {
+     "labels": 64,
+     "background_skipped": 3,
+     "samples": 829440,
+     "lines": 2238952,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 1920,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 64
+    },
+    "latency_ms": {
+     "p50": 131.092700001318,
+     "p99": 1091.7616139887798
+    }
+   }
+  ],
+  "calibration": [
+   {
+    "at": 1647734400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 0,
+    "tau": {
+     "v0.7 default": -0.63,
+     "veto own service": -0.63,
+     "veto margin by live roles": -0.63,
+     "veto off below 4 live roles": -0.63,
+     "hysteresis": -0.63,
+     "veto own service + hysteresis": -0.63,
+     "veto margin + hysteresis": -0.63,
+     "veto off below 4 + hysteresis": -0.63
+    },
+    "library_r1": null,
+    "library_r1_incidents": 0
+   },
+   {
+    "at": 1647820800,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 45,
+    "tau": {
+     "v0.7 default": -0.8834550000000009,
+     "veto own service": -0.7079600000000006,
+     "veto margin by live roles": -0.7348800000000004,
+     "veto off below 4 live roles": -0.8834550000000009,
+     "hysteresis": -0.8834550000000009,
+     "veto own service + hysteresis": -0.7079600000000006,
+     "veto margin + hysteresis": -0.7348800000000004,
+     "veto off below 4 + hysteresis": -0.8834550000000009
+    },
+    "library_r1": 0.30952380952380953,
+    "library_r1_incidents": 42
+   }
+  ],
+  "faults": {
+   "container network latency": 4,
+   "container read I/O load": 8,
+   "node memory consumption": 5,
+   "container memory load": 7,
+   "container network packet corruption": 6,
+   "node disk read I/O consumption": 5,
+   "container CPU load": 7,
+   "node disk write I/O consumption": 5,
+   "node CPU load": 4,
+   "container process termination": 4,
+   "container network packet retransmission": 5,
+   "node CPU spike": 2,
+   "container packet loss": 2,
+   "node disk space consumption": 5,
+   "container write I/O load": 1
+  },
+  "services": 48,
+  "notes": {
+   "slots": {
+    "cpu": [
+     "container_cpu_usage_seconds$",
+     "^system\\.cpu\\.pct_usage$"
+    ],
+    "mem": [
+     "container_memory_usage_MB$",
+     "^system\\.mem\\.pct_usage$"
+    ],
+    "rps": [
+     "container_network_receive_packets\\.eth0$",
+     "^system\\.net\\.packets_in\\.count$"
+    ],
+    "p50": [
+     "container_network_transmit_packets\\.eth0$",
+     "^system\\.net\\.packets_out\\.count$"
+    ],
+    "p95": [
+     "container_fs_reads_MB\\./dev/vda$",
+     "^system\\.io\\.r_s$"
+    ],
+    "p99": [
+     "container_fs_writes_MB\\./dev/vda$",
+     "^system\\.io\\.w_s$"
+    ],
+    "error_rate": [
+     "container_network_receive_errors\\.eth0$",
+     "^system\\.net\\.packets_in\\.error$"
+    ],
+    "saturation": [
+     "container_threads$",
+     "^system\\.disk\\.pct_usage$"
+    ]
+   },
+   "hold_s": 120,
+   "fault_duration_s": 600,
+   "days": [
+    "2022_03_20",
+    "2022_03_21"
+   ],
+   "log_lines_read": 9533976,
+   "log_lines_kept": 2238952,
+   "service_level_faults_alert_on": "<service>-0",
+   "faults_dropped_unknown_component": 0,
+   "traces": {
+    "rule": "src/darius/bench/traces.py (dead)",
+    "window_s": 60,
+    "slots": [
+     "p50",
+     "p95",
+     "p99",
+     "error_rate"
+    ],
+    "components_coverage": {
+     "adservice-0": {
+      "coverage": 1.0,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "adservice-1": {
+      "coverage": 0.9999421296296296,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "adservice-2": {
+      "coverage": 1.0,
+      "slots": [
+       "p99",
+       "error_rate"
+      ]
+     },
+     "adservice2-0": {
+      "coverage": 0.9065393518518519,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "cartservice-0": {
+      "coverage": 0.999537037037037,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "cartservice-1": {
+      "coverage": 0.9994791666666667,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "cartservice-2": {
+      "coverage": 0.9996527777777777,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "cartservice2-0": {
+      "coverage": 0.9071180555555556,
+      "slots": [
+       "p99",
+       "error_rate"
+      ]
+     },
+     "checkoutservice-0": {
+      "coverage": 0.9153935185185185,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "checkoutservice-1": {
+      "coverage": 0.9156828703703703,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "checkoutservice-2": {
+      "coverage": 0.9164930555555556,
+      "slots": [
+       "p99",
+       "error_rate"
+      ]
+     },
+     "checkoutservice2-0": {
+      "coverage": 0.7763888888888889,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "currencyservice-0": {
+      "coverage": 0.9995949074074074,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "currencyservice-1": {
+      "coverage": 1.0,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "currencyservice-2": {
+      "coverage": 1.0,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "currencyservice2-0": {
+      "coverage": 0.9074652777777777,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "emailservice-0": {
+      "coverage": 0.892824074074074,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "emailservice-1": {
+      "coverage": 0.8874421296296297,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "emailservice-2": {
+      "coverage": 0.89375,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "emailservice2-0": {
+      "coverage": 0.7743634259259259,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "frontend-0": {
+      "coverage": 1.0,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "frontend-1": {
+      "coverage": 0.921875,
+      "slots": [
+       "p99",
+       "error_rate"
+      ]
+     },
+     "frontend-2": {
+      "coverage": 0.9998842592592593,
+      "slots": [
+       "p99",
+       "error_rate"
+      ]
+     },
+     "frontend2-0": {
+      "coverage": 0.9074652777777777,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "paymentservice-0": {
+      "coverage": 0.8950231481481481,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "paymentservice-1": {
+      "coverage": 0.8897569444444444,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "paymentservice-2": {
+      "coverage": 0.8911458333333333,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "paymentservice2-0": {
+      "coverage": 0.7748842592592593,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "productcatalogservice-0": {
+      "coverage": 1.0,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "productcatalogservice-1": {
+      "coverage": 1.0,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "productcatalogservice-2": {
+      "coverage": 1.0,
+      "slots": [
+       "p99",
+       "error_rate"
+      ]
+     },
+     "productcatalogservice2-0": {
+      "coverage": 0.9074074074074074,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "recommendationservice-0": {
+      "coverage": 0.9999421296296296,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "recommendationservice-1": {
+      "coverage": 1.0,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "recommendationservice-2": {
+      "coverage": 0.9996527777777777,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "recommendationservice2-0": {
+      "coverage": 0.9072337962962963,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "shippingservice-0": {
+      "coverage": 0.9996527777777777,
+      "slots": [
+       "p99",
+       "error_rate"
+      ]
+     },
+     "shippingservice-1": {
+      "coverage": 0.9992476851851851,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "shippingservice-2": {
+      "coverage": 0.9996527777777777,
+      "slots": [
+       "p99",
+       "error_rate"
+      ]
+     },
+     "shippingservice2-0": {
+      "coverage": 0.8622106481481482,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "openrca-market-2+deadtraces": {
+  "scores": {
+   "v0.7 default": {
+    "no_signal_excluded": 2,
+    "repeats": 63,
+    "recall@1": 0.38095238095238093,
+    "recall@3": 0.6349206349206349,
+    "repeat_pass": 0.14285714285714285,
+    "repeat_correct_and_pass": 0.07936507936507936,
+    "new": 242,
+    "new_pass": 0.028925619834710745,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 12,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.6973304473304474,
+    "per_kind": {
+     "container CPU load": {
+      "n": 5,
+      "recall@1": 0.4,
+      "pass": 0.2
+     },
+     "container memory load": {
+      "n": 5,
+      "recall@1": 0.2,
+      "pass": 0.2
+     },
+     "container network latency": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.0
+     },
+     "container network packet corruption": {
+      "n": 6,
+      "recall@1": 0.0,
+      "pass": 0.16666666666666666
+     },
+     "container network packet retransmission": {
+      "n": 7,
+      "recall@1": 0.5714285714285714,
+      "pass": 0.0
+     },
+     "container packet loss": {
+      "n": 5,
+      "recall@1": 0.6,
+      "pass": 0.2
+     },
+     "container process termination": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container read I/O load": {
+      "n": 8,
+      "recall@1": 0.375,
+      "pass": 0.5
+     },
+     "container write I/O load": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.3333333333333333
+     },
+     "node CPU load": {
+      "n": 4,
+      "recall@1": 0.75,
+      "pass": 0.0
+     },
+     "node CPU spike": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk read I/O consumption": {
+      "n": 3,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk space consumption": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk write I/O consumption": {
+      "n": 4,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "node memory consumption": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.0
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 63,
+      "correct_and_pass": 0.07936507936507936,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "veto own service": {
+    "no_signal_excluded": 2,
+    "repeats": 63,
+    "recall@1": 0.38095238095238093,
+    "recall@3": 0.6349206349206349,
+    "repeat_pass": 0.12698412698412698,
+    "repeat_correct_and_pass": 0.07936507936507936,
+    "new": 242,
+    "new_pass": 0.01652892561983471,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 12,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.6554834054834054,
+    "per_kind": {
+     "container CPU load": {
+      "n": 5,
+      "recall@1": 0.4,
+      "pass": 0.2
+     },
+     "container memory load": {
+      "n": 5,
+      "recall@1": 0.2,
+      "pass": 0.2
+     },
+     "container network latency": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.0
+     },
+     "container network packet corruption": {
+      "n": 6,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container network packet retransmission": {
+      "n": 7,
+      "recall@1": 0.5714285714285714,
+      "pass": 0.0
+     },
+     "container packet loss": {
+      "n": 5,
+      "recall@1": 0.6,
+      "pass": 0.2
+     },
+     "container process termination": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container read I/O load": {
+      "n": 8,
+      "recall@1": 0.375,
+      "pass": 0.5
+     },
+     "container write I/O load": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.3333333333333333
+     },
+     "node CPU load": {
+      "n": 4,
+      "recall@1": 0.75,
+      "pass": 0.0
+     },
+     "node CPU spike": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk read I/O consumption": {
+      "n": 3,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk space consumption": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk write I/O consumption": {
+      "n": 4,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "node memory consumption": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.0
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 63,
+      "correct_and_pass": 0.07936507936507936,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "veto margin by live roles": {
+    "no_signal_excluded": 2,
+    "repeats": 63,
+    "recall@1": 0.38095238095238093,
+    "recall@3": 0.6349206349206349,
+    "repeat_pass": 0.12698412698412698,
+    "repeat_correct_and_pass": 0.07936507936507936,
+    "new": 242,
+    "new_pass": 0.02066115702479339,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 12,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.7239603830512922,
+    "per_kind": {
+     "container CPU load": {
+      "n": 5,
+      "recall@1": 0.4,
+      "pass": 0.2
+     },
+     "container memory load": {
+      "n": 5,
+      "recall@1": 0.2,
+      "pass": 0.2
+     },
+     "container network latency": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.0
+     },
+     "container network packet corruption": {
+      "n": 6,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container network packet retransmission": {
+      "n": 7,
+      "recall@1": 0.5714285714285714,
+      "pass": 0.0
+     },
+     "container packet loss": {
+      "n": 5,
+      "recall@1": 0.6,
+      "pass": 0.2
+     },
+     "container process termination": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container read I/O load": {
+      "n": 8,
+      "recall@1": 0.375,
+      "pass": 0.5
+     },
+     "container write I/O load": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.3333333333333333
+     },
+     "node CPU load": {
+      "n": 4,
+      "recall@1": 0.75,
+      "pass": 0.0
+     },
+     "node CPU spike": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk read I/O consumption": {
+      "n": 3,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk space consumption": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk write I/O consumption": {
+      "n": 4,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "node memory consumption": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.0
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 63,
+      "correct_and_pass": 0.07936507936507936,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "veto off below 4 live roles": {
+    "no_signal_excluded": 2,
+    "repeats": 63,
+    "recall@1": 0.38095238095238093,
+    "recall@3": 0.6349206349206349,
+    "repeat_pass": 0.14285714285714285,
+    "repeat_correct_and_pass": 0.07936507936507936,
+    "new": 242,
+    "new_pass": 0.028925619834710745,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 12,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.6973304473304474,
+    "per_kind": {
+     "container CPU load": {
+      "n": 5,
+      "recall@1": 0.4,
+      "pass": 0.2
+     },
+     "container memory load": {
+      "n": 5,
+      "recall@1": 0.2,
+      "pass": 0.2
+     },
+     "container network latency": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.0
+     },
+     "container network packet corruption": {
+      "n": 6,
+      "recall@1": 0.0,
+      "pass": 0.16666666666666666
+     },
+     "container network packet retransmission": {
+      "n": 7,
+      "recall@1": 0.5714285714285714,
+      "pass": 0.0
+     },
+     "container packet loss": {
+      "n": 5,
+      "recall@1": 0.6,
+      "pass": 0.2
+     },
+     "container process termination": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container read I/O load": {
+      "n": 8,
+      "recall@1": 0.375,
+      "pass": 0.5
+     },
+     "container write I/O load": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.3333333333333333
+     },
+     "node CPU load": {
+      "n": 4,
+      "recall@1": 0.75,
+      "pass": 0.0
+     },
+     "node CPU spike": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk read I/O consumption": {
+      "n": 3,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk space consumption": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk write I/O consumption": {
+      "n": 4,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "node memory consumption": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.0
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 63,
+      "correct_and_pass": 0.07936507936507936,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "hysteresis": {
+    "no_signal_excluded": 2,
+    "repeats": 63,
+    "recall@1": 0.38095238095238093,
+    "recall@3": 0.6349206349206349,
+    "repeat_pass": 0.14285714285714285,
+    "repeat_correct_and_pass": 0.07936507936507936,
+    "new": 242,
+    "new_pass": 0.028925619834710745,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 12,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.6973304473304474,
+    "per_kind": {
+     "container CPU load": {
+      "n": 5,
+      "recall@1": 0.4,
+      "pass": 0.2
+     },
+     "container memory load": {
+      "n": 5,
+      "recall@1": 0.2,
+      "pass": 0.2
+     },
+     "container network latency": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.0
+     },
+     "container network packet corruption": {
+      "n": 6,
+      "recall@1": 0.0,
+      "pass": 0.16666666666666666
+     },
+     "container network packet retransmission": {
+      "n": 7,
+      "recall@1": 0.5714285714285714,
+      "pass": 0.0
+     },
+     "container packet loss": {
+      "n": 5,
+      "recall@1": 0.6,
+      "pass": 0.2
+     },
+     "container process termination": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container read I/O load": {
+      "n": 8,
+      "recall@1": 0.375,
+      "pass": 0.5
+     },
+     "container write I/O load": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.3333333333333333
+     },
+     "node CPU load": {
+      "n": 4,
+      "recall@1": 0.75,
+      "pass": 0.0
+     },
+     "node CPU spike": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk read I/O consumption": {
+      "n": 3,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk space consumption": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk write I/O consumption": {
+      "n": 4,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "node memory consumption": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.0
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 63,
+      "correct_and_pass": 0.07936507936507936,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "veto own service + hysteresis": {
+    "no_signal_excluded": 2,
+    "repeats": 63,
+    "recall@1": 0.38095238095238093,
+    "recall@3": 0.6349206349206349,
+    "repeat_pass": 0.12698412698412698,
+    "repeat_correct_and_pass": 0.07936507936507936,
+    "new": 242,
+    "new_pass": 0.01652892561983471,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 12,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.6554834054834054,
+    "per_kind": {
+     "container CPU load": {
+      "n": 5,
+      "recall@1": 0.4,
+      "pass": 0.2
+     },
+     "container memory load": {
+      "n": 5,
+      "recall@1": 0.2,
+      "pass": 0.2
+     },
+     "container network latency": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.0
+     },
+     "container network packet corruption": {
+      "n": 6,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container network packet retransmission": {
+      "n": 7,
+      "recall@1": 0.5714285714285714,
+      "pass": 0.0
+     },
+     "container packet loss": {
+      "n": 5,
+      "recall@1": 0.6,
+      "pass": 0.2
+     },
+     "container process termination": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container read I/O load": {
+      "n": 8,
+      "recall@1": 0.375,
+      "pass": 0.5
+     },
+     "container write I/O load": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.3333333333333333
+     },
+     "node CPU load": {
+      "n": 4,
+      "recall@1": 0.75,
+      "pass": 0.0
+     },
+     "node CPU spike": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk read I/O consumption": {
+      "n": 3,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk space consumption": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk write I/O consumption": {
+      "n": 4,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "node memory consumption": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.0
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 63,
+      "correct_and_pass": 0.07936507936507936,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "veto margin + hysteresis": {
+    "no_signal_excluded": 2,
+    "repeats": 63,
+    "recall@1": 0.38095238095238093,
+    "recall@3": 0.6349206349206349,
+    "repeat_pass": 0.12698412698412698,
+    "repeat_correct_and_pass": 0.07936507936507936,
+    "new": 242,
+    "new_pass": 0.02066115702479339,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 12,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.7239603830512922,
+    "per_kind": {
+     "container CPU load": {
+      "n": 5,
+      "recall@1": 0.4,
+      "pass": 0.2
+     },
+     "container memory load": {
+      "n": 5,
+      "recall@1": 0.2,
+      "pass": 0.2
+     },
+     "container network latency": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.0
+     },
+     "container network packet corruption": {
+      "n": 6,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container network packet retransmission": {
+      "n": 7,
+      "recall@1": 0.5714285714285714,
+      "pass": 0.0
+     },
+     "container packet loss": {
+      "n": 5,
+      "recall@1": 0.6,
+      "pass": 0.2
+     },
+     "container process termination": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container read I/O load": {
+      "n": 8,
+      "recall@1": 0.375,
+      "pass": 0.5
+     },
+     "container write I/O load": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.3333333333333333
+     },
+     "node CPU load": {
+      "n": 4,
+      "recall@1": 0.75,
+      "pass": 0.0
+     },
+     "node CPU spike": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk read I/O consumption": {
+      "n": 3,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk space consumption": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk write I/O consumption": {
+      "n": 4,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "node memory consumption": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.0
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 63,
+      "correct_and_pass": 0.07936507936507936,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "veto off below 4 + hysteresis": {
+    "no_signal_excluded": 2,
+    "repeats": 63,
+    "recall@1": 0.38095238095238093,
+    "recall@3": 0.6349206349206349,
+    "repeat_pass": 0.14285714285714285,
+    "repeat_correct_and_pass": 0.07936507936507936,
+    "new": 242,
+    "new_pass": 0.028925619834710745,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 12,
+    "background_pass": 0.0,
+    "open_set_auroc": 0.6973304473304474,
+    "per_kind": {
+     "container CPU load": {
+      "n": 5,
+      "recall@1": 0.4,
+      "pass": 0.2
+     },
+     "container memory load": {
+      "n": 5,
+      "recall@1": 0.2,
+      "pass": 0.2
+     },
+     "container network latency": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.0
+     },
+     "container network packet corruption": {
+      "n": 6,
+      "recall@1": 0.0,
+      "pass": 0.16666666666666666
+     },
+     "container network packet retransmission": {
+      "n": 7,
+      "recall@1": 0.5714285714285714,
+      "pass": 0.0
+     },
+     "container packet loss": {
+      "n": 5,
+      "recall@1": 0.6,
+      "pass": 0.2
+     },
+     "container process termination": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "container read I/O load": {
+      "n": 8,
+      "recall@1": 0.375,
+      "pass": 0.5
+     },
+     "container write I/O load": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.3333333333333333
+     },
+     "node CPU load": {
+      "n": 4,
+      "recall@1": 0.75,
+      "pass": 0.0
+     },
+     "node CPU spike": {
+      "n": 1,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk read I/O consumption": {
+      "n": 3,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk space consumption": {
+      "n": 4,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "node disk write I/O consumption": {
+      "n": 4,
+      "recall@1": 0.5,
+      "pass": 0.0
+     },
+     "node memory consumption": {
+      "n": 3,
+      "recall@1": 0.6666666666666666,
+      "pass": 0.0
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 63,
+      "correct_and_pass": 0.07936507936507936,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "DTW-kNN": {
+    "no_signal_excluded": 2,
+    "repeats": 63,
+    "recall@1": 0.3968253968253968,
+    "recall@3": 0.3968253968253968
+   }
+  },
+  "span_days": null,
+  "baseline": "shift",
+  "runs": [
+   {
+    "holdout": null,
+    "days": 2.0,
+    "wall_s": 708.1868369579315,
+    "stats": {
+     "labels": 78,
+     "background_skipped": 4,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2342,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 78
+    },
+    "latency_ms": {
+     "p50": 136.00589999987278,
+     "p99": 822.6147270054206
+    }
+   },
+   {
+    "holdout": "container CPU load",
+    "days": 2.0,
+    "wall_s": 725.8016555309296,
+    "stats": {
+     "labels": 72,
+     "background_skipped": 4,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2162,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 72
+    },
+    "latency_ms": {
+     "p50": 129.3767999886768,
+     "p99": 765.9397720030391
+    }
+   },
+   {
+    "holdout": "container memory load",
+    "days": 2.0,
+    "wall_s": 687.3889436721802,
+    "stats": {
+     "labels": 72,
+     "background_skipped": 4,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2162,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 72
+    },
+    "latency_ms": {
+     "p50": 102.7773500100011,
+     "p99": 390.22630401275813
+    }
+   },
+   {
+    "holdout": "container network latency",
+    "days": 2.0,
+    "wall_s": 635.3173098564148,
+    "stats": {
+     "labels": 74,
+     "background_skipped": 4,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2222,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 74
+    },
+    "latency_ms": {
+     "p50": 78.4399999974994,
+     "p99": 328.0312789854361
+    }
+   },
+   {
+    "holdout": "container network packet corruption",
+    "days": 2.0,
+    "wall_s": 627.1795036792755,
+    "stats": {
+     "labels": 71,
+     "background_skipped": 4,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2132,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 71
+    },
+    "latency_ms": {
+     "p50": 85.68855001067277,
+     "p99": 347.49215500633
+    }
+   },
+   {
+    "holdout": "container network packet retransmission",
+    "days": 2.0,
+    "wall_s": 467.5999708175659,
+    "stats": {
+     "labels": 70,
+     "background_skipped": 4,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2102,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 70
+    },
+    "latency_ms": {
+     "p50": 54.2035500111524,
+     "p99": 322.10293698939495
+    }
+   },
+   {
+    "holdout": "container packet loss",
+    "days": 2.0,
+    "wall_s": 509.79960894584656,
+    "stats": {
+     "labels": 72,
+     "background_skipped": 4,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2162,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 72
+    },
+    "latency_ms": {
+     "p50": 64.63900000380818,
+     "p99": 409.51892400713393
+    }
+   },
+   {
+    "holdout": "container read I/O load",
+    "days": 2.0,
+    "wall_s": 470.77246856689453,
+    "stats": {
+     "labels": 69,
+     "background_skipped": 4,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2072,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 69
+    },
+    "latency_ms": {
+     "p50": 58.03494999418035,
+     "p99": 405.75286601728294
+    }
+   },
+   {
+    "holdout": "container write I/O load",
+    "days": 2.0,
+    "wall_s": 557.7837283611298,
+    "stats": {
+     "labels": 74,
+     "background_skipped": 4,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2221,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 74
+    },
+    "latency_ms": {
+     "p50": 68.66375001845881,
+     "p99": 611.7206330169573
+    }
+   },
+   {
+    "holdout": "node CPU load",
+    "days": 2.0,
+    "wall_s": 583.5647385120392,
+    "stats": {
+     "labels": 73,
+     "background_skipped": 4,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2192,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 73
+    },
+    "latency_ms": {
+     "p50": 75.18965000053868,
+     "p99": 451.4994799956912
+    }
+   },
+   {
+    "holdout": "node disk read I/O consumption",
+    "days": 2.0,
+    "wall_s": 622.317750453949,
+    "stats": {
+     "labels": 74,
+     "background_skipped": 4,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2222,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 74
+    },
+    "latency_ms": {
+     "p50": 90.2553500054637,
+     "p99": 467.9063939879415
+    }
+   },
+   {
+    "holdout": "node disk space consumption",
+    "days": 2.0,
+    "wall_s": 570.0618395805359,
+    "stats": {
+     "labels": 73,
+     "background_skipped": 4,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2191,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 73
+    },
+    "latency_ms": {
+     "p50": 78.5998500068672,
+     "p99": 648.5398929999792
+    }
+   },
+   {
+    "holdout": "node disk write I/O consumption",
+    "days": 2.0,
+    "wall_s": 589.8936038017273,
+    "stats": {
+     "labels": 73,
+     "background_skipped": 4,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2192,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 73
+    },
+    "latency_ms": {
+     "p50": 80.75985001050867,
+     "p99": 669.680585998576
+    }
+   },
+   {
+    "holdout": "node memory consumption",
+    "days": 2.0,
+    "wall_s": 610.7632281780243,
+    "stats": {
+     "labels": 74,
+     "background_skipped": 4,
+     "samples": 829440,
+     "lines": 2424154,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "adservice-0",
+      "adservice-1",
+      "adservice-2",
+      "adservice2-0",
+      "cartservice-0",
+      "cartservice-1",
+      "cartservice-2",
+      "cartservice2-0",
+      "checkoutservice-0",
+      "checkoutservice-1",
+      "checkoutservice-2",
+      "checkoutservice2-0",
+      "currencyservice-0",
+      "currencyservice-1",
+      "currencyservice-2",
+      "currencyservice2-0",
+      "emailservice-0",
+      "emailservice-1",
+      "emailservice-2",
+      "emailservice2-0",
+      "frontend-0",
+      "frontend-1",
+      "frontend-2",
+      "frontend2-0",
+      "node-1",
+      "node-2",
+      "node-3",
+      "node-4",
+      "node-5",
+      "node-6",
+      "paymentservice-0",
+      "paymentservice-1",
+      "paymentservice-2",
+      "paymentservice2-0",
+      "productcatalogservice-0",
+      "productcatalogservice-1",
+      "productcatalogservice-2",
+      "productcatalogservice2-0",
+      "recommendationservice-0",
+      "recommendationservice-1",
+      "recommendationservice-2",
+      "recommendationservice2-0",
+      "redis-cart-0",
+      "redis-cart2-0",
+      "shippingservice-0",
+      "shippingservice-1",
+      "shippingservice-2",
+      "shippingservice2-0"
+     ],
+     "hot_windows": 92158,
+     "segment_windows": 183794,
+     "segments": 143,
+     "segment_ram_bytes": 11251864,
+     "segment_ram_bytes_per_window": 61.21997453670958,
+     "segment_disk_bytes": 153438358,
+     "library_windows": 2222,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 13283328,
+     "incidents": 74
+    },
+    "latency_ms": {
+     "p50": 77.60570000391454,
+     "p99": 496.96568299201317
+    }
+   }
+  ],
+  "calibration": [
+   {
+    "at": 1647734400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 0,
+    "tau": {
+     "v0.7 default": -0.63,
+     "veto own service": -0.63,
+     "veto margin by live roles": -0.63,
+     "veto off below 4 live roles": -0.63,
+     "hysteresis": -0.63,
+     "veto own service + hysteresis": -0.63,
+     "veto margin + hysteresis": -0.63,
+     "veto off below 4 + hysteresis": -0.63
+    },
+    "library_r1": null,
+    "library_r1_incidents": 0
+   },
+   {
+    "at": 1647820800,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 47,
+    "tau": {
+     "v0.7 default": -0.7289850000000009,
+     "veto own service": -0.6503000000000003,
+     "veto margin by live roles": -0.6797000000000005,
+     "veto off below 4 live roles": -0.7289850000000009,
+     "hysteresis": -0.7289850000000009,
+     "veto own service + hysteresis": -0.6503000000000003,
+     "veto margin + hysteresis": -0.6797000000000005,
+     "veto off below 4 + hysteresis": -0.7289850000000009
+    },
+    "library_r1": 0.24444444444444444,
+    "library_r1_incidents": 45
+   }
+  ],
+  "faults": {
+   "container write I/O load": 4,
+   "node CPU load": 5,
+   "container memory load": 6,
+   "container network packet corruption": 7,
+   "container read I/O load": 9,
+   "node disk read I/O consumption": 4,
+   "container CPU load": 6,
+   "container network packet retransmission": 8,
+   "container network latency": 4,
+   "node CPU spike": 2,
+   "node disk space consumption": 5,
+   "node disk write I/O consumption": 5,
+   "container process termination": 3,
+   "container packet loss": 6,
+   "node memory consumption": 4
+  },
+  "services": 48,
+  "notes": {
+   "slots": {
+    "cpu": [
+     "container_cpu_usage_seconds$",
+     "^system\\.cpu\\.pct_usage$"
+    ],
+    "mem": [
+     "container_memory_usage_MB$",
+     "^system\\.mem\\.pct_usage$"
+    ],
+    "rps": [
+     "container_network_receive_packets\\.eth0$",
+     "^system\\.net\\.packets_in\\.count$"
+    ],
+    "p50": [
+     "container_network_transmit_packets\\.eth0$",
+     "^system\\.net\\.packets_out\\.count$"
+    ],
+    "p95": [
+     "container_fs_reads_MB\\./dev/vda$",
+     "^system\\.io\\.r_s$"
+    ],
+    "p99": [
+     "container_fs_writes_MB\\./dev/vda$",
+     "^system\\.io\\.w_s$"
+    ],
+    "error_rate": [
+     "container_network_receive_errors\\.eth0$",
+     "^system\\.net\\.packets_in\\.error$"
+    ],
+    "saturation": [
+     "container_threads$",
+     "^system\\.disk\\.pct_usage$"
+    ]
+   },
+   "hold_s": 120,
+   "fault_duration_s": 600,
+   "days": [
+    "2022_03_20",
+    "2022_03_21"
+   ],
+   "log_lines_read": 12411694,
+   "log_lines_kept": 2424154,
+   "service_level_faults_alert_on": "<service>-0",
+   "faults_dropped_unknown_component": 0,
+   "traces": {
+    "rule": "src/darius/bench/traces.py (dead)",
+    "window_s": 60,
+    "slots": [
+     "p50",
+     "p95",
+     "p99",
+     "error_rate"
+    ],
+    "components_coverage": {
+     "adservice-0": {
+      "coverage": 0.9940972222222222,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "adservice-1": {
+      "coverage": 0.9939236111111112,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "adservice-2": {
+      "coverage": 0.9939814814814815,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "adservice2-0": {
+      "coverage": 0.9925925925925926,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "cartservice-0": {
+      "coverage": 0.9971064814814815,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "cartservice-1": {
+      "coverage": 0.9971643518518518,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "cartservice-2": {
+      "coverage": 0.9971064814814815,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "cartservice2-0": {
+      "coverage": 0.9969907407407408,
+      "slots": [
+       "p99",
+       "error_rate"
+      ]
+     },
+     "checkoutservice-0": {
+      "coverage": 0.8843171296296296,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "checkoutservice-1": {
+      "coverage": 0.8877893518518518,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "checkoutservice-2": {
+      "coverage": 0.8920717592592593,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "checkoutservice2-0": {
+      "coverage": 0.9143518518518519,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "currencyservice-0": {
+      "coverage": 0.9974537037037037,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "currencyservice-1": {
+      "coverage": 0.9975115740740741,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "currencyservice-2": {
+      "coverage": 0.9976851851851852,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "currencyservice2-0": {
+      "coverage": 0.9972222222222222,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "emailservice-0": {
+      "coverage": 0.8677662037037037,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "emailservice-1": {
+      "coverage": 0.8674189814814814,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "emailservice-2": {
+      "coverage": 0.8673611111111111,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "emailservice2-0": {
+      "coverage": 0.9108217592592592,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "frontend-0": {
+      "coverage": 0.9527199074074074,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "frontend-1": {
+      "coverage": 0.9983796296296297,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "frontend-2": {
+      "coverage": 0.9894097222222222,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "frontend2-0": {
+      "coverage": 0.9986689814814815,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "paymentservice-0": {
+      "coverage": 0.8721064814814815,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "paymentservice-1": {
+      "coverage": 0.8738425925925926,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "paymentservice-2": {
+      "coverage": 0.8759259259259259,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "paymentservice2-0": {
+      "coverage": 0.9107060185185185,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "productcatalogservice-0": {
+      "coverage": 0.9981481481481481,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "productcatalogservice-1": {
+      "coverage": 0.9972222222222222,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "productcatalogservice-2": {
+      "coverage": 0.9976851851851852,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "productcatalogservice2-0": {
+      "coverage": 0.9969907407407408,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "recommendationservice-0": {
+      "coverage": 0.9971064814814815,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "recommendationservice-1": {
+      "coverage": 0.9967592592592592,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "recommendationservice-2": {
+      "coverage": 0.9972222222222222,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "recommendationservice2-0": {
+      "coverage": 0.9963541666666667,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "shippingservice-0": {
+      "coverage": 0.9933449074074074,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "shippingservice-1": {
+      "coverage": 0.9923032407407407,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "shippingservice-2": {
+      "coverage": 0.9924189814814814,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     },
+     "shippingservice2-0": {
+      "coverage": 0.9806134259259259,
+      "slots": [
+       "p95",
+       "p99",
+       "error_rate"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

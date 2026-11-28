@@ -1,0 +1,99 @@
+{
+ "kind": "openrca-telecom",
+ "alerts": 51,
+ "live_roles_hist": {
+  "0": 2,
+  "1": 1,
+  "2": 17,
+  "3": 4,
+  "5": 6,
+  "6": 10,
+  "7": 10,
+  "8": 1
+ },
+ "live_roles_by_fault_type": {
+  "CPU fault": {
+   "0": 1,
+   "1": 1,
+   "2": 17
+  },
+  "db connection limit": {
+   "6": 2,
+   "7": 5
+  },
+  "db close": {
+   "0": 1,
+   "7": 3,
+   "8": 1
+  },
+  "network delay": {
+   "3": 2,
+   "5": 3,
+   "6": 7,
+   "7": 1
+  },
+  "network loss": {
+   "3": 2,
+   "5": 3,
+   "6": 1,
+   "7": 1
+  }
+ },
+ "dead_slots": {
+  "docker_001": [
+   "p50",
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "docker_002": [
+   "p50",
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "docker_003": [
+   "p50",
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "docker_004": [
+   "p50",
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "docker_005": [
+   "p50",
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "docker_006": [
+   "p50",
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "docker_007": [
+   "p50",
+   "p95",
+   "p99",
+   "error_rate"
+  ],
+  "docker_008": [
+   "p50",
+   "p95",
+   "p99",
+   "error_rate"
+  ]
+ },
+ "dead_slot_counts": {
+  "p50": 8,
+  "p95": 8,
+  "p99": 8,
+  "error_rate": 8
+ },
+ "components_checked": 8
+}

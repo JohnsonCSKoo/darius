@@ -89,6 +89,20 @@ VARIANTS_V07 = {
     "gap edges out": {**V06_DEFAULT, "gap_edges": "skip"},
     "auto strictness + gap edges out": {**V06_DEFAULT, "novelty_gamma": 2.0, "novelty_mode": "auto", "gap_edges": "skip"},
 }
+V07_DEFAULT = {**V06_DEFAULT, "novelty_gamma": 2.0, "novelty_mode": "auto", "strict_band": 0.0,
+               "veto_scope": "all", "veto_live": "fixed"}
+_OWN, _SCALED, _OFF = {"veto_scope": "own"}, {"veto_live": "scaled"}, {"veto_live": "off_below"}
+_HYST = {"strict_band": 0.05}
+VARIANTS_V08 = {
+    "v0.7 default": V07_DEFAULT,
+    "veto own service": {**V07_DEFAULT, **_OWN},
+    "veto margin by live roles": {**V07_DEFAULT, **_SCALED},
+    "veto off below 4 live roles": {**V07_DEFAULT, **_OFF},
+    "hysteresis": {**V07_DEFAULT, **_HYST},
+    "veto own service + hysteresis": {**V07_DEFAULT, **_OWN, **_HYST},
+    "veto margin + hysteresis": {**V07_DEFAULT, **_SCALED, **_HYST},
+    "veto off below 4 + hysteresis": {**V07_DEFAULT, **_OFF, **_HYST},
+}
 VARIANTS = VARIANTS_V06
 PRODUCT = "v0.5 default"
 
@@ -235,6 +249,7 @@ def replay(rec: Recording, out_dir: Path, holdout: str | None = None, cfg: Engin
         from ..engine import library_recall
         r1, n_loo = library_recall(eng.store, base)          # v0.7: novelty_mode "auto" reads it
         eng.store.library_r1 = r1
+        eng.store.library_r1_history.append(r1)               # v0.8: strict_band folds over it
         row = {"at": now, "sample": kind, "n": len(samples), "labels": stats["labels"], "tau": {},
                "library_r1": r1, "library_r1_incidents": n_loo}
         if len(samples) >= base.calibration_min_samples:
@@ -403,6 +418,8 @@ MIN_HOLDOUT = 4                 # hold out a fault type only if it occurs at lea
 
 def _run_one(args):
     kind, cache, out, holdout, max_days, baseline, variants = args
+    from .winproc import unthrottle_self
+    unthrottle_self()
     from .recordings import GridRecording
     rec = GridRecording.load(Path(cache))
     t = time.time()

@@ -231,8 +231,28 @@ def effective_novelty_mode(cfg: EngineConfig, store=None) -> str:
     calibration): strict ("gate") while it is unknown or below cfg.strict_below."""
     if cfg.novelty_mode != "auto":
         return cfg.novelty_mode
-    r1 = getattr(store, "library_r1", None)
-    return "gate" if r1 is None or r1 < cfg.strict_below else "rank"
+    band = getattr(cfg, "strict_band", 0.0)
+    if band <= 0:
+        r1 = getattr(store, "library_r1", None)
+        return "gate" if r1 is None or r1 < cfg.strict_below else "rank"
+    mode = "gate"                       # v0.8 hysteresis, folded over every calibration so far
+    for r1 in getattr(store, "library_r1_history", None) or []:
+        if r1 is None or r1 < cfg.strict_below - band:
+            mode = "gate"
+        elif r1 >= cfg.strict_below + band:
+            mode = "rank"
+    return mode
+
+
+def veto_ratio(cfg: EngineConfig, live: int) -> float:
+    """v0.8: the ratio-veto limit for an alert window with `live` live roles."""
+    from .config import N_ROLES
+    mode = getattr(cfg, "veto_live", "fixed")
+    if mode == "scaled":
+        return cfg.rerank_ratio_max * float(np.sqrt(N_ROLES / max(live, 1)))
+    if mode == "off_below" and live < getattr(cfg, "veto_min_live", 4):
+        return float("inf")
+    return cfg.rerank_ratio_max
 
 
 def drop_gap_edges(hits: Hits, store) -> Hits:
@@ -274,6 +294,11 @@ def find_matches(store, service: str, windows: list[QueryWindow], cfg: EngineCon
     p = hybrid_params(cfg, store)
     rr, rr_bg = None, None
     qz = windows[0].z if windows else None
+    from .rerank import live_roles
+    live = live_roles(qz) if qz is not None else None
+    if live is not None and getattr(cfg, "veto_live", "fixed") != "fixed":
+        from dataclasses import replace as _replace
+        p = _replace(p, ratio_max=veto_ratio(cfg, live))
     kind = p.rerank if p.rerank != "none" else "dtw"
     if (p.rerank != "none" or p.novelty_gamma > 0) and qz is not None:
         shortlist = sorted(raw_scores, key=lambda k: -raw_scores[k])[: p.k]
@@ -282,6 +307,8 @@ def find_matches(store, service: str, windows: list[QueryWindow], cfg: EngineCon
             from .rerank import distances
             ids = map_incidents(hits, incs, cfg.incident_pad_s)
             free = np.array([i is None for i in ids], bool)
+            if getattr(cfg, "veto_scope", "all") == "own":
+                free &= np.asarray(hits.service, dtype=object) == service
             if free.any():
                 W, ok = store.z_windows(np.asarray(hits.service, dtype=object)[free], np.asarray(hits.ts)[free])
                 if ok.any():
@@ -320,6 +347,7 @@ def find_matches(store, service: str, windows: list[QueryWindow], cfg: EngineCon
         "rerank": p.rerank,
         "vetoed": bool(vetoed),
         "history_distance": None if rr_bg is None else round(rr_bg, 3),
+        "live_roles": live,
         "matches": matches,
         "unlabelled": [{"service": s, "at": t, "score": round(sc, 4)} for s, t, sc in loose[:top]
                        if sc >= cfg.unlabelled_min_score],

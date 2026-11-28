@@ -65,6 +65,40 @@ def applies_to(kind: str, comp: str) -> bool:
     return not comp.startswith("docker")          # Bank: the loader's components (dockerA1.. are not in it)
 
 
+DEAD_SLOTS = LAT_SLOTS + ("error_rate",)
+DEAD_MIN_FINITE = 0.10            # a slot finite on fewer of the component's present steps is missing
+DEAD_FAULT_PAD_S = 3600           # steps this close to one of the component's faults are not "normal"
+
+
+def dead_slots(rec, comp: str) -> list[str]:
+    """v0.8 rule (b): the latency/error slots of `comp` that are missing or constant on its
+    first recorded day (calendar day of its first step with any data), counting only steps
+    with data on that component and more than an hour from any of its faults."""
+    from ..config import DAY_S
+    g = rec.grid.get(comp)
+    if g is None:
+        return list(DEAD_SLOTS)
+    present = np.isfinite(g).any(axis=1)
+    if not present.any():
+        return list(DEAD_SLOTS)
+    ts = rec.t0 + np.arange(len(g), dtype=np.int64) * STEP_S
+    day = ts[np.argmax(present)] // DAY_S
+    sel = present & (ts // DAY_S == day)
+    for f in rec.faults:
+        if f.service == comp:
+            sel &= ~((ts >= f.start - DEAD_FAULT_PAD_S) & (ts <= f.end + DEAD_FAULT_PAD_S))
+    if not sel.any():
+        sel = present & (ts // DAY_S == day)
+    R = {r: i for i, r in enumerate(ROLES)}
+    out = []
+    for slot in DEAD_SLOTS:
+        v = g[sel, R[slot]]
+        fin = np.isfinite(v)
+        if fin.mean() < DEAD_MIN_FINITE or np.ptp(v[fin]) == 0:
+            out.append(slot)
+    return out
+
+
 def _files(kind: str, openrca_root: Path):
     src = SOURCES[kind]
     if "zip" in src:
@@ -153,10 +187,13 @@ def aggregate(kind: str, openrca_root: Path, cache_root: Path) -> Path:
     return f
 
 
-def with_traces(kind: str, openrca_root: Path, cache_root: Path):
-    """The base recording with trace roles merged in, cached as <kind>+traces."""
+def with_traces(kind: str, openrca_root: Path, cache_root: Path, rule: str = "all"):
+    """The base recording with trace roles merged in, cached as <kind>+traces (rule "all", v0.7:
+    trace values replace every latency/error slot) or <kind>+deadtraces (rule "dead", v0.8:
+    only the slots dead_slots() finds missing or constant on the component's first day)."""
     from .recordings import GridRecording, load_or_build
-    cache = Path(cache_root) / f"{kind}+traces"
+    suffix = {"all": "+traces", "dead": "+deadtraces"}[rule]
+    cache = Path(cache_root) / f"{kind}{suffix}"
     if (cache / "meta.json").exists():
         return GridRecording.load(cache)
     rec = load_or_build(kind, Path(openrca_root), Path(cache_root) / kind)
@@ -168,14 +205,20 @@ def with_traces(kind: str, openrca_root: Path, cache_root: Path):
         if comp not in tr.files or not applies_to(kind, comp):
             continue
         g, t = rec.grid[comp].copy(), tr[comp]
+        dead = set(dead_slots(rec, comp)) if rule == "dead" else set(DEAD_SLOTS)
+        slots = []
         for j, role in enumerate(LAT_SLOTS):
-            g[:, R[role]] = t[:, j]
-        if has_status:
+            if role in dead:
+                g[:, R[role]] = t[:, j]
+                slots.append(role)
+        if has_status and "error_rate" in dead:
             g[:, R["error_rate"]] = t[:, 3]
+            slots.append("error_rate")
         rec.grid[comp] = g
-        applied[comp] = float(np.isfinite(t[:, 0]).mean())
-    rec.name = f"{kind}+traces"
-    rec.notes = {**rec.notes, "traces": {"rule": "src/darius/bench/traces.py", "window_s": TRACE_WINDOW_S,
+        if slots:
+            applied[comp] = {"coverage": float(np.isfinite(t[:, 0]).mean()), "slots": slots}
+    rec.name = f"{kind}{suffix}"
+    rec.notes = {**rec.notes, "traces": {"rule": f"src/darius/bench/traces.py ({rule})", "window_s": TRACE_WINDOW_S,
                                          "slots": list(LAT_SLOTS) + (["error_rate"] if has_status else []),
                                          "components_coverage": applied}}
     rec.save(cache)
