@@ -90,8 +90,17 @@ class EngineConfig:
     #   veto_live "fixed" = v0.7; "scaled" = ratio_max * sqrt(N_ROLES / live roles);
     #     "off_below" = no veto when the alert window has fewer than veto_min_live live roles.
     veto_scope: str = "all"
-    veto_live: str = "fixed"
+    veto_live: str = "scaled"       # v0.9 default (results/v09/dev_choice.json); "fixed" = v0.8
     veto_min_live: int = 4
+    # v0.9: the cause of v0.8's Telecom result (unlabelled bumps scoring like faults).
+    #   bg_scope "all" = background contrast against unlabelled history of every service
+    #     (v0.8); "own" = only the alert's own service's (the calibration sample is scored
+    #     the same way, so tau follows).
+    #   dtw_roles "all" = v0.8; "live" = the DTW stages (reranker distances, novelty term,
+    #     the veto's history distance) use only the alert window's live roles. The metric
+    #     vector cannot drop roles: a random projection mixes them before storage.
+    bg_scope: str = "all"
+    dtw_roles: str = "all"
     auto_threshold: bool = True
     calibration_quantile: float = 0.95
     calibration_samples: int = 200

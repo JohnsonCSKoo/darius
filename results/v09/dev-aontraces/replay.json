@@ -1,0 +1,1385 @@
+{
+ "openrca-bank+aontraces": {
+  "scores": {
+   "v0.8 default": {
+    "no_signal_excluded": 1,
+    "repeats": 128,
+    "recall@1": 0.3046875,
+    "recall@3": 0.5625,
+    "repeat_pass": 0.1484375,
+    "repeat_correct_and_pass": 0.078125,
+    "new": 180,
+    "new_pass": 0.11666666666666667,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 49,
+    "background_pass": 0.08163265306122448,
+    "open_set_auroc": 0.6055989583333333,
+    "per_kind": {
+     "JVM Out of Memory (OOM) Heap": {
+      "n": 6,
+      "recall@1": 0.16666666666666666,
+      "pass": 0.16666666666666666
+     },
+     "high CPU usage": {
+      "n": 32,
+      "recall@1": 0.65625,
+      "pass": 0.25
+     },
+     "high JVM CPU load": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "high disk I/O read usage": {
+      "n": 18,
+      "recall@1": 0.2222222222222222,
+      "pass": 0.2777777777777778
+     },
+     "high disk space usage": {
+      "n": 4,
+      "recall@1": 0.25,
+      "pass": 0.0
+     },
+     "high memory usage": {
+      "n": 9,
+      "recall@1": 0.5555555555555556,
+      "pass": 0.2222222222222222
+     },
+     "network latency": {
+      "n": 26,
+      "recall@1": 0.15384615384615385,
+      "pass": 0.038461538461538464
+     },
+     "network packet loss": {
+      "n": 31,
+      "recall@1": 0.0967741935483871,
+      "pass": 0.06451612903225806
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 72,
+      "correct_and_pass": 0.08333333333333333,
+      "background_pass": 0.037037037037037035
+     },
+     {
+      "week": 2,
+      "repeats": 13,
+      "correct_and_pass": 0.0,
+      "background_pass": 0.16666666666666666
+     },
+     {
+      "week": 3,
+      "repeats": 24,
+      "correct_and_pass": 0.041666666666666664,
+      "background_pass": 0.07142857142857142
+     },
+     {
+      "week": 4,
+      "repeats": 19,
+      "correct_and_pass": 0.15789473684210525,
+      "background_pass": 0.5
+     }
+    ]
+   },
+   "background own service": {
+    "no_signal_excluded": 1,
+    "repeats": 128,
+    "recall@1": 0.3046875,
+    "recall@3": 0.5625,
+    "repeat_pass": 0.1796875,
+    "repeat_correct_and_pass": 0.0859375,
+    "new": 180,
+    "new_pass": 0.1111111111111111,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 49,
+    "background_pass": 0.08163265306122448,
+    "open_set_auroc": 0.5945746527777778,
+    "per_kind": {
+     "JVM Out of Memory (OOM) Heap": {
+      "n": 6,
+      "recall@1": 0.16666666666666666,
+      "pass": 0.3333333333333333
+     },
+     "high CPU usage": {
+      "n": 32,
+      "recall@1": 0.65625,
+      "pass": 0.28125
+     },
+     "high JVM CPU load": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "high disk I/O read usage": {
+      "n": 18,
+      "recall@1": 0.2222222222222222,
+      "pass": 0.3888888888888889
+     },
+     "high disk space usage": {
+      "n": 4,
+      "recall@1": 0.25,
+      "pass": 0.0
+     },
+     "high memory usage": {
+      "n": 9,
+      "recall@1": 0.5555555555555556,
+      "pass": 0.2222222222222222
+     },
+     "network latency": {
+      "n": 26,
+      "recall@1": 0.15384615384615385,
+      "pass": 0.038461538461538464
+     },
+     "network packet loss": {
+      "n": 31,
+      "recall@1": 0.0967741935483871,
+      "pass": 0.06451612903225806
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 72,
+      "correct_and_pass": 0.09722222222222222,
+      "background_pass": 0.037037037037037035
+     },
+     {
+      "week": 2,
+      "repeats": 13,
+      "correct_and_pass": 0.0,
+      "background_pass": 0.16666666666666666
+     },
+     {
+      "week": 3,
+      "repeats": 24,
+      "correct_and_pass": 0.041666666666666664,
+      "background_pass": 0.07142857142857142
+     },
+     {
+      "week": 4,
+      "repeats": 19,
+      "correct_and_pass": 0.15789473684210525,
+      "background_pass": 0.5
+     }
+    ]
+   },
+   "DTW on live roles": {
+    "no_signal_excluded": 1,
+    "repeats": 128,
+    "recall@1": 0.3046875,
+    "recall@3": 0.5859375,
+    "repeat_pass": 0.078125,
+    "repeat_correct_and_pass": 0.046875,
+    "new": 180,
+    "new_pass": 0.10555555555555556,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 49,
+    "background_pass": 0.08163265306122448,
+    "open_set_auroc": 0.5940104166666667,
+    "per_kind": {
+     "JVM Out of Memory (OOM) Heap": {
+      "n": 6,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.0
+     },
+     "high CPU usage": {
+      "n": 32,
+      "recall@1": 0.53125,
+      "pass": 0.15625
+     },
+     "high JVM CPU load": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "high disk I/O read usage": {
+      "n": 18,
+      "recall@1": 0.2222222222222222,
+      "pass": 0.16666666666666666
+     },
+     "high disk space usage": {
+      "n": 4,
+      "recall@1": 0.25,
+      "pass": 0.0
+     },
+     "high memory usage": {
+      "n": 9,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.1111111111111111
+     },
+     "network latency": {
+      "n": 26,
+      "recall@1": 0.19230769230769232,
+      "pass": 0.038461538461538464
+     },
+     "network packet loss": {
+      "n": 31,
+      "recall@1": 0.22580645161290322,
+      "pass": 0.0
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 72,
+      "correct_and_pass": 0.041666666666666664,
+      "background_pass": 0.037037037037037035
+     },
+     {
+      "week": 2,
+      "repeats": 13,
+      "correct_and_pass": 0.0,
+      "background_pass": 0.16666666666666666
+     },
+     {
+      "week": 3,
+      "repeats": 24,
+      "correct_and_pass": 0.041666666666666664,
+      "background_pass": 0.07142857142857142
+     },
+     {
+      "week": 4,
+      "repeats": 19,
+      "correct_and_pass": 0.10526315789473684,
+      "background_pass": 0.5
+     }
+    ]
+   },
+   "background own + DTW live": {
+    "no_signal_excluded": 1,
+    "repeats": 128,
+    "recall@1": 0.3046875,
+    "recall@3": 0.5859375,
+    "repeat_pass": 0.09375,
+    "repeat_correct_and_pass": 0.0390625,
+    "new": 180,
+    "new_pass": 0.1111111111111111,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 49,
+    "background_pass": 0.08163265306122448,
+    "open_set_auroc": 0.5874565972222222,
+    "per_kind": {
+     "JVM Out of Memory (OOM) Heap": {
+      "n": 6,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.0
+     },
+     "high CPU usage": {
+      "n": 32,
+      "recall@1": 0.53125,
+      "pass": 0.125
+     },
+     "high JVM CPU load": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "high disk I/O read usage": {
+      "n": 18,
+      "recall@1": 0.2222222222222222,
+      "pass": 0.3333333333333333
+     },
+     "high disk space usage": {
+      "n": 4,
+      "recall@1": 0.25,
+      "pass": 0.0
+     },
+     "high memory usage": {
+      "n": 9,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.1111111111111111
+     },
+     "network latency": {
+      "n": 26,
+      "recall@1": 0.19230769230769232,
+      "pass": 0.038461538461538464
+     },
+     "network packet loss": {
+      "n": 31,
+      "recall@1": 0.22580645161290322,
+      "pass": 0.0
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 72,
+      "correct_and_pass": 0.027777777777777776,
+      "background_pass": 0.037037037037037035
+     },
+     {
+      "week": 2,
+      "repeats": 13,
+      "correct_and_pass": 0.0,
+      "background_pass": 0.16666666666666666
+     },
+     {
+      "week": 3,
+      "repeats": 24,
+      "correct_and_pass": 0.041666666666666664,
+      "background_pass": 0.07142857142857142
+     },
+     {
+      "week": 4,
+      "repeats": 19,
+      "correct_and_pass": 0.10526315789473684,
+      "background_pass": 0.5
+     }
+    ]
+   },
+   "veto own service": {
+    "no_signal_excluded": 1,
+    "repeats": 128,
+    "recall@1": 0.3046875,
+    "recall@3": 0.5625,
+    "repeat_pass": 0.078125,
+    "repeat_correct_and_pass": 0.046875,
+    "new": 180,
+    "new_pass": 0.10555555555555556,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 49,
+    "background_pass": 0.08163265306122448,
+    "open_set_auroc": 0.5769965277777778,
+    "per_kind": {
+     "JVM Out of Memory (OOM) Heap": {
+      "n": 6,
+      "recall@1": 0.16666666666666666,
+      "pass": 0.0
+     },
+     "high CPU usage": {
+      "n": 32,
+      "recall@1": 0.65625,
+      "pass": 0.15625
+     },
+     "high JVM CPU load": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "high disk I/O read usage": {
+      "n": 18,
+      "recall@1": 0.2222222222222222,
+      "pass": 0.0
+     },
+     "high disk space usage": {
+      "n": 4,
+      "recall@1": 0.25,
+      "pass": 0.0
+     },
+     "high memory usage": {
+      "n": 9,
+      "recall@1": 0.5555555555555556,
+      "pass": 0.0
+     },
+     "network latency": {
+      "n": 26,
+      "recall@1": 0.15384615384615385,
+      "pass": 0.07692307692307693
+     },
+     "network packet loss": {
+      "n": 31,
+      "recall@1": 0.0967741935483871,
+      "pass": 0.0967741935483871
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 72,
+      "correct_and_pass": 0.041666666666666664,
+      "background_pass": 0.0
+     },
+     {
+      "week": 2,
+      "repeats": 13,
+      "correct_and_pass": 0.07692307692307693,
+      "background_pass": 0.16666666666666666
+     },
+     {
+      "week": 3,
+      "repeats": 24,
+      "correct_and_pass": 0.041666666666666664,
+      "background_pass": 0.14285714285714285
+     },
+     {
+      "week": 4,
+      "repeats": 19,
+      "correct_and_pass": 0.05263157894736842,
+      "background_pass": 0.5
+     }
+    ]
+   },
+   "veto margin by live roles": {
+    "no_signal_excluded": 1,
+    "repeats": 128,
+    "recall@1": 0.3046875,
+    "recall@3": 0.5625,
+    "repeat_pass": 0.1015625,
+    "repeat_correct_and_pass": 0.0703125,
+    "new": 180,
+    "new_pass": 0.027777777777777776,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 49,
+    "background_pass": 0.12244897959183673,
+    "open_set_auroc": 0.6182291666666667,
+    "per_kind": {
+     "JVM Out of Memory (OOM) Heap": {
+      "n": 6,
+      "recall@1": 0.16666666666666666,
+      "pass": 0.0
+     },
+     "high CPU usage": {
+      "n": 32,
+      "recall@1": 0.65625,
+      "pass": 0.1875
+     },
+     "high JVM CPU load": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "high disk I/O read usage": {
+      "n": 18,
+      "recall@1": 0.2222222222222222,
+      "pass": 0.1111111111111111
+     },
+     "high disk space usage": {
+      "n": 4,
+      "recall@1": 0.25,
+      "pass": 0.0
+     },
+     "high memory usage": {
+      "n": 9,
+      "recall@1": 0.5555555555555556,
+      "pass": 0.2222222222222222
+     },
+     "network latency": {
+      "n": 26,
+      "recall@1": 0.15384615384615385,
+      "pass": 0.038461538461538464
+     },
+     "network packet loss": {
+      "n": 31,
+      "recall@1": 0.0967741935483871,
+      "pass": 0.06451612903225806
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 72,
+      "correct_and_pass": 0.08333333333333333,
+      "background_pass": 0.07407407407407407
+     },
+     {
+      "week": 2,
+      "repeats": 13,
+      "correct_and_pass": 0.0,
+      "background_pass": 0.16666666666666666
+     },
+     {
+      "week": 3,
+      "repeats": 24,
+      "correct_and_pass": 0.041666666666666664,
+      "background_pass": 0.14285714285714285
+     },
+     {
+      "week": 4,
+      "repeats": 19,
+      "correct_and_pass": 0.10526315789473684,
+      "background_pass": 0.5
+     }
+    ]
+   },
+   "background own + veto own": {
+    "no_signal_excluded": 1,
+    "repeats": 128,
+    "recall@1": 0.3046875,
+    "recall@3": 0.5625,
+    "repeat_pass": 0.03125,
+    "repeat_correct_and_pass": 0.015625,
+    "new": 180,
+    "new_pass": 0.07222222222222222,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 49,
+    "background_pass": 0.061224489795918366,
+    "open_set_auroc": 0.5633680555555556,
+    "per_kind": {
+     "JVM Out of Memory (OOM) Heap": {
+      "n": 6,
+      "recall@1": 0.16666666666666666,
+      "pass": 0.0
+     },
+     "high CPU usage": {
+      "n": 32,
+      "recall@1": 0.65625,
+      "pass": 0.03125
+     },
+     "high JVM CPU load": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "high disk I/O read usage": {
+      "n": 18,
+      "recall@1": 0.2222222222222222,
+      "pass": 0.05555555555555555
+     },
+     "high disk space usage": {
+      "n": 4,
+      "recall@1": 0.25,
+      "pass": 0.0
+     },
+     "high memory usage": {
+      "n": 9,
+      "recall@1": 0.5555555555555556,
+      "pass": 0.0
+     },
+     "network latency": {
+      "n": 26,
+      "recall@1": 0.15384615384615385,
+      "pass": 0.038461538461538464
+     },
+     "network packet loss": {
+      "n": 31,
+      "recall@1": 0.0967741935483871,
+      "pass": 0.03225806451612903
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 72,
+      "correct_and_pass": 0.0,
+      "background_pass": 0.0
+     },
+     {
+      "week": 2,
+      "repeats": 13,
+      "correct_and_pass": 0.0,
+      "background_pass": 0.3333333333333333
+     },
+     {
+      "week": 3,
+      "repeats": 24,
+      "correct_and_pass": 0.041666666666666664,
+      "background_pass": 0.07142857142857142
+     },
+     {
+      "week": 4,
+      "repeats": 19,
+      "correct_and_pass": 0.05263157894736842,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "DTW live + veto margin": {
+    "no_signal_excluded": 1,
+    "repeats": 128,
+    "recall@1": 0.3046875,
+    "recall@3": 0.5859375,
+    "repeat_pass": 0.0546875,
+    "repeat_correct_and_pass": 0.03125,
+    "new": 180,
+    "new_pass": 0.06666666666666667,
+    "lookalikes": 0,
+    "lookalike_pass": null,
+    "background": 49,
+    "background_pass": 0.10204081632653061,
+    "open_set_auroc": 0.571875,
+    "per_kind": {
+     "JVM Out of Memory (OOM) Heap": {
+      "n": 6,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.0
+     },
+     "high CPU usage": {
+      "n": 32,
+      "recall@1": 0.53125,
+      "pass": 0.125
+     },
+     "high JVM CPU load": {
+      "n": 2,
+      "recall@1": 0.0,
+      "pass": 0.0
+     },
+     "high disk I/O read usage": {
+      "n": 18,
+      "recall@1": 0.2222222222222222,
+      "pass": 0.0
+     },
+     "high disk space usage": {
+      "n": 4,
+      "recall@1": 0.25,
+      "pass": 0.0
+     },
+     "high memory usage": {
+      "n": 9,
+      "recall@1": 0.3333333333333333,
+      "pass": 0.1111111111111111
+     },
+     "network latency": {
+      "n": 26,
+      "recall@1": 0.19230769230769232,
+      "pass": 0.038461538461538464
+     },
+     "network packet loss": {
+      "n": 31,
+      "recall@1": 0.22580645161290322,
+      "pass": 0.03225806451612903
+     }
+    },
+    "weekly": [
+     {
+      "week": 1,
+      "repeats": 72,
+      "correct_and_pass": 0.027777777777777776,
+      "background_pass": 0.07407407407407407
+     },
+     {
+      "week": 2,
+      "repeats": 13,
+      "correct_and_pass": 0.07692307692307693,
+      "background_pass": 0.16666666666666666
+     },
+     {
+      "week": 3,
+      "repeats": 24,
+      "correct_and_pass": 0.041666666666666664,
+      "background_pass": 0.14285714285714285
+     },
+     {
+      "week": 4,
+      "repeats": 19,
+      "correct_and_pass": 0.0,
+      "background_pass": 0.0
+     }
+    ]
+   },
+   "DTW-kNN": {
+    "no_signal_excluded": 1,
+    "repeats": 128,
+    "recall@1": 0.3125,
+    "recall@3": 0.3125
+   }
+  },
+  "span_days": null,
+  "baseline": "shift",
+  "runs": [
+   {
+    "holdout": null,
+    "days": 22.0,
+    "wall_s": 2503.9498076438904,
+    "stats": {
+     "labels": 136,
+     "background_skipped": 127,
+     "samples": 1207493,
+     "lines": 3687147,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "IG01",
+      "IG02",
+      "MG01",
+      "MG02",
+      "Mysql01",
+      "Mysql02",
+      "Redis01",
+      "Redis02",
+      "Tomcat01",
+      "Tomcat02",
+      "Tomcat03",
+      "Tomcat04",
+      "apache01",
+      "apache02"
+     ],
+     "hot_windows": 26852,
+     "segment_windows": 611981,
+     "segments": 218,
+     "segment_ram_bytes": 37060684,
+     "segment_ram_bytes_per_window": 60.558553288419084,
+     "segment_disk_bytes": 509961972,
+     "library_windows": 4080,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 42617344,
+     "incidents": 136
+    },
+    "latency_ms": {
+     "p50": 100.0892999873031,
+     "p99": 346.42519599292393
+    }
+   },
+   {
+    "holdout": "high CPU usage",
+    "days": 22.0,
+    "wall_s": 2424.5567724704742,
+    "stats": {
+     "labels": 103,
+     "background_skipped": 127,
+     "samples": 1207493,
+     "lines": 3687147,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "IG01",
+      "IG02",
+      "MG01",
+      "MG02",
+      "Mysql01",
+      "Mysql02",
+      "Redis01",
+      "Redis02",
+      "Tomcat01",
+      "Tomcat02",
+      "Tomcat03",
+      "Tomcat04",
+      "apache01",
+      "apache02"
+     ],
+     "hot_windows": 26852,
+     "segment_windows": 611891,
+     "segments": 218,
+     "segment_ram_bytes": 37055284,
+     "segment_ram_bytes_per_window": 60.55863544324071,
+     "segment_disk_bytes": 509887091,
+     "library_windows": 3090,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 42617344,
+     "incidents": 103
+    },
+    "latency_ms": {
+     "p50": 88.69179998873733,
+     "p99": 370.2796719886813
+    }
+   },
+   {
+    "holdout": "high disk I/O read usage",
+    "days": 22.0,
+    "wall_s": 2444.787083387375,
+    "stats": {
+     "labels": 117,
+     "background_skipped": 127,
+     "samples": 1207493,
+     "lines": 3687147,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "IG01",
+      "IG02",
+      "MG01",
+      "MG02",
+      "Mysql01",
+      "Mysql02",
+      "Redis01",
+      "Redis02",
+      "Tomcat01",
+      "Tomcat02",
+      "Tomcat03",
+      "Tomcat04",
+      "apache01",
+      "apache02"
+     ],
+     "hot_windows": 26852,
+     "segment_windows": 611944,
+     "segments": 218,
+     "segment_ram_bytes": 37058464,
+     "segment_ram_bytes_per_window": 60.55858706025388,
+     "segment_disk_bytes": 509931188,
+     "library_windows": 3510,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 42617344,
+     "incidents": 117
+    },
+    "latency_ms": {
+     "p50": 90.50910000223666,
+     "p99": 295.0790520070581
+    }
+   },
+   {
+    "holdout": "high disk space usage",
+    "days": 22.0,
+    "wall_s": 3149.564311981201,
+    "stats": {
+     "labels": 131,
+     "background_skipped": 127,
+     "samples": 1207493,
+     "lines": 3687147,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "IG01",
+      "IG02",
+      "MG01",
+      "MG02",
+      "Mysql01",
+      "Mysql02",
+      "Redis01",
+      "Redis02",
+      "Tomcat01",
+      "Tomcat02",
+      "Tomcat03",
+      "Tomcat04",
+      "apache01",
+      "apache02"
+     ],
+     "hot_windows": 26852,
+     "segment_windows": 611953,
+     "segments": 218,
+     "segment_ram_bytes": 37059004,
+     "segment_ram_bytes_per_window": 60.558578845107384,
+     "segment_disk_bytes": 509938676,
+     "library_windows": 3930,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 42617344,
+     "incidents": 131
+    },
+    "latency_ms": {
+     "p50": 126.2882000009995,
+     "p99": 490.27633599704114
+    }
+   },
+   {
+    "holdout": "high memory usage",
+    "days": 22.0,
+    "wall_s": 3110.4131820201874,
+    "stats": {
+     "labels": 126,
+     "background_skipped": 127,
+     "samples": 1207493,
+     "lines": 3687147,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "IG01",
+      "IG02",
+      "MG01",
+      "MG02",
+      "Mysql01",
+      "Mysql02",
+      "Redis01",
+      "Redis02",
+      "Tomcat01",
+      "Tomcat02",
+      "Tomcat03",
+      "Tomcat04",
+      "apache01",
+      "apache02"
+     ],
+     "hot_windows": 26852,
+     "segment_windows": 611943,
+     "segments": 218,
+     "segment_ram_bytes": 37058404,
+     "segment_ram_bytes_per_window": 60.55858797306285,
+     "segment_disk_bytes": 509930356,
+     "library_windows": 3780,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 42617344,
+     "incidents": 126
+    },
+    "latency_ms": {
+     "p50": 124.17019999702461,
+     "p99": 536.914623988559
+    }
+   },
+   {
+    "holdout": "JVM Out of Memory (OOM) Heap",
+    "days": 22.0,
+    "wall_s": 2485.397384405136,
+    "stats": {
+     "labels": 129,
+     "background_skipped": 127,
+     "samples": 1207493,
+     "lines": 3687147,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "IG01",
+      "IG02",
+      "MG01",
+      "MG02",
+      "Mysql01",
+      "Mysql02",
+      "Redis01",
+      "Redis02",
+      "Tomcat01",
+      "Tomcat02",
+      "Tomcat03",
+      "Tomcat04",
+      "apache01",
+      "apache02"
+     ],
+     "hot_windows": 26852,
+     "segment_windows": 611956,
+     "segments": 218,
+     "segment_ram_bytes": 37059184,
+     "segment_ram_bytes_per_window": 60.55857610677892,
+     "segment_disk_bytes": 509941172,
+     "library_windows": 3870,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 42617344,
+     "incidents": 129
+    },
+    "latency_ms": {
+     "p50": 94.42609999678098,
+     "p99": 351.45693601109076
+    }
+   },
+   {
+    "holdout": "network latency",
+    "days": 22.0,
+    "wall_s": 3068.066365480423,
+    "stats": {
+     "labels": 109,
+     "background_skipped": 127,
+     "samples": 1207493,
+     "lines": 3687147,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "IG01",
+      "IG02",
+      "MG01",
+      "MG02",
+      "Mysql01",
+      "Mysql02",
+      "Redis01",
+      "Redis02",
+      "Tomcat01",
+      "Tomcat02",
+      "Tomcat03",
+      "Tomcat04",
+      "apache01",
+      "apache02"
+     ],
+     "hot_windows": 26852,
+     "segment_windows": 611845,
+     "segments": 218,
+     "segment_ram_bytes": 37052524,
+     "segment_ram_bytes_per_window": 60.558677442816396,
+     "segment_disk_bytes": 509848820,
+     "library_windows": 3270,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 42617344,
+     "incidents": 109
+    },
+    "latency_ms": {
+     "p50": 122.21070000668988,
+     "p99": 554.0668640006332
+    }
+   },
+   {
+    "holdout": "network packet loss",
+    "days": 22.0,
+    "wall_s": 3046.639721632004,
+    "stats": {
+     "labels": 104,
+     "background_skipped": 127,
+     "samples": 1207493,
+     "lines": 3687147,
+     "no_data": {}
+    },
+    "store": {
+     "services": [
+      "IG01",
+      "IG02",
+      "MG01",
+      "MG02",
+      "Mysql01",
+      "Mysql02",
+      "Redis01",
+      "Redis02",
+      "Tomcat01",
+      "Tomcat02",
+      "Tomcat03",
+      "Tomcat04",
+      "apache01",
+      "apache02"
+     ],
+     "hot_windows": 26878,
+     "segment_windows": 611754,
+     "segments": 218,
+     "segment_ram_bytes": 37047064,
+     "segment_ram_bytes_per_window": 60.55876054754035,
+     "segment_disk_bytes": 509773107,
+     "library_windows": 3120,
+     "library_ram_bytes_per_window": 2030.0,
+     "zseries_disk_bytes": 42617344,
+     "incidents": 104
+    },
+    "latency_ms": {
+     "p50": 120.12510001659393,
+     "p99": 560.3274960070846
+    }
+   }
+  ],
+  "calibration": [
+   {
+    "at": 1614790440,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 1,
+    "tau": {
+     "v0.8 default": -1.5960200000000009,
+     "background own service": -1.0003650000000013,
+     "DTW on live roles": -1.3346850000000001,
+     "background own + DTW live": -0.80827,
+     "veto own service": -1.5337400000000014,
+     "veto margin by live roles": -1.5337400000000014,
+     "background own + veto own": -0.9205100000000004,
+     "DTW live + veto margin": -1.3346850000000001
+    },
+    "library_r1": null,
+    "library_r1_incidents": 0
+   },
+   {
+    "at": 1614816000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 6,
+    "tau": {
+     "v0.8 default": -2.0205600000000046,
+     "background own service": -1.7533800000000017,
+     "DTW on live roles": -2.292800000000001,
+     "background own + DTW live": -1.8916300000000015,
+     "veto own service": -0.7186400000000011,
+     "veto margin by live roles": -1.4326100000000024,
+     "background own + veto own": 0.267604999999999,
+     "DTW live + veto margin": -1.4326100000000024
+    },
+    "library_r1": null,
+    "library_r1_incidents": 3
+   },
+   {
+    "at": 1614902400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 16,
+    "tau": {
+     "v0.8 default": -0.9156500000000002,
+     "background own service": -0.6483750000000007,
+     "DTW on live roles": -0.7931800000000019,
+     "background own + DTW live": -0.5600400000000002,
+     "veto own service": -0.79876,
+     "veto margin by live roles": -0.8621800000000003,
+     "background own + veto own": -0.0593000000000001,
+     "DTW live + veto margin": -0.6851100000000004
+    },
+    "library_r1": 0.2857142857142857,
+    "library_r1_incidents": 14
+   },
+   {
+    "at": 1614988800,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 21,
+    "tau": {
+     "v0.8 default": -1.1530600000000002,
+     "background own service": -1.1348650000000027,
+     "DTW on live roles": -0.8560300000000006,
+     "background own + DTW live": -0.8133000000000029,
+     "veto own service": -0.5816100000000001,
+     "veto margin by live roles": -0.8372850000000002,
+     "background own + veto own": -0.3432150000000021,
+     "DTW live + veto margin": -0.40977500000000067
+    },
+    "library_r1": 0.2857142857142857,
+    "library_r1_incidents": 21
+   },
+   {
+    "at": 1615075200,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 33,
+    "tau": {
+     "v0.8 default": -0.9562750000000005,
+     "background own service": -0.9214550000000027,
+     "DTW on live roles": -0.5409200000000012,
+     "background own + DTW live": -0.33550000000000163,
+     "veto own service": -0.5277300000000001,
+     "veto margin by live roles": -0.5924900000000002,
+     "background own + veto own": 0.004104999999999453,
+     "DTW live + veto margin": -0.4741250000000004
+    },
+    "library_r1": 0.21875,
+    "library_r1_incidents": 32
+   },
+   {
+    "at": 1615219140,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 43,
+    "tau": {
+     "v0.8 default": -0.7877900000000005,
+     "background own service": -0.6150400000000006,
+     "DTW on live roles": -0.6497850000000008,
+     "background own + DTW live": -0.528450000000001,
+     "veto own service": -0.5304500000000006,
+     "veto margin by live roles": -0.53942,
+     "background own + veto own": -0.2491100000000011,
+     "DTW live + veto margin": -0.3723300000000011
+    },
+    "library_r1": 0.2857142857142857,
+    "library_r1_incidents": 42
+   },
+   {
+    "at": 1615248000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 45,
+    "tau": {
+     "v0.8 default": -0.8391150000000005,
+     "background own service": -0.81064,
+     "DTW on live roles": -0.6252650000000002,
+     "background own + DTW live": -0.4913450000000002,
+     "veto own service": -0.51863,
+     "veto margin by live roles": -0.5933350000000002,
+     "background own + veto own": -0.01899500000000014,
+     "DTW live + veto margin": -0.4250250000000005
+    },
+    "library_r1": 0.26666666666666666,
+    "library_r1_incidents": 45
+   },
+   {
+    "at": 1615334400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 69,
+    "tau": {
+     "v0.8 default": -1.0382250000000006,
+     "background own service": -1.002425,
+     "DTW on live roles": -0.6597400000000001,
+     "background own + DTW live": -0.6190750000000009,
+     "veto own service": -0.5562250000000002,
+     "veto margin by live roles": -0.6562450000000001,
+     "background own + veto own": -0.14145000000000085,
+     "DTW live + veto margin": -0.518680000000001
+    },
+    "library_r1": 0.35,
+    "library_r1_incidents": 60
+   },
+   {
+    "at": 1615478340,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 80,
+    "tau": {
+     "v0.8 default": -95.44026500000169,
+     "background own service": -94.75995500000167,
+     "DTW on live roles": -0.66598,
+     "background own + DTW live": -0.5943150000000005,
+     "veto own service": -0.6184000000000008,
+     "veto margin by live roles": -0.6476000000000005,
+     "background own + veto own": -0.3080150000000001,
+     "DTW live + veto margin": -0.39867500000000067
+    },
+    "library_r1": 0.36666666666666664,
+    "library_r1_incidents": 60
+   },
+   {
+    "at": 1615507200,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 80,
+    "tau": {
+     "v0.8 default": -0.9455800000000002,
+     "background own service": -0.9044950000000013,
+     "DTW on live roles": -0.5025500000000009,
+     "background own + DTW live": -0.5025500000000009,
+     "veto own service": -0.5549750000000008,
+     "veto margin by live roles": -0.5632800000000001,
+     "background own + veto own": -0.06527000000000012,
+     "DTW live + veto margin": -0.33193000000000056
+    },
+    "library_r1": 0.36666666666666664,
+    "library_r1_incidents": 60
+   },
+   {
+    "at": 1616428800,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 93,
+    "tau": {
+     "v0.8 default": -1.7006000000000052,
+     "background own service": -1.6673000000000067,
+     "DTW on live roles": -0.8562900000000001,
+     "background own + DTW live": -0.8454700000000002,
+     "veto own service": -0.6270000000000008,
+     "veto margin by live roles": -0.6801400000000006,
+     "background own + veto own": -0.07937500000000049,
+     "DTW live + veto margin": -0.3041650000000006
+    },
+    "library_r1": 0.35,
+    "library_r1_incidents": 60
+   },
+   {
+    "at": 1616457600,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 98,
+    "tau": {
+     "v0.8 default": -0.5867350000000002,
+     "background own service": -0.5536850000000002,
+     "DTW on live roles": -0.37629500000000027,
+     "background own + DTW live": -0.31333500000000086,
+     "veto own service": -0.5304250000000004,
+     "veto margin by live roles": -0.5658450000000005,
+     "background own + veto own": -0.32975000000000043,
+     "DTW live + veto margin": -0.29209000000000007
+    },
+    "library_r1": 0.31666666666666665,
+    "library_r1_incidents": 60
+   },
+   {
+    "at": 1616544000,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 107,
+    "tau": {
+     "v0.8 default": -0.8690800000000006,
+     "background own service": -0.778935,
+     "DTW on live roles": -0.7970650000000011,
+     "background own + DTW live": -0.7146500000000001,
+     "veto own service": -0.6731400000000026,
+     "veto margin by live roles": -0.5551700000000004,
+     "background own + veto own": -0.45051500000000066,
+     "DTW live + veto margin": -0.32063
+    },
+    "library_r1": 0.25,
+    "library_r1_incidents": 60
+   },
+   {
+    "at": 1616630400,
+    "sample": "anomalous unlabelled windows",
+    "n": 200,
+    "labels": 122,
+    "tau": {
+     "v0.8 default": -1.2820850000000001,
+     "background own service": -1.23628,
+     "DTW on live roles": -0.6941100000000004,
+     "background own + DTW live": -0.6524350000000002,
+     "veto own service": -0.4574200000000007,
+     "veto margin by live roles": -0.6618650000000013,
+     "background own + veto own": -0.20664000000000068,
+     "DTW live + veto margin": -0.3354750000000001
+    },
+    "library_r1": 0.31666666666666665,
+    "library_r1_incidents": 60
+   }
+  ],
+  "faults": {
+   "high memory usage": 10,
+   "high JVM CPU load": 3,
+   "JVM Out of Memory (OOM) Heap": 7,
+   "high CPU usage": 33,
+   "network latency": 27,
+   "high disk I/O read usage": 19,
+   "high disk space usage": 5,
+   "network packet loss": 32
+  },
+  "services": 14,
+  "notes": {
+   "slots": {
+    "cpu": [
+     "^OSLinux-CPU_CPU_CPUCpuUtil$"
+    ],
+    "mem": [
+     "^OSLinux-OSLinux_MEMORY_MEMORY_MEMUsedMemPerc$"
+    ],
+    "rps": [
+     "^OSLinux-OSLinux_NETWORK_ens160_NETPacketsIn$"
+    ],
+    "p50": [
+     "^OSLinux-OSLinux_NETWORK_ens160_NETPacketsOut$"
+    ],
+    "p95": [
+     "^OSLinux-OSLinux_LOCALDISK_LOCALDISK-sd._DSKRead$"
+    ],
+    "p99": [
+     "JVMMemoryUsedPercent$"
+    ],
+    "error_rate": [
+     "^OSLinux-OSLinux_NETWORK_ens160_NETInErrPrc$"
+    ],
+    "saturation": [
+     "^OSLinux-OSLinux_FILESYSTEM_.*_FSCapacity$"
+    ]
+   },
+   "hold_s": 300,
+   "fault_duration_s": 600,
+   "days": [
+    "2021_03_04",
+    "2021_03_05",
+    "2021_03_06",
+    "2021_03_07",
+    "2021_03_09",
+    "2021_03_10",
+    "2021_03_12",
+    "2021_03_23",
+    "2021_03_24",
+    "2021_03_25"
+   ],
+   "log_lines_read": 21356870,
+   "log_lines_kept": 3687147,
+   "faults_dropped_unknown_component": 0,
+   "traces": {
+    "rule": "src/darius/bench/traces.py (aon)",
+    "window_s": 60,
+    "slots": [
+     "p50",
+     "p95",
+     "p99"
+    ],
+    "components_coverage": {
+     "IG01": {
+      "coverage": 0.29005155723905723,
+      "slots": [
+       "p50",
+       "p95",
+       "p99"
+      ]
+     },
+     "IG02": {
+      "coverage": 0.2899252946127946,
+      "slots": [
+       "p50",
+       "p95",
+       "p99"
+      ]
+     },
+     "MG01": {
+      "coverage": 0.28857323232323234,
+      "slots": [
+       "p50",
+       "p95",
+       "p99"
+      ]
+     },
+     "MG02": {
+      "coverage": 0.2880313552188552,
+      "slots": [
+       "p50",
+       "p95",
+       "p99"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

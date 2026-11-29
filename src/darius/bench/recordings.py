@@ -353,6 +353,9 @@ def load_or_build(kind: str, root: Path, cache: Path) -> GridRecording:
     if kind.endswith("+deadtraces"):
         from .traces import with_traces
         return with_traces(kind[: -len("+deadtraces")], root, cache.parent, rule="dead")
+    if kind.endswith("+aontraces"):
+        from .traces import with_traces
+        return with_traces(kind[: -len("+aontraces")], root, cache.parent, rule="aon")
     if kind.startswith("openrca-market"):
         return build_market(root, cache, kind[-1])
     if kind == "openrca-telecom":

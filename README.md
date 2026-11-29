@@ -4,13 +4,13 @@ When an alert fires, darius answers one question: has this failure happened befo
 
 It embeds 5-minute windows of service metrics and log templates as vectors and keeps months of history as 1-bit RaBitQ codes (about 60 B of RAM per window). It compares the failure against labelled incidents and against normal history, then attaches the closest past incident to the Alertmanager notification, or says it looks new.
 
-**Status: v0.8 prototype. Settings are chosen on multi-week real recordings (GAIA, OpenRCA Bank, Market and Telecom), and each version is scored once on a system it has not seen. v0.7 was scored on Telecom; v0.8's held-out set has not been picked yet, so v0.8 has dev results only.** It works end to end.
+**Status: v0.9 prototype. Settings are chosen on multi-week real recordings (GAIA, OpenRCA Bank, Market and Telecom), and each version is meant to be scored once on a system it has not seen. v0.7 was scored on Telecom. The v0.8/v0.9 held-out set (2025 CCF AIOps Challenge) could not be downloaded (its only host returned server errors), so v0.8 and v0.9 have dev results only.** It works end to end.
 - On GAIA, it ranks the right fault type first 97% of the time, and 88% of repeats get the right incident type and pass its own threshold.
 - It now measures how well its own incident library tells incidents apart, and gets stricter when it can't. On OpenRCA Market that cuts never-seen failure types passing as repeats from 43–46% to 4–6%, but it also passes few real repeats there.
 - On host-level metrics, ranking stays at 29–47%.
 - On the held-out Telecom system, ranking is 77%, but a veto against normal history rejects most repeats (14% pass, 36% with trace-derived latency on its containers).
 - Queries take 79 ms at p99 over two months of history.
-- v0.8 tried three ways to loosen that veto on alerts with few live metrics. None helped on the base dev recordings, because the self-calibrated threshold then rejects the same repeats.
+- v0.8 tried three ways to loosen that veto on alerts with few live metrics. None helped on the base dev recordings, because the self-calibrated threshold then rejects the same repeats. v0.9 adopts one of them (a veto margin that widens as fewer metrics are live), chosen on the trace-filled recordings, by a margin about the size of replay-to-replay noise.
 
 Read [docs/findings.md](docs/findings.md) before relying on it.
 
@@ -35,7 +35,7 @@ pip install -e ".[fast,dev,bench]"                 # fast = numba scan kernel (o
 darius demo                                        # replay a simulated fleet, label incidents, fire alerts
 darius serve --data ./data --port 8090             # HTTP API (set DARIUS_API_TOKEN to require auth)
 darius bench --out results                         # synthetic dev/test benchmark, ~25 min
-pytest                                             # 62 tests
+pytest                                             # 65 tests
 ```
 
 Docker: `docker build -t darius . && docker run -p 8090:8090 -v $PWD/data:/data -e DARIUS_API_TOKEN=... darius`.
@@ -77,7 +77,7 @@ alert -> last 3 windows -> library score per incident (fused 0.5 metrics / 0.5 l
   - **Novelty term** (`novelty_gamma = 2.0`): lowers the decision by the relative distance to the closest shortlisted incident.
     - `novelty_mode = "auto"` (v0.7): at each calibration, darius measures leave-one-out R@1 over its own incident library. Below 0.7, or with fewer than 5 incidents that share a type, the term is in the gate. Otherwise it only orders alerts.
     - Every result reports `novelty` and the `novelty_mode` in force. `"gate"` and `"rank"` fix the mode by hand.
-  - **Ratio veto** (`rerank_ratio_max = 1.25`): turns a match into "looks new" when the alert sits closer to unlabelled normal history than to the best incident.
+  - **Ratio veto** (`rerank_ratio_max = 1.25`): turns a match into "looks new" when the alert sits closer to unlabelled normal history than to the best incident. Since v0.9 the limit widens as fewer of the alert window's 8 roles are live: 1.25 × √(8 / live roles) (`veto_live = "scaled"`).
 - **Storage:**
   - Segments under 20k windows are flat and zero-centred, so a single lookup table covers every segment. Numba kernels scan them all at once and turn the scan into distance estimates in the same pass.
   - RAM per window: 32 B metric code + 16 B log code + four fp16 factors + 4 B uint32 timestamp. Each window's size (fp16, 2 B) stays on disk, memory-mapped.
@@ -233,6 +233,26 @@ python scripts/v08_replay.py dev-base --jobs 7          # and dev-traces, dev-de
 python results/v08/select.py
 ```
 
+### Telecom's cause, veto options on trace stores, all-or-nothing traces (v0.9, dev only)
+
+Protocol: [results/v09/dev_protocol.md](results/v09/dev_protocol.md). Choice: [results/v09/dev_choice.json](results/v09/dev_choice.json). The test set could not be downloaded.
+
+| Mean dev J, trace roles in dead slots | GAIA | Bank | Market-1 | Market-2 | Telecom | Mean |
+| --- | --- | --- | --- | --- | --- | --- |
+| v0.8 default | +0.862 | −0.028 | +0.037 | +0.050 | +0.318 | 0.248 |
+| background against the own service only | +0.729 | −0.028 | +0.032 | +0.078 | +0.318 | 0.226 |
+| DTW on live roles only | +0.861 | −0.082 | +0.041 | +0.066 | +0.326 | 0.243 |
+| veto against the own service only | +0.869 | −0.116 | +0.060 | +0.063 | +0.409 | 0.257 |
+| **veto margin by live roles** (v0.9) | +0.869 | +0.004 | +0.045 | +0.059 | +0.318 | **0.259** |
+
+- **Trace rule:** no rule beat the v0.8 dead-slot rule. The all-or-nothing rule is identical to the v0.7 rule except on Bank, where it was the worst.
+- **Replays are not bit-reproducible:** a last-bit float difference can change the calibration sample and so τ. On Telecom that moves mean dev J by up to 0.009, about the size of the 0.01 tie margin. See findings, v0.9.
+
+```bash
+python scripts/v09_replay.py dev-base --jobs 6          # and dev-traces, dev-deadtraces, dev-aontraces
+python results/v09/select.py dev
+```
+
 ## What the benchmarks say
 
 Details and numbers are in [docs/findings.md](docs/findings.md).
@@ -278,6 +298,8 @@ Details and numbers are in [docs/findings.md](docs/findings.md).
 19. **v0.7: query time was not in the scan.** Library chaining and fp16 copies took most of it. Removing them halved latency with the same results; more threads did not help.
 20. **v0.8: on Telecom, the veto was hiding a threshold problem.** Three ways to veto less cut vetoed repeats from 37 to 19–23 of 44, but τ rose from about −100 to a real score, and the same repeats failed the threshold instead. Unlabelled CPU bumps on two-metric containers score like CPU faults; that is the cause to fix, not the veto.
 21. **v0.8: span latency helps where every latency slot is dead, not where it sits next to a live proxy.** On Telecom it raised J from 0.106 to 0.318. On Market, filling only the dead slots beside a live packet-count proxy lowered Market-1 R@1 from 0.472 to 0.302.
+22. **v0.9: contrasting an alert only with its own service's history hurts.** On GAIA it lowered the background score for repeats and bumps alike, the threshold rose, and right-and-pass fell from 0.86 to 0.73.
+23. **v0.9: the replay's threshold is sensitive to one stored window.** The calibration sample is drawn by position in a pool; a last-bit float difference that keeps one more window shifts the whole sample. Decisions were identical across runs; τ was not.
 
 ## Limitations
 
@@ -286,7 +308,8 @@ Details and numbers are in [docs/findings.md](docs/findings.md).
 - darius rejects normal traffic on real data, but most never-labelled fault types still clear the threshold (see findings, v0.3 and v0.4). Treat "matches INC-x" as "looks like an incident of this family", not as proof of the same root cause.
 - When its library can't tell its incidents apart (OpenRCA Bank and Market), darius gets strict: few never-seen failures pass, but few real repeats pass either (6–15% on Market). When the library's own R@1 sits near the 0.7 cut (Telecom), the mode can switch from day to day; `strict_band = 0.05` stops that.
 - On systems whose components have few live metrics (Telecom containers: CPU and memory only), most repeats are rejected. Loosening the ratio veto (`veto_scope`, `veto_live`) does not help on its own: the self-calibrated threshold then rejects them, because unlabelled windows there score as high as real repeats.
-- v0.8 has no held-out test result yet.
+- v0.8 and v0.9 have no held-out test result: the 2025 CCF AIOps Challenge data could not be downloaded.
+- Replays are not bit-reproducible across processes: the self-calibrated τ can differ when one stored window differs, which on Telecom moved mean dev J by up to 0.009.
 - On long recordings, the seasonal z-score still saturates for metrics that are flat within an hour but shift between hours. The v0.6 level correction cuts this sharply on GAIA, less on Bank (50% of normal steps at |z| ≥ 3, down from 69%). On Bank it also absorbs some faults. See findings, v0.5 and v0.6.
 - Query latency grows linearly with history: p99 79 ms at two months and 1.1 M windows (v0.7), under the 100 ms target.
 - RE2 logs were capped at 20 lines per service per 10 s and truncated to 200 characters to keep Drain3 tractable. Production ingest has no such cap yet; add one before pointing a chatty service at it.
@@ -314,7 +337,7 @@ src/darius/
                  dead-slot rule, v0.8), Windows power-throttling helper for replay workers (winproc.py)
 docs/            findings, integrations
 examples/        OTel Collector, Prometheus, mapping rules
-scripts/         one-off tools: latency probes, z-scale probe, v0.6-v0.8 replay drivers, trace caches,
+scripts/         one-off tools: latency probes, z-scale probe, v0.6-v0.9 replay drivers, trace caches,
                  Bank fault-length check, v0.8 structure probe (live roles, dead slots), no_power_throttle
 results/         reports and raw JSON
 ```

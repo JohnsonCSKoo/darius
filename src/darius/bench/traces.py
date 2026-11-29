@@ -99,6 +99,17 @@ def dead_slots(rec, comp: str) -> list[str]:
     return out
 
 
+def slots_for(rule: str, dead) -> set:
+    """The slots that take trace values: "all" every latency/error slot (v0.7), "dead" the dead
+    ones (v0.8), "aon" the dead ones, widened to all three latency slots if any is dead (v0.9)."""
+    if rule == "all":
+        return set(DEAD_SLOTS)
+    d = set(dead)
+    if rule == "aon" and d & set(LAT_SLOTS):
+        d |= set(LAT_SLOTS)
+    return d
+
+
 def _files(kind: str, openrca_root: Path):
     src = SOURCES[kind]
     if "zip" in src:
@@ -190,9 +201,11 @@ def aggregate(kind: str, openrca_root: Path, cache_root: Path) -> Path:
 def with_traces(kind: str, openrca_root: Path, cache_root: Path, rule: str = "all"):
     """The base recording with trace roles merged in, cached as <kind>+traces (rule "all", v0.7:
     trace values replace every latency/error slot) or <kind>+deadtraces (rule "dead", v0.8:
-    only the slots dead_slots() finds missing or constant on the component's first day)."""
+    only the slots dead_slots() finds missing or constant on the component's first day) or
+    <kind>+aontraces (rule "aon", v0.9: a component's three latency slots are all span-derived
+    if any of them is dead, else all keep their proxies; the error slot follows rule "dead")."""
     from .recordings import GridRecording, load_or_build
-    suffix = {"all": "+traces", "dead": "+deadtraces"}[rule]
+    suffix = {"all": "+traces", "dead": "+deadtraces", "aon": "+aontraces"}[rule]
     cache = Path(cache_root) / f"{kind}{suffix}"
     if (cache / "meta.json").exists():
         return GridRecording.load(cache)
@@ -205,7 +218,7 @@ def with_traces(kind: str, openrca_root: Path, cache_root: Path, rule: str = "al
         if comp not in tr.files or not applies_to(kind, comp):
             continue
         g, t = rec.grid[comp].copy(), tr[comp]
-        dead = set(dead_slots(rec, comp)) if rule == "dead" else set(DEAD_SLOTS)
+        dead = slots_for(rule, dead_slots(rec, comp) if rule != "all" else ())
         slots = []
         for j, role in enumerate(LAT_SLOTS):
             if role in dead:

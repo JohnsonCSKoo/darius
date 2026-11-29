@@ -1,0 +1,165 @@
+
+== dev, trace rule 'none' (GAIA from base)
+v0.8 default                mean J +0.209 |             gaia: R1 0.970 rp 0.87 new 0.01 J +0.862 AUROC 0.989 |     openrca-bank: R1 0.312 rp 0.11 new 0.14 J -0.035 AUROC 0.611 | openrca-market-1: R1 0.472 rp 0.15 new 0.06 J +0.090 AUROC 0.715 | openrca-market-2: R1 0.381 rp 0.06 new 0.04 J +0.022 AUROC 0.705 |  openrca-telecom: R1 0.773 rp 0.14 new 0.03 J +0.106 AUROC 0.730
+background own service      mean J +0.183 |             gaia: R1 0.970 rp 0.74 new 0.02 J +0.729 AUROC 0.987 |     openrca-bank: R1 0.312 rp 0.09 new 0.14 J -0.051 AUROC 0.574 | openrca-market-1: R1 0.472 rp 0.17 new 0.10 J +0.068 AUROC 0.690 | openrca-market-2: R1 0.381 rp 0.11 new 0.05 J +0.066 AUROC 0.657 |  openrca-telecom: R1 0.773 rp 0.14 new 0.03 J +0.106 AUROC 0.726
+DTW on live roles           mean J +0.218 |             gaia: R1 0.970 rp 0.87 new 0.01 J +0.861 AUROC 0.989 |     openrca-bank: R1 0.297 rp 0.04 new 0.08 J -0.044 AUROC 0.591 | openrca-market-1: R1 0.472 rp 0.13 new 0.06 J +0.075 AUROC 0.751 | openrca-market-2: R1 0.365 rp 0.06 new 0.04 J +0.026 AUROC 0.693 |  openrca-telecom: R1 0.682 rp 0.20 new 0.03 J +0.174 AUROC 0.719
+background own + DTW live   mean J +0.199 |             gaia: R1 0.970 rp 0.74 new 0.02 J +0.728 AUROC 0.988 |     openrca-bank: R1 0.297 rp 0.05 new 0.09 J -0.040 AUROC 0.556 | openrca-market-1: R1 0.472 rp 0.17 new 0.09 J +0.076 AUROC 0.723 | openrca-market-2: R1 0.365 rp 0.11 new 0.04 J +0.074 AUROC 0.655 |  openrca-telecom: R1 0.682 rp 0.20 new 0.05 J +0.159 AUROC 0.723
+veto own service            mean J +0.203 |             gaia: R1 0.970 rp 0.88 new 0.01 J +0.869 AUROC 0.990 |     openrca-bank: R1 0.312 rp 0.02 new 0.14 J -0.123 AUROC 0.526 | openrca-market-1: R1 0.472 rp 0.13 new 0.01 J +0.120 AUROC 0.750 | openrca-market-2: R1 0.381 rp 0.06 new 0.03 J +0.035 AUROC 0.724 |  openrca-telecom: R1 0.773 rp 0.16 new 0.05 J +0.114 AUROC 0.652
+veto margin by live roles   mean J +0.206 |             gaia: R1 0.970 rp 0.88 new 0.01 J +0.869 AUROC 0.989 |     openrca-bank: R1 0.312 rp 0.02 new 0.02 J -0.007 AUROC 0.597 | openrca-market-1: R1 0.472 rp 0.13 new 0.02 J +0.112 AUROC 0.735 | openrca-market-2: R1 0.381 rp 0.05 new 0.03 J +0.019 AUROC 0.723 |  openrca-telecom: R1 0.773 rp 0.11 new 0.08 J +0.038 AUROC 0.669
+background own + veto own   mean J +0.108 |             gaia: R1 0.970 rp 0.50 new 0.01 J +0.486 AUROC 0.982 |     openrca-bank: R1 0.312 rp 0.01 new 0.11 J -0.098 AUROC 0.484 | openrca-market-1: R1 0.472 rp 0.21 new 0.13 J +0.077 AUROC 0.708 | openrca-market-2: R1 0.381 rp 0.13 new 0.16 J -0.030 AUROC 0.629 |  openrca-telecom: R1 0.773 rp 0.14 new 0.03 J +0.106 AUROC 0.655
+DTW live + veto margin      mean J +0.204 |             gaia: R1 0.970 rp 0.88 new 0.01 J +0.869 AUROC 0.989 |     openrca-bank: R1 0.297 rp 0.01 new 0.07 J -0.064 AUROC 0.557 | openrca-market-1: R1 0.472 rp 0.15 new 0.02 J +0.135 AUROC 0.721 | openrca-market-2: R1 0.365 rp 0.06 new 0.03 J +0.035 AUROC 0.697 |  openrca-telecom: R1 0.682 rp 0.14 new 0.09 J +0.045 AUROC 0.623
+
+== dev, trace rule 'all' (GAIA from base)
+v0.8 default                mean J +0.253 |             gaia: R1 0.970 rp 0.87 new 0.01 J +0.862 AUROC 0.989 |     openrca-bank: R1 0.289 rp 0.14 new 0.11 J +0.035 AUROC 0.618 | openrca-market-1: R1 0.358 rp 0.11 new 0.07 J +0.040 AUROC 0.723 | openrca-market-2: R1 0.413 rp 0.05 new 0.04 J +0.010 AUROC 0.697 |  openrca-telecom: R1 0.818 rp 0.36 new 0.05 J +0.318 AUROC 0.842
+background own service      mean J +0.229 |             gaia: R1 0.970 rp 0.74 new 0.02 J +0.729 AUROC 0.987 |     openrca-bank: R1 0.289 rp 0.15 new 0.13 J +0.015 AUROC 0.599 | openrca-market-1: R1 0.358 rp 0.13 new 0.09 J +0.042 AUROC 0.694 | openrca-market-2: R1 0.413 rp 0.08 new 0.04 J +0.042 AUROC 0.667 |  openrca-telecom: R1 0.818 rp 0.36 new 0.05 J +0.318 AUROC 0.820
+DTW on live roles           mean J +0.258 |             gaia: R1 0.970 rp 0.87 new 0.01 J +0.861 AUROC 0.989 |     openrca-bank: R1 0.289 rp 0.13 new 0.12 J +0.011 AUROC 0.589 | openrca-market-1: R1 0.377 rp 0.11 new 0.07 J +0.040 AUROC 0.745 | openrca-market-2: R1 0.413 rp 0.08 new 0.03 J +0.050 AUROC 0.697 |  openrca-telecom: R1 0.773 rp 0.39 new 0.06 J +0.326 AUROC 0.829
+background own + DTW live   mean J +0.227 |             gaia: R1 0.970 rp 0.74 new 0.02 J +0.728 AUROC 0.988 |     openrca-bank: R1 0.289 rp 0.13 new 0.17 J -0.034 AUROC 0.575 | openrca-market-1: R1 0.377 rp 0.13 new 0.09 J +0.042 AUROC 0.714 | openrca-market-2: R1 0.413 rp 0.11 new 0.04 J +0.074 AUROC 0.671 |  openrca-telecom: R1 0.773 rp 0.39 new 0.06 J +0.326 AUROC 0.808
+veto own service            mean J +0.281 |             gaia: R1 0.970 rp 0.88 new 0.01 J +0.869 AUROC 0.990 |     openrca-bank: R1 0.289 rp 0.09 new 0.10 J -0.006 AUROC 0.602 | openrca-market-1: R1 0.358 rp 0.17 new 0.07 J +0.096 AUROC 0.733 | openrca-market-2: R1 0.413 rp 0.05 new 0.01 J +0.035 AUROC 0.694 |  openrca-telecom: R1 0.818 rp 0.50 new 0.09 J +0.409 AUROC 0.761
+veto margin by live roles   mean J +0.269 |             gaia: R1 0.970 rp 0.88 new 0.01 J +0.869 AUROC 0.989 |     openrca-bank: R1 0.289 rp 0.12 new 0.06 J +0.062 AUROC 0.631 | openrca-market-1: R1 0.358 rp 0.13 new 0.07 J +0.063 AUROC 0.733 | openrca-market-2: R1 0.413 rp 0.05 new 0.01 J +0.035 AUROC 0.728 |  openrca-telecom: R1 0.818 rp 0.45 new 0.14 J +0.318 AUROC 0.766
+background own + veto own   mean J +0.149 |             gaia: R1 0.970 rp 0.50 new 0.01 J +0.486 AUROC 0.982 |     openrca-bank: R1 0.289 rp 0.05 new 0.07 J -0.025 AUROC 0.570 | openrca-market-1: R1 0.358 rp 0.15 new 0.04 J +0.114 AUROC 0.673 | openrca-market-2: R1 0.413 rp 0.06 new 0.14 J -0.081 AUROC 0.611 |  openrca-telecom: R1 0.818 rp 0.34 new 0.09 J +0.250 AUROC 0.751
+DTW live + veto margin      mean J +0.265 |             gaia: R1 0.970 rp 0.88 new 0.01 J +0.869 AUROC 0.989 |     openrca-bank: R1 0.289 rp 0.09 new 0.12 J -0.036 AUROC 0.586 | openrca-market-1: R1 0.377 rp 0.13 new 0.07 J +0.063 AUROC 0.762 | openrca-market-2: R1 0.413 rp 0.08 new 0.01 J +0.067 AUROC 0.734 |  openrca-telecom: R1 0.773 rp 0.45 new 0.09 J +0.364 AUROC 0.734
+
+== dev, trace rule 'dead' (GAIA from base)
+v0.8 default                mean J +0.248 |             gaia: R1 0.970 rp 0.87 new 0.01 J +0.862 AUROC 0.989 |     openrca-bank: R1 0.328 rp 0.13 new 0.16 J -0.028 AUROC 0.612 | openrca-market-1: R1 0.302 rp 0.09 new 0.06 J +0.037 AUROC 0.719 | openrca-market-2: R1 0.381 rp 0.08 new 0.03 J +0.050 AUROC 0.697 |  openrca-telecom: R1 0.818 rp 0.36 new 0.05 J +0.318 AUROC 0.842
+background own service      mean J +0.226 |             gaia: R1 0.970 rp 0.74 new 0.02 J +0.729 AUROC 0.987 |     openrca-bank: R1 0.328 rp 0.13 new 0.16 J -0.028 AUROC 0.589 | openrca-market-1: R1 0.302 rp 0.11 new 0.08 J +0.032 AUROC 0.679 | openrca-market-2: R1 0.381 rp 0.11 new 0.03 J +0.078 AUROC 0.672 |  openrca-telecom: R1 0.818 rp 0.36 new 0.05 J +0.318 AUROC 0.820
+DTW on live roles           mean J +0.242 |             gaia: R1 0.970 rp 0.87 new 0.01 J +0.861 AUROC 0.989 |     openrca-bank: R1 0.312 rp 0.02 new 0.11 J -0.082 AUROC 0.590 | openrca-market-1: R1 0.321 rp 0.09 new 0.05 J +0.041 AUROC 0.727 | openrca-market-2: R1 0.381 rp 0.10 new 0.03 J +0.066 AUROC 0.697 |  openrca-telecom: R1 0.773 rp 0.39 new 0.06 J +0.326 AUROC 0.829
+background own + DTW live   mean J +0.215 |             gaia: R1 0.970 rp 0.74 new 0.02 J +0.728 AUROC 0.988 |     openrca-bank: R1 0.312 rp 0.05 new 0.11 J -0.059 AUROC 0.568 | openrca-market-1: R1 0.321 rp 0.11 new 0.08 J +0.032 AUROC 0.684 | openrca-market-2: R1 0.381 rp 0.08 new 0.03 J +0.046 AUROC 0.674 |  openrca-telecom: R1 0.773 rp 0.39 new 0.06 J +0.326 AUROC 0.808
+veto own service            mean J +0.257 |             gaia: R1 0.970 rp 0.88 new 0.01 J +0.869 AUROC 0.990 |     openrca-bank: R1 0.328 rp 0.04 new 0.16 J -0.116 AUROC 0.544 | openrca-market-1: R1 0.302 rp 0.11 new 0.05 J +0.060 AUROC 0.718 | openrca-market-2: R1 0.381 rp 0.08 new 0.02 J +0.063 AUROC 0.655 |  openrca-telecom: R1 0.818 rp 0.50 new 0.09 J +0.409 AUROC 0.761
+veto margin by live roles   mean J +0.259 |             gaia: R1 0.970 rp 0.88 new 0.01 J +0.869 AUROC 0.989 |     openrca-bank: R1 0.328 rp 0.07 new 0.07 J +0.004 AUROC 0.588 | openrca-market-1: R1 0.302 rp 0.09 new 0.05 J +0.045 AUROC 0.723 | openrca-market-2: R1 0.381 rp 0.08 new 0.02 J +0.059 AUROC 0.724 |  openrca-telecom: R1 0.818 rp 0.45 new 0.14 J +0.318 AUROC 0.766
+background own + veto own   mean J +0.106 |             gaia: R1 0.970 rp 0.50 new 0.01 J +0.486 AUROC 0.982 |     openrca-bank: R1 0.328 rp 0.01 new 0.11 J -0.098 AUROC 0.515 | openrca-market-1: R1 0.302 rp 0.15 new 0.12 J +0.028 AUROC 0.639 | openrca-market-2: R1 0.381 rp 0.06 new 0.20 J -0.139 AUROC 0.559 |  openrca-telecom: R1 0.818 rp 0.34 new 0.09 J +0.250 AUROC 0.751
+DTW live + veto margin      mean J +0.249 |             gaia: R1 0.970 rp 0.88 new 0.01 J +0.869 AUROC 0.989 |     openrca-bank: R1 0.312 rp 0.02 new 0.11 J -0.090 AUROC 0.536 | openrca-market-1: R1 0.321 rp 0.06 new 0.04 J +0.012 AUROC 0.718 | openrca-market-2: R1 0.381 rp 0.11 new 0.02 J +0.090 AUROC 0.733 |  openrca-telecom: R1 0.773 rp 0.45 new 0.09 J +0.364 AUROC 0.734
+
+== dev, trace rule 'aon' (GAIA from base)
+v0.8 default                mean J +0.238 |             gaia: R1 0.970 rp 0.87 new 0.01 J +0.862 AUROC 0.989 |     openrca-bank: R1 0.305 rp 0.08 new 0.12 J -0.039 AUROC 0.606 | openrca-market-1: R1 0.358 rp 0.11 new 0.07 J +0.040 AUROC 0.723 | openrca-market-2: R1 0.413 rp 0.05 new 0.04 J +0.010 AUROC 0.697 |  openrca-telecom: R1 0.818 rp 0.36 new 0.05 J +0.318 AUROC 0.842
+background own service      mean J +0.221 |             gaia: R1 0.970 rp 0.74 new 0.02 J +0.729 AUROC 0.987 |     openrca-bank: R1 0.305 rp 0.09 new 0.11 J -0.025 AUROC 0.595 | openrca-market-1: R1 0.358 rp 0.13 new 0.09 J +0.042 AUROC 0.694 | openrca-market-2: R1 0.413 rp 0.08 new 0.04 J +0.042 AUROC 0.667 |  openrca-telecom: R1 0.818 rp 0.36 new 0.05 J +0.318 AUROC 0.820
+DTW on live roles           mean J +0.244 |             gaia: R1 0.970 rp 0.87 new 0.01 J +0.861 AUROC 0.989 |     openrca-bank: R1 0.305 rp 0.05 new 0.11 J -0.059 AUROC 0.594 | openrca-market-1: R1 0.377 rp 0.11 new 0.07 J +0.040 AUROC 0.745 | openrca-market-2: R1 0.413 rp 0.08 new 0.03 J +0.050 AUROC 0.697 |  openrca-telecom: R1 0.773 rp 0.39 new 0.06 J +0.326 AUROC 0.829
+background own + DTW live   mean J +0.220 |             gaia: R1 0.970 rp 0.74 new 0.02 J +0.728 AUROC 0.988 |     openrca-bank: R1 0.305 rp 0.04 new 0.11 J -0.072 AUROC 0.587 | openrca-market-1: R1 0.377 rp 0.13 new 0.09 J +0.042 AUROC 0.714 | openrca-market-2: R1 0.413 rp 0.11 new 0.04 J +0.074 AUROC 0.671 |  openrca-telecom: R1 0.773 rp 0.39 new 0.06 J +0.326 AUROC 0.808
+veto own service            mean J +0.270 |             gaia: R1 0.970 rp 0.88 new 0.01 J +0.869 AUROC 0.990 |     openrca-bank: R1 0.305 rp 0.05 new 0.11 J -0.059 AUROC 0.577 | openrca-market-1: R1 0.358 rp 0.17 new 0.07 J +0.096 AUROC 0.733 | openrca-market-2: R1 0.413 rp 0.05 new 0.01 J +0.035 AUROC 0.694 |  openrca-telecom: R1 0.818 rp 0.50 new 0.09 J +0.409 AUROC 0.761
+veto margin by live roles   mean J +0.266 |             gaia: R1 0.970 rp 0.88 new 0.01 J +0.869 AUROC 0.989 |     openrca-bank: R1 0.305 rp 0.07 new 0.03 J +0.043 AUROC 0.618 | openrca-market-1: R1 0.358 rp 0.13 new 0.07 J +0.063 AUROC 0.733 | openrca-market-2: R1 0.413 rp 0.05 new 0.01 J +0.035 AUROC 0.728 |  openrca-telecom: R1 0.818 rp 0.45 new 0.14 J +0.318 AUROC 0.766
+background own + veto own   mean J +0.143 |             gaia: R1 0.970 rp 0.50 new 0.01 J +0.486 AUROC 0.982 |     openrca-bank: R1 0.305 rp 0.02 new 0.07 J -0.057 AUROC 0.563 | openrca-market-1: R1 0.358 rp 0.15 new 0.04 J +0.114 AUROC 0.673 | openrca-market-2: R1 0.413 rp 0.06 new 0.14 J -0.081 AUROC 0.611 |  openrca-telecom: R1 0.818 rp 0.34 new 0.09 J +0.250 AUROC 0.751
+DTW live + veto margin      mean J +0.265 |             gaia: R1 0.970 rp 0.88 new 0.01 J +0.869 AUROC 0.989 |     openrca-bank: R1 0.305 rp 0.03 new 0.07 J -0.035 AUROC 0.572 | openrca-market-1: R1 0.377 rp 0.13 new 0.07 J +0.063 AUROC 0.762 | openrca-market-2: R1 0.413 rp 0.08 new 0.01 J +0.067 AUROC 0.734 |  openrca-telecom: R1 0.773 rp 0.45 new 0.09 J +0.364 AUROC 0.734
+
+{
+ "trace_rule_J_v08_default": {
+  "none": 0.2089,
+  "all": 0.2531,
+  "dead": 0.2479,
+  "aon": 0.2383
+ },
+ "trace_rule": "dead",
+ "dev_mean_J": {
+  "none": {
+   "v0.8 default": 0.2089,
+   "background own service": 0.1835,
+   "DTW on live roles": 0.2184,
+   "background own + DTW live": 0.1994,
+   "veto own service": 0.2028,
+   "veto margin by live roles": 0.2061,
+   "background own + veto own": 0.1083,
+   "DTW live + veto margin": 0.2039
+  },
+  "all": {
+   "v0.8 default": 0.2531,
+   "background own service": 0.2293,
+   "DTW on live roles": 0.2575,
+   "background own + DTW live": 0.2272,
+   "veto own service": 0.2807,
+   "veto margin by live roles": 0.2694,
+   "background own + veto own": 0.1488,
+   "DTW live + veto margin": 0.2652
+  },
+  "dead": {
+   "v0.8 default": 0.2479,
+   "background own service": 0.2256,
+   "DTW on live roles": 0.2425,
+   "background own + DTW live": 0.2146,
+   "veto own service": 0.2569,
+   "veto margin by live roles": 0.259,
+   "background own + veto own": 0.1056,
+   "DTW live + veto margin": 0.249
+  },
+  "aon": {
+   "v0.8 default": 0.2383,
+   "background own service": 0.2212,
+   "DTW on live roles": 0.2437,
+   "background own + DTW live": 0.2195,
+   "veto own service": 0.2702,
+   "veto margin by live roles": 0.2655,
+   "background own + veto own": 0.1425,
+   "DTW live + veto margin": 0.2654
+  }
+ },
+ "dev_mean_auroc": {
+  "none": {
+   "v0.8 default": 0.75,
+   "background own service": 0.7269,
+   "DTW on live roles": 0.7488,
+   "background own + DTW live": 0.7289,
+   "veto own service": 0.7283,
+   "veto margin by live roles": 0.7426,
+   "background own + veto own": 0.6916,
+   "DTW live + veto margin": 0.7173
+  },
+  "all": {
+   "v0.8 default": 0.7739,
+   "background own service": 0.7533,
+   "DTW on live roles": 0.7699,
+   "background own + DTW live": 0.7509,
+   "veto own service": 0.7558,
+   "veto margin by live roles": 0.7695,
+   "background own + veto own": 0.7175,
+   "DTW live + veto margin": 0.7608
+  },
+  "dead": {
+   "v0.8 default": 0.7718,
+   "background own service": 0.7495,
+   "DTW on live roles": 0.7666,
+   "background own + DTW live": 0.7443,
+   "veto own service": 0.7335,
+   "veto margin by live roles": 0.758,
+   "background own + veto own": 0.6893,
+   "DTW live + veto margin": 0.742
+  },
+  "aon": {
+   "v0.8 default": 0.7714,
+   "background own service": 0.7525,
+   "DTW on live roles": 0.7709,
+   "background own + DTW live": 0.7534,
+   "veto own service": 0.7509,
+   "veto margin by live roles": 0.7669,
+   "background own + veto own": 0.7162,
+   "DTW live + veto margin": 0.7581
+  }
+ },
+ "qualifying": [
+  "v0.8 default",
+  "veto margin by live roles"
+ ],
+ "variant": "veto margin by live roles",
+ "recall@1_v08_default": {
+  "openrca-bank": {
+   "none": 0.312,
+   "all": 0.289,
+   "dead": 0.328,
+   "aon": 0.305
+  },
+  "openrca-market-1": {
+   "none": 0.472,
+   "all": 0.358,
+   "dead": 0.302,
+   "aon": 0.358
+  },
+  "openrca-market-2": {
+   "none": 0.381,
+   "all": 0.413,
+   "dead": 0.381,
+   "aon": 0.413
+  },
+  "openrca-telecom": {
+   "none": 0.773,
+   "all": 0.818,
+   "dead": 0.818,
+   "aon": 0.818
+  }
+ }
+}

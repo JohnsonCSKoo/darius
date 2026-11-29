@@ -845,3 +845,97 @@ Mean J with the v0.7 default:
 2. **Why Telecom's normal windows score like incidents.** The veto and τ are two symptoms of one cause: on containers with two live roles, unlabelled CPU bumps look like CPU faults. Background contrast against the alert's own service, or scoring only live roles, attacks the cause rather than the gate.
 3. **Veto options on trace-filled recordings.** a1 and a2 gained +0.025–0.028 there; that should be chosen on dev with the trace store as the base, in a protocol that says so in advance.
 4. **The Market trace mapping:** fill all latency slots or none per component, rather than mixing a live proxy with span percentiles.
+
+# v0.9: the cause on Telecom, the veto on trace stores, all-or-nothing traces (dev only: the test set could not be downloaded)
+
+Numbers: [dev scores](../results/v09/dev_scores.txt), reports in [dev-base](../results/v09/dev-base/report.md), [dev-traces](../results/v09/dev-traces/report.md), [dev-deadtraces](../results/v09/dev-deadtraces/report.md) and [dev-aontraces](../results/v09/dev-aontraces/report.md).
+
+The held-out test set was to be the 2025 CCF AIOps Challenge recording (HipsterShop with TiDB, 18 days, 400 faults).
+- Its only source is the aiops.cn GitLab (`aiops-live-benchmark/phaseone.git` and `phasetwo.git`, which is where the published solutions clone it from).
+- **That server returned HTTP 502 or 504 on every attempt,** from 16:50 to 23:31 on 2026-11-29, for the git endpoint, the project pages and the home page. No login or registration was ever asked for: the server was simply unavailable.
+- No mirror was found on Hugging Face, ModelScope or Zenodo.
+- **So v0.9, like v0.8, has dev results only.** Nothing was scored as test.
+
+Dev is the v0.8 dev split (GAIA, Bank, Market-1, Market-2, Telecom). The protocol was written before any v0.9 replay started: [results/v09/dev_protocol.md](../results/v09/dev_protocol.md).
+- **Step 1:** the trace rule, chosen with v0.8 scoring. The v0.8 dead-slot rule is the incumbent.
+- **Step 2:** the scoring variant, chosen on the store from step 1, as fixed in advance.
+- The choice: [results/v09/dev_choice.json](../results/v09/dev_choice.json).
+
+## What changed
+
+1. **The ratio veto's limit now scales with the alert's live roles** (`veto_live = "scaled"`): 1.25 × √(8 / live roles). That is 1.25 with all 8 roles live, 1.77 with 4, and 2.5 with 2. This was v0.8's option a2, chosen this time with trace roles as the base.
+2. **Nothing else.** The dead-slot trace rule stays. The new options are in the code and off: `bg_scope = "own"`, `dtw_roles = "live"`, and the all-or-nothing trace rule (`<kind>+aontraces`).
+
+## Step 1: the trace rule (c)
+
+Mean dev J with v0.8 scoring:
+
+| No traces | Every slot (v0.7) | Dead slots (v0.8, incumbent) | All-or-nothing (v0.9) |
+| --- | --- | --- | --- |
+| 0.209 | 0.253 | **0.248** | 0.238 |
+
+- **No rule beats the incumbent by 0.01,** so the dead-slot rule stays.
+- **All-or-nothing turned out to be a Bank-only experiment.** On Market-1, Market-2 and Telecom it gives exactly the v0.7 every-slot recording. Every Market pod has a dead p99, so its whole latency group goes to spans, and every Telecom container slot is dead. That was worked out before the replays.
+- **On Bank,** where 4 of the 8 traced components keep all their proxies, it is the worst of the three trace rules (Bank J −0.039, against +0.035 every slot and −0.028 dead slots).
+- **On Market,** "never mix a proxy with span percentiles" is the v0.7 rule, so v0.8's comparison already covers it: Market-1 R@1 0.358 against 0.302 for the dead-slot rule and 0.472 for no traces. Per recording, no traces is still the best rule on Market-1.
+
+## Step 2: the scoring variant, on the dead-slot store
+
+| Mean dev J | GAIA | Bank | Market-1 | Market-2 | Telecom | Mean |
+| --- | --- | --- | --- | --- | --- | --- |
+| v0.8 default | +0.862 | −0.028 | +0.037 | +0.050 | +0.318 | 0.248 |
+| A1 background own service | **+0.729** | −0.028 | +0.032 | +0.078 | +0.318 | 0.226 |
+| A2 DTW on live roles | +0.861 | −0.082 | +0.041 | +0.066 | +0.326 | 0.243 |
+| B1 veto own service | +0.869 | −0.116 | +0.060 | +0.063 | +0.409 | 0.257 |
+| **B2 veto margin by live roles** | +0.869 | +0.004 | +0.045 | +0.059 | +0.318 | **0.259** |
+
+(A1 + A2 0.215, A1 + B1 0.106, A2 + B2 0.249.)
+
+- **B2 is adopted, by +0.011.** That is barely over the 0.01 bar; see "Run-to-run noise" below.
+  - Its gain is not on Telecom, which is unchanged. It is spread across the other four: Bank +0.032, GAIA, Market-1 and Market-2 +0.007 to +0.009.
+  - Mean open-set AUROC falls, from 0.772 to 0.758.
+- **B1 has the biggest Telecom gain** (+0.091) but costs Bank as much as in v0.8 (−0.088). Its net is +0.009, under the bar.
+
+## (a) The cause on Telecom: unlabelled bumps scoring like faults
+
+Telecom without traces, every variant:
+
+| | Repeats vetoed | Right and passes τ | τ median | J |
+| --- | --- | --- | --- | --- |
+| v0.8 default | 37 of 44 | 6 | −100.0 | +0.106 |
+| A1 background own service | 37 | 6 | −99.2 | +0.106 |
+| A2 DTW on live roles | 34 | **9** | **−2.0** | **+0.174** |
+| B1 veto own service | 22 | 7 | −1.2 | +0.114 |
+| B2 veto margin | 23 | 5 | −1.3 | +0.038 |
+
+- **A2 is the only option that raises Telecom's J without trace roles** (0.106 → 0.174).
+  - Measuring the reranker's and the veto's DTW distances on the alert's live roles only (CPU and memory on a container) makes the repeats closer to their incidents. It also takes τ out of the veto band: −2 instead of −100.
+  - It costs Bank (−0.009) and Market-1 (−0.015), and on the dead-slot store it nets −0.005. The metric vector itself cannot drop roles: a random projection mixes them before storage. So A2 changes only the DTW stages, and that may be why it does so little.
+- **A1, background contrast against the alert's own service only, did not touch Telecom.** It hurt GAIA badly (0.862 → 0.729 on both stores).
+  - Each GAIA service's own history holds fewer look-alikes than the whole fleet does. The median background score falls from 0.822 to 0.712, for repeats and for unlabelled bumps alike, so the median τ rises from −0.002 to 0.038. Right-and-pass falls from 1,097 to 934 of 1,255 repeats.
+  - Combined with B1 ("everything against the own service"), mean J halves (0.106).
+- **The diagnosis from v0.8 stands.** On a component with two live roles, a normal CPU bump and a CPU fault look alike. Neither an own-service background nor live-role DTW separates them well enough to change the outcome; trace latency does (v0.7, v0.8).
+
+## Run-to-run noise: replays are not bit-reproducible
+
+v0.9 replayed two configurations that v0.8 had already run on the same recordings, "veto own service" and "veto margin", plus the default. On Telecom, they came out differently.
+- **What differs:** every individual query decision was identical between the two runs. τ was not.
+- **Where it starts:** the Telecom stores differed by one window out of 3.5 M.
+  - A last-bit float difference changed whether that window was kept at weekly thinning (peak |z| ≥ 3). NumPy and BLAS reductions can round differently depending on memory alignment, and that changes from one process to the next.
+  - The calibration sample is drawn by index into the pool of eligible windows. One window more or less shifts every later pick, so τ moves.
+- **How big:** on Telecom a variant's J moved by up to 0.046 between runs, and mean dev J by up to 0.009. GAIA, Bank and Market were identical.
+- **What it means:** the 0.01 tie margin is about the size of this noise when Telecom is in dev. B2's +0.011 is within noise of the bar. The same comparison gave +0.020 in the v0.8 run, so it cleared the bar both times.
+- **The fix,** for the next version: draw the calibration sample by a stable hash of (service, window end), not by position in the pool. Then one window more or less changes only that one window's chance of being sampled.
+
+## What did not help
+
+- **Background contrast against the alert's own service (A1):** GAIA J 0.862 → 0.729. With the own-service veto it is worse still.
+- **DTW on live roles (A2) on the dead-slot store:** −0.005, despite +0.068 on Telecom without traces.
+- **The all-or-nothing trace rule:** identical to the v0.7 rule except on Bank, where it was the worst of the three.
+- **The veto against the own service (B1):** +0.009 on the trace store, but Bank −0.088 again.
+
+## Next
+
+1. **Get the test set.** When aiops.cn answers, the recording can be downloaded and its structure checked. It is then scored once against `results/v09/dev_choice.json`.
+2. **Stable calibration sampling** (see above), before any more selections are decided by margins of about 0.01.
+3. **Telecom-like components:** only trace latency has really separated CPU faults from CPU bumps so far. A matcher that scores only live roles in the metric vector would have to recompute vectors from z windows. That is affordable for the library (it already keeps z windows), not for the history scan.

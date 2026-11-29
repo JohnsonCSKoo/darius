@@ -41,7 +41,7 @@ def test_live_roles_and_veto_ratio():
     z[:, 1] = 0.02
     z[:, 2] = 0.005                                      # below LIVE_EPS: not live
     assert live_roles(z) == 2
-    base = EngineConfig(rerank_ratio_max=1.25)
+    base = EngineConfig(rerank_ratio_max=1.25, veto_live="fixed")
     assert veto_ratio(base, 2) == 1.25
     scaled = EngineConfig(rerank_ratio_max=1.25, veto_live="scaled")
     assert abs(veto_ratio(scaled, 2) - 2.5) < 1e-9 and abs(veto_ratio(scaled, 8) - 1.25) < 1e-9

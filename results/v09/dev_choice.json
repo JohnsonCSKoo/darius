@@ -1,0 +1,29 @@
+{
+ "written": "2026-11-29, after the four v0.9 dev replays finished; the test set (2025 CCF AIOps Challenge) has not been downloaded, queried or scored",
+ "protocol": "results/v09/dev_protocol.md",
+ "scores": "results/v09/dev_scores.txt",
+ "trace_rule": "dead",
+ "trace_rule_J_v08_default": {"none": 0.2089, "all": 0.2531, "dead": 0.2479, "aon": 0.2383},
+ "variant": "veto margin by live roles",
+ "config": {"novelty_gamma": 2.0, "novelty_mode": "auto", "strict_below": 0.7, "strict_band": 0.0,
+            "veto_scope": "all", "veto_live": "scaled", "rerank_ratio_max": 1.25,
+            "bg_scope": "all", "dtw_roles": "all", "gap_edges": "keep", "history_magnitude": "size",
+            "baseline": "shift"},
+ "dev_mean_J_dead_store": {"v0.8 default": 0.2479, "background own service": 0.2256, "DTW on live roles": 0.2425,
+                           "background own + DTW live": 0.2146, "veto own service": 0.2569,
+                           "veto margin by live roles": 0.259, "background own + veto own": 0.1056,
+                           "DTW live + veto margin": 0.249},
+ "reasons": {
+  "c": "no trace rule beats the incumbent dead-slot rule by 0.01 (every slot +0.005, all-or-nothing -0.010, none -0.039): the dead-slot rule stays",
+  "b": "on the dead-slot store, the veto margin scaled by live roles (B2) beats the v0.8 default by +0.011 and qualifies; veto against the own service only (B1) is +0.009, under the bar",
+  "a": "background contrast against the own service (A1) -0.022, DTW on live roles (A2) -0.005, both -0.033: not adopted"
+ },
+ "caveats": {
+  "margin_vs_noise": "B2's margin (+0.011) is barely over the 0.01 bar. Replays are not bit-reproducible across processes (see run_to_run_noise); the same B2-vs-default comparison on the same store gave +0.020 in the v0.8 run. Both runs clear the bar, but the size is within noise of it",
+  "run_to_run_noise": "the same configuration on the same recording can give a different tau in another process: a last-bit float difference (memory-alignment-dependent reductions) changed one stored window of 3.5 M on Telecom, and the calibration sample, drawn by index into the pool of eligible windows, then shifts entirely. Every query decision was identical between runs; only tau moved. On Telecom this moved a variant's J by up to 0.046 (mean dev J up to 0.009)",
+  "b2_gain_is_not_telecom": "on the dead-slot store B2 leaves Telecom unchanged (+0.318) and gains on Bank +0.032, Market-1 +0.008, Market-2 +0.009, GAIA +0.007",
+  "a2_on_telecom": "DTW on live roles is the one option that helps Telecom without traces (J 0.106 -> 0.174; right-and-pass 6 -> 9 of 44, vetoed 37 -> 34, tau median -100 -> -2), but it costs Bank and Market-1",
+  "auroc": "mean open-set AUROC on the dead-slot store falls from 0.772 (v0.8 default) to 0.758 with B2"
+ },
+ "test": "the 2025 CCF AIOps Challenge data could not be obtained: www.aiops.cn returned HTTP 502/504 on every attempt from 2026-11-29 16:50 to 23:31 (no login was ever requested). Not scored; v0.9 is dev-only"
+}

@@ -203,7 +203,8 @@ def contrast(score: float, background: float, penalty: float, mode: str = "subtr
     return score - penalty * bg
 
 
-def rerank_distances(library, qz: np.ndarray, kind: str, band: int, candidates, ts_max=None, exclude=None) -> dict:
+def rerank_distances(library, qz: np.ndarray, kind: str, band: int, candidates, ts_max=None, exclude=None,
+                     roles: np.ndarray | None = None) -> dict:
     """Best-window reranker distance for each candidate incident in the library."""
     from .rerank import distances, per_incident_min
     if library is None or getattr(library, "zwin", None) is None or not len(library):
@@ -222,7 +223,10 @@ def rerank_distances(library, qz: np.ndarray, kind: str, band: int, candidates, 
         rows = rows[mask[rows]]
     if not len(rows):
         return {}
-    d = distances(kind, qz, library.zwin[rows].astype(np.float32), band)
+    W = library.zwin[rows].astype(np.float32)
+    if roles is not None:                                # v0.9 dtw_roles "live"
+        qz, W = qz[:, roles], W[..., roles]
+    d = distances(kind, qz, W, band)
     return per_incident_min(d, inc[rows])
 
 
@@ -288,7 +292,11 @@ def find_matches(store, service: str, windows: list[QueryWindow], cfg: EngineCon
     hist = {k: (s, t, p) for k, s, t, p in rank_incidents(hits, incs, cfg.incident_pad_s)}
     ranked = [r for r in merge_rankings(lib, hist) if r[0] in incidents]
     loose = unlabelled_clusters(raw_hits, incs, cfg.incident_pad_s)     # listing: plain similarity
-    bg = background_score(hits, incs, cfg.incident_pad_s)
+    bg_hits = hits
+    if getattr(cfg, "bg_scope", "all") == "own" and len(hits.score):          # v0.9
+        own = np.asarray(hits.service, dtype=object) == service
+        bg_hits = Hits(*(getattr(hits, f)[own] for f in ("service", "ts", "score", "incident", "peak", "size")))
+    bg = background_score(bg_hits, incs, cfg.incident_pad_s)
     info = {r[0]: r[1:] for r in ranked}
     raw_scores = {k: v[0] for k, v in info.items()}
     p = hybrid_params(cfg, store)
@@ -296,13 +304,18 @@ def find_matches(store, service: str, windows: list[QueryWindow], cfg: EngineCon
     qz = windows[0].z if windows else None
     from .rerank import live_roles
     live = live_roles(qz) if qz is not None else None
+    roles = None
+    if qz is not None and getattr(cfg, "dtw_roles", "all") == "live":          # v0.9
+        from .rerank import live_mask
+        m = live_mask(qz)
+        roles = np.flatnonzero(m) if 0 < m.sum() < len(m) else None
     if live is not None and getattr(cfg, "veto_live", "fixed") != "fixed":
         from dataclasses import replace as _replace
         p = _replace(p, ratio_max=veto_ratio(cfg, live))
     kind = p.rerank if p.rerank != "none" else "dtw"
     if (p.rerank != "none" or p.novelty_gamma > 0) and qz is not None:
         shortlist = sorted(raw_scores, key=lambda k: -raw_scores[k])[: p.k]
-        rr = rerank_distances(library, qz, kind, cfg.rerank_band, shortlist, ts_max, exclude)
+        rr = rerank_distances(library, qz, kind, cfg.rerank_band, shortlist, ts_max, exclude, roles)
         if np.isfinite(p.ratio_max) and p.rerank != "none":
             from .rerank import distances
             ids = map_incidents(hits, incs, cfg.incident_pad_s)
@@ -312,7 +325,10 @@ def find_matches(store, service: str, windows: list[QueryWindow], cfg: EngineCon
             if free.any():
                 W, ok = store.z_windows(np.asarray(hits.service, dtype=object)[free], np.asarray(hits.ts)[free])
                 if ok.any():
-                    rr_bg = float(distances(kind, qz, W[ok], cfg.rerank_band).min())
+                    Wb, qb = W[ok], qz
+                    if roles is not None:
+                        Wb, qb = Wb[..., roles], qz[:, roles]
+                    rr_bg = float(distances(kind, qb, Wb, cfg.rerank_band).min())
     from .rerank import decide_and_rank, novelty_term
     qnorm = float(np.linalg.norm(qz)) if qz is not None else None
     order, decision, vetoed = decide_and_rank(raw_scores, bg, set(raw_scores), p, rr, rr_bg, qnorm)

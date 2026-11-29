@@ -103,6 +103,18 @@ VARIANTS_V08 = {
     "veto margin + hysteresis": {**V07_DEFAULT, **_SCALED, **_HYST},
     "veto off below 4 + hysteresis": {**V07_DEFAULT, **_OFF, **_HYST},
 }
+V08_DEFAULT = {**V07_DEFAULT, "bg_scope": "all", "dtw_roles": "all"}
+_BGOWN, _DTWLIVE = {"bg_scope": "own"}, {"dtw_roles": "live"}
+VARIANTS_V09 = {
+    "v0.8 default": V08_DEFAULT,
+    "background own service": {**V08_DEFAULT, **_BGOWN},
+    "DTW on live roles": {**V08_DEFAULT, **_DTWLIVE},
+    "background own + DTW live": {**V08_DEFAULT, **_BGOWN, **_DTWLIVE},
+    "veto own service": {**V08_DEFAULT, **_OWN},
+    "veto margin by live roles": {**V08_DEFAULT, **_SCALED},
+    "background own + veto own": {**V08_DEFAULT, **_BGOWN, **_OWN},
+    "DTW live + veto margin": {**V08_DEFAULT, **_DTWLIVE, **_SCALED},
+}
 VARIANTS = VARIANTS_V06
 PRODUCT = "v0.5 default"
 

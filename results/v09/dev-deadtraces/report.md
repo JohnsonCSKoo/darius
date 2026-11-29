@@ -1,0 +1,128 @@
+# darius replay benchmark v0.9: dev-deadtraces
+
+Each recording is streamed through the real engine in time order: watermark ingest, daily seal and compaction, the incident library, and the self-calibrated threshold all evolve as it plays. Faults are queried 240 s after they start and labelled 600 s after they end. Repeats and look-alikes come from the run where every fault type is labelled; new failures come from runs that hold one fault type out (never labelled) plus first occurrences. Background alerts are random times (8/day) where the service's newest window has peak |z| >= 3 and no fault is within an hour. Every variant gets its own self-calibrated threshold from the same calibration sample.
+
+Latency below is measured inside the replays, with many replays running in parallel, so it is inflated; see scripts/latency_probe.py for latency measured alone.
+
+Rank-only variants share the gate and tau of their gamma = 0 source; only the confidence that orders alerts (open-set AUROC) includes the novelty term.
+
+## openrca-bank+deadtraces
+
+Baseline: shift.
+
+22.0 days, 14 services, faults: high CPU usage 33, network packet loss 32, network latency 27, high disk I/O read usage 19, high memory usage 10, JVM Out of Memory (OOM) Heap 7, high disk space usage 5, high JVM CPU load 3.
+
+Runs: 8 (holdouts: high CPU usage, high disk I/O read usage, high disk space usage, high memory usage, JVM Out of Memory (OOM) Heap, network latency, network packet loss). Full run: 42 min wall, 1.2M samples, 3.7M log lines, 136 labels; queries skipped for missing data: none. Product query latency p50 100.2 ms, p99 318.9 ms. Store at the end: 524 MiB on disk (segments + z-series), 61 B RAM per stored window, 4080 library windows (2030 B each).
+
+| Variant | Repeats | R@1 | R@3 | Repeats pass tau | Right match and pass | New failures pass | Open-set AUROC | Look-alikes pass | Background alerts pass |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| v0.8 default | 128 | 0.328 | 0.617 | 0.31 | 0.13 | 0.16 (n=180) | 0.612 | - (n=0) | 0.12 (n=49) |
+| background own service | 128 | 0.328 | 0.617 | 0.31 | 0.13 | 0.16 (n=180) | 0.589 | - (n=0) | 0.10 (n=49) |
+| DTW on live roles | 128 | 0.312 | 0.625 | 0.07 | 0.02 | 0.11 (n=180) | 0.590 | - (n=0) | 0.08 (n=49) |
+| background own + DTW live | 128 | 0.312 | 0.625 | 0.09 | 0.05 | 0.11 (n=180) | 0.568 | - (n=0) | 0.06 (n=49) |
+| veto own service | 128 | 0.328 | 0.617 | 0.06 | 0.04 | 0.16 (n=180) | 0.544 | - (n=0) | 0.04 (n=49) |
+| veto margin by live roles | 128 | 0.328 | 0.617 | 0.11 | 0.07 | 0.07 (n=180) | 0.588 | - (n=0) | 0.04 (n=49) |
+| background own + veto own | 128 | 0.328 | 0.617 | 0.02 | 0.01 | 0.11 (n=180) | 0.515 | - (n=0) | 0.04 (n=49) |
+| DTW live + veto margin | 128 | 0.312 | 0.625 | 0.02 | 0.02 | 0.11 (n=180) | 0.536 | - (n=0) | 0.06 (n=49) |
+| DTW-kNN | 128 | 0.312 | 0.312 | - | - | - (n=-) | - | - (n=-) | - (n=-) |
+
+Per fault type (v0.8 default):
+
+| Fault type | Repeats | R@1 | Pass tau |
+| --- | --- | --- | --- |
+| JVM Out of Memory (OOM) Heap | 6 | 0.333 | 0.17 |
+| high CPU usage | 32 | 0.625 | 0.56 |
+| high JVM CPU load | 2 | 0.000 | 0.00 |
+| high disk I/O read usage | 18 | 0.278 | 0.44 |
+| high disk space usage | 4 | 0.250 | 0.25 |
+| high memory usage | 9 | 0.444 | 0.33 |
+| network latency | 26 | 0.154 | 0.15 |
+| network packet loss | 31 | 0.194 | 0.16 |
+
+Week by week (v0.8 default):
+
+| Week | Repeats | Right match and pass | Background alerts pass | tau at week end | Calibration sample |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 72 | 0.17 | 0.07 | -0.793 | anomalous unlabelled windows |
+| 2 | 13 | 0.15 | 0.17 | -1.324 | anomalous unlabelled windows |
+| 3 | 24 | 0.04 | 0.07 | -100.082 | anomalous unlabelled windows |
+| 4 | 19 | 0.11 | 1.00 | -0.777 | anomalous unlabelled windows |
+
+## openrca-market-1+deadtraces
+
+Baseline: shift.
+
+2.0 days, 48 services, faults: container read I/O load 8, container memory load 7, container CPU load 7, container network packet corruption 6, node memory consumption 5, node disk read I/O consumption 5, node disk write I/O consumption 5, container network packet retransmission 5, node disk space consumption 5, container network latency 4, node CPU load 4, container process termination 4, node CPU spike 2, container packet loss 2, container write I/O load 1.
+
+Runs: 13 (holdouts: container CPU load, container memory load, container network latency, container network packet corruption, container network packet retransmission, container process termination, container read I/O load, node CPU load, node disk read I/O consumption, node disk space consumption, node disk write I/O consumption, node memory consumption). Full run: 12 min wall, 0.8M samples, 2.2M log lines, 69 labels; queries skipped for missing data: none. Product query latency p50 133.6 ms, p99 936.7 ms. Store at the end: 159 MiB on disk (segments + z-series), 61 B RAM per stored window, 2071 library windows (2030 B each).
+
+| Variant | Repeats | R@1 | R@3 | Repeats pass tau | Right match and pass | New failures pass | Open-set AUROC | Look-alikes pass | Background alerts pass |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| v0.8 default | 53 | 0.302 | 0.642 | 0.11 | 0.09 | 0.06 (n=245) | 0.719 | - (n=0) | 0.00 (n=13) |
+| background own service | 53 | 0.302 | 0.642 | 0.21 | 0.11 | 0.08 (n=245) | 0.679 | - (n=0) | 0.00 (n=13) |
+| DTW on live roles | 53 | 0.321 | 0.642 | 0.11 | 0.09 | 0.05 (n=245) | 0.727 | - (n=0) | 0.00 (n=13) |
+| background own + DTW live | 53 | 0.321 | 0.642 | 0.23 | 0.11 | 0.08 (n=245) | 0.684 | - (n=0) | 0.00 (n=13) |
+| veto own service | 53 | 0.302 | 0.642 | 0.13 | 0.11 | 0.05 (n=245) | 0.718 | - (n=0) | 0.00 (n=13) |
+| veto margin by live roles | 53 | 0.302 | 0.642 | 0.11 | 0.09 | 0.05 (n=245) | 0.723 | - (n=0) | 0.00 (n=13) |
+| background own + veto own | 53 | 0.302 | 0.642 | 0.25 | 0.15 | 0.12 (n=245) | 0.639 | - (n=0) | 0.00 (n=13) |
+| DTW live + veto margin | 53 | 0.321 | 0.642 | 0.08 | 0.06 | 0.04 (n=245) | 0.718 | - (n=0) | 0.00 (n=13) |
+| DTW-kNN | 53 | 0.302 | 0.302 | - | - | - (n=-) | - | - (n=-) | - (n=-) |
+
+Per fault type (v0.8 default):
+
+| Fault type | Repeats | R@1 | Pass tau |
+| --- | --- | --- | --- |
+| container CPU load | 6 | 0.667 | 0.00 |
+| container memory load | 6 | 0.000 | 0.17 |
+| container network latency | 2 | 0.500 | 0.00 |
+| container network packet corruption | 5 | 0.000 | 0.00 |
+| container network packet retransmission | 4 | 0.000 | 0.00 |
+| container packet loss | 1 | 0.000 | 0.00 |
+| container process termination | 3 | 0.333 | 0.00 |
+| container read I/O load | 7 | 0.571 | 0.43 |
+| node CPU load | 2 | 0.500 | 0.00 |
+| node CPU spike | 1 | 0.000 | 0.00 |
+| node disk read I/O consumption | 4 | 0.500 | 0.00 |
+| node disk space consumption | 4 | 0.750 | 0.50 |
+| node disk write I/O consumption | 4 | 0.000 | 0.00 |
+| node memory consumption | 4 | 0.000 | 0.00 |
+
+## openrca-market-2+deadtraces
+
+Baseline: shift.
+
+2.0 days, 48 services, faults: container read I/O load 9, container network packet retransmission 8, container network packet corruption 7, container memory load 6, container CPU load 6, container packet loss 6, node CPU load 5, node disk space consumption 5, node disk write I/O consumption 5, container write I/O load 4, node disk read I/O consumption 4, container network latency 4, node memory consumption 4, container process termination 3, node CPU spike 2.
+
+Runs: 14 (holdouts: container CPU load, container memory load, container network latency, container network packet corruption, container network packet retransmission, container packet loss, container read I/O load, container write I/O load, node CPU load, node disk read I/O consumption, node disk space consumption, node disk write I/O consumption, node memory consumption). Full run: 14 min wall, 0.8M samples, 2.4M log lines, 78 labels; queries skipped for missing data: none. Product query latency p50 128.5 ms, p99 607.5 ms. Store at the end: 159 MiB on disk (segments + z-series), 61 B RAM per stored window, 2342 library windows (2030 B each).
+
+| Variant | Repeats | R@1 | R@3 | Repeats pass tau | Right match and pass | New failures pass | Open-set AUROC | Look-alikes pass | Background alerts pass |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| v0.8 default | 63 | 0.381 | 0.635 | 0.14 | 0.08 | 0.03 (n=242) | 0.697 | - (n=0) | 0.00 (n=12) |
+| background own service | 63 | 0.381 | 0.635 | 0.22 | 0.11 | 0.03 (n=242) | 0.672 | - (n=0) | 0.00 (n=12) |
+| DTW on live roles | 63 | 0.381 | 0.635 | 0.16 | 0.10 | 0.03 (n=242) | 0.697 | - (n=0) | 0.00 (n=12) |
+| background own + DTW live | 63 | 0.381 | 0.635 | 0.21 | 0.08 | 0.03 (n=242) | 0.674 | - (n=0) | 0.00 (n=12) |
+| veto own service | 63 | 0.381 | 0.635 | 0.13 | 0.08 | 0.02 (n=242) | 0.655 | - (n=0) | 0.00 (n=12) |
+| veto margin by live roles | 63 | 0.381 | 0.635 | 0.13 | 0.08 | 0.02 (n=242) | 0.724 | - (n=0) | 0.00 (n=12) |
+| background own + veto own | 63 | 0.381 | 0.635 | 0.14 | 0.06 | 0.20 (n=242) | 0.559 | - (n=0) | 0.08 (n=12) |
+| DTW live + veto margin | 63 | 0.381 | 0.635 | 0.17 | 0.11 | 0.02 (n=242) | 0.733 | - (n=0) | 0.00 (n=12) |
+| DTW-kNN | 63 | 0.397 | 0.397 | - | - | - (n=-) | - | - (n=-) | - (n=-) |
+
+Per fault type (v0.8 default):
+
+| Fault type | Repeats | R@1 | Pass tau |
+| --- | --- | --- | --- |
+| container CPU load | 5 | 0.400 | 0.20 |
+| container memory load | 5 | 0.200 | 0.20 |
+| container network latency | 3 | 0.667 | 0.00 |
+| container network packet corruption | 6 | 0.000 | 0.17 |
+| container network packet retransmission | 7 | 0.571 | 0.00 |
+| container packet loss | 5 | 0.600 | 0.20 |
+| container process termination | 2 | 0.000 | 0.00 |
+| container read I/O load | 8 | 0.375 | 0.50 |
+| container write I/O load | 3 | 0.667 | 0.33 |
+| node CPU load | 4 | 0.750 | 0.00 |
+| node CPU spike | 1 | 0.000 | 0.00 |
+| node disk read I/O consumption | 3 | 0.000 | 0.00 |
+| node disk space consumption | 4 | 0.000 | 0.00 |
+| node disk write I/O consumption | 4 | 0.500 | 0.00 |
+| node memory consumption | 3 | 0.667 | 0.00 |
