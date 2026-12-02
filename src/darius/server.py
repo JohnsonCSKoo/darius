@@ -34,6 +34,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from . import __version__
 from .config import EngineConfig
 from .engine import Engine
 from .ingest import otlp, remote_write
@@ -106,7 +107,7 @@ def create_app(data_dir: str, cfg: EngineConfig | None = None, slack_webhook: st
         yield
         engine.save()
 
-    app = FastAPI(title="darius", version="0.5.0", lifespan=lifespan)
+    app = FastAPI(title="darius", version=__version__, lifespan=lifespan)
     app.state.engine = engine
     app.state.mapper = mapper
 

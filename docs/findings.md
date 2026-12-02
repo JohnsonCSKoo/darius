@@ -1,4 +1,8 @@
-# Findings (v0.2)
+# Findings
+
+The settings were worked out in numbered rounds of experiments, 2 to 9. They are not releases. The recorded results and the benchmark code call round N `v0.N` and keep it in `results/v0N/`.
+
+# Round 2
 
 What the benchmarks say, and what was decided because of them. Numbers come from [results/report.md](../results/report.md) (synthetic), [results/rcaeval-re1/rcaeval.md](../results/rcaeval-re1/rcaeval.md) and [results/rcaeval-re2/rcaeval.md](../results/rcaeval-re2/rcaeval.md) (RCAEval), and [results/rcaeval-re1/rcaeval_explore.md](../results/rcaeval-re1/rcaeval_explore.md) (diagnostics).
 
@@ -60,7 +64,7 @@ Held-out check on RE2-SS, delta weight 0.3 vs 1.0:
 - **Across systems:** RE1-SS's 10th-percentile repeat score, used as RE1-OB's threshold, lets only 2% of RE1-OB repeats pass.
 - **The demo:** a 3-service, 4-day fleet scores everything on a different scale from the 10-service dev fleet.
 
-v0.2 therefore calibrates per deployment, with no extra labels:
+Round 2 therefore calibrates per deployment, with no extra labels:
 
 1. Sample about 200 anomalous windows (peak |z| ≥ 3) outside labelled incidents.
 2. Score them like alerts.
@@ -81,7 +85,7 @@ It runs after each label and at each daily seal. On the synthetic test fleet, wi
 
 DTW also scans every incident window per query (O(library)), and cannot index months of history. The useful lesson from it is magnitude (finding 2), not warping.
 
-**Next step (v0.3):** add a magnitude-aware rerank of the top incidents, e.g. Euclidean on the z-windows of the top 20. Choose it on the synthetic dev split and check it on RCAEval.
+**Next step (round 3):** add a magnitude-aware rerank of the top incidents, e.g. Euclidean on the z-windows of the top 20. Choose it on the synthetic dev split and check it on RCAEval.
 
 ## 5. Logs pay off on real data
 
@@ -100,20 +104,20 @@ It stays in the product path (it can help against one-window coincidences), but 
 
 ## 7. Storage and latency
 
-| | v0.1 | v0.2 |
+| | round 1 | Round 2 |
 | --- | --- | --- |
 | RAM per window | 64.5 B (missed an 8 B int64 timestamp array) | 60.3 B (uint32 timestamps, no IVF order or centroids on flat segments) |
 | Query p99, 140 daily segments | 164 ms (per-segment loop) | 64 ms (FlatView, one numba scan across all flat segments) |
 | Query p99, 90 segments | 108 ms | 48 ms |
 | History-only retrieval, exact vs compressed | — | identical: R@5 0.922 both, AUROC 0.940 vs 0.942 |
 
-Throughput numbers in the v0.2 report were measured while the RCAEval benchmark ran on the same machine, so they are lower than v0.1's (176k vs 293k windows/s for featurization).
+Throughput numbers in the round 2 report were measured while the RCAEval benchmark ran on the same machine, so they are lower than round 1's (176k vs 293k windows/s for featurization).
 
 ---
 
-# v0.3: darius gates, a magnitude-aware reranker orders the shortlist
+# Round 3: darius gates, a magnitude-aware reranker orders the shortlist
 
-Numbers: [results/report.md](../results/report.md) (v0.3 section), [results/rcaeval-re1/rcaeval.md](../results/rcaeval-re1/rcaeval.md), [results/rcaeval-re2/rcaeval.md](../results/rcaeval-re2/rcaeval.md), plus the untuned exploration in `results/rcaeval-re*/rcaeval_v3_explore.md`.
+Numbers: [results/report.md](../results/report.md) (round 3 section), [results/rcaeval-re1/rcaeval.md](../results/rcaeval-re1/rcaeval.md), [results/rcaeval-re2/rcaeval.md](../results/rcaeval-re2/rcaeval.md), plus the untuned exploration in `results/rcaeval-re*/rcaeval_v3_explore.md`.
 
 ## What was built
 
@@ -130,11 +134,11 @@ Numbers: [results/report.md](../results/report.md) (v0.3 section), [results/rcae
 
 **Tuning order, synthetic dev only:**
 1. Reranker kind, K, alpha and c, by MRR.
-2. beta, by the v0.2 objective.
-3. ratio_max, by the v0.2 objective.
-4. Default variant, by the v0.2 objective.
+2. beta, by the round 2 objective.
+3. ratio_max, by the round 2 objective.
+4. Default variant, by the round 2 objective.
 
-**One rule change, disclosed:** the v0.2 objective assumes about 90% of dev repeats pass τ (τ is their p10). A veto can only remove passes, so the objective could not see B's cost. Unconstrained, dev picked ratio_max = 1.0, which keeps only 81% of dev repeats.
+**One rule change, disclosed:** the round 2 objective assumes about 90% of dev repeats pass τ (τ is their p10). A veto can only remove passes, so the objective could not see B's cost. Unconstrained, dev picked ratio_max = 1.0, which keeps only 81% of dev repeats.
 
 I added "dev repeat-pass ≥ 0.88" as an eligibility rule. The cost was visible on dev, but I only noticed it because the synthetic test showed it, so the rule was added after seeing the test numbers. With the rule, dev picks ratio_max = 1.25 and the "everything" variant.
 
@@ -144,7 +148,7 @@ R@1 / open-set AUROC / look-alikes passing τ:
 
 | Variant | Synthetic test | RE1-OB | RE1-SS | RE2-SS |
 | --- | --- | --- | --- | --- |
-| darius v0.2 | 0.944 / 0.990 / 0.043 | 0.952 / 0.710 / 0.00 | 0.672 / 0.577 / n/a | 0.567 / 0.625 / 0.00 |
+| darius round 2 | 0.944 / 0.990 / 0.043 | 0.952 / 0.710 / 0.00 | 0.672 / 0.577 / n/a | 0.567 / 0.625 / 0.00 |
 | hybrid (DTW) | 0.944 / 0.990 / 0.043 | 0.952 / 0.710 / 0.00 | 0.672 / 0.577 / n/a | 0.567 / 0.625 / 0.00 |
 | hybrid (Euclidean) | 0.944 / 0.990 / 0.043 | 0.952 / 0.710 / 0.00 | 0.672 / 0.577 / n/a | 0.567 / 0.625 / 0.00 |
 | extra A: magnitude | 0.956 / 0.989 / 0.021 | 0.960 / 0.721 / 0.00 | 0.704 / 0.582 / n/a | 0.578 / 0.634 / 0.00 |
@@ -162,20 +166,20 @@ R@1 / open-set AUROC / look-alikes passing τ:
 
 | Criterion | Met? | Evidence |
 | --- | --- | --- |
-| RE2-SS R@1 reaches DTW-kNN's 0.656 | **No** | Default 0.578 (v0.2: 0.567). Even the untuned "reranker leads" settings below reach only 0.633 |
+| RE2-SS R@1 reaches DTW-kNN's 0.656 | **No** | Default 0.578 (round 2: 0.567). Even the untuned "reranker leads" settings below reach only 0.633 |
 | Look-alikes stay near 0% on RCAEval and do not rise on synthetic test | **Yes** | 0.00 on RE1-OB and RE2-SS. Synthetic test falls from 0.043 to 0.014 |
-| Open-set AUROC does not drop versus v0.2 | **Partly** | Up on all three RCAEval systems (+0.005 to +0.014). Down on synthetic test, 0.990 → 0.982, caused by the B veto (hybrid + A alone: 0.989) |
+| Open-set AUROC does not drop versus round 2 | **Partly** | Up on all three RCAEval systems (+0.005 to +0.014). Down on synthetic test, 0.990 → 0.982, caused by the B veto (hybrid + A alone: 0.989) |
 | Query p99 under 100 ms | **Yes** | 36 ms synthetic, ≤ 17 ms RCAEval |
 
 ## What did not help
 
 1. **The reranker, as tuned, is a no-op on top-1.** With alpha = 0.75 and c = 1, a candidate the reranker ranks first scores at most 0.75/3 + 0.25/2 = 0.375. Darius's top-1 scores at least 0.375 + 0.25/(1 + its reranker rank), so it can never be displaced.
 
-   Dev chose this setting because on synthetic data the magnitude reranker adds nothing: synthetic DTW-kNN R@1 is 0.933, below darius's 0.944. The result is the same order as v0.2 on every test set.
+   Dev chose this setting because on synthetic data the magnitude reranker adds nothing: synthetic DTW-kNN R@1 is 0.933, below darius's 0.944. The result is the same order as round 2 on every test set.
 
 2. **Synthetic dev cannot see the reranker's value; real data can (exploratory, untuned).** Letting the reranker fully order darius's shortlist (alpha = 0), while keeping darius's gate:
 
-   | | v0.2 | DTW orders top 5 | DTW orders top 10 | DTW-kNN |
+   | | round 2 | DTW orders top 5 | DTW orders top 10 | DTW-kNN |
    | --- | --- | --- | --- | --- |
    | RE1-OB R@1 | 0.952 | 0.968 | 0.984 | 0.984 |
    | RE1-SS R@1 | 0.672 | 0.776 | 0.760 | 0.752 |
@@ -191,28 +195,28 @@ R@1 / open-set AUROC / look-alikes passing τ:
 
 4. **Extra A costs R@5 on RE2-SS** (0.944 → 0.922) while improving R@1 slightly everywhere.
 
-## A gap these runs exposed (it was there in v0.2 too)
+## A gap these runs exposed (it was there in round 2 too)
 
 At each RCAEval system's own τ, every darius variant lets **65–87% of never-labelled fault types through as "repeats"**, with open-set AUROC of 0.58–0.72. darius rejects normal traffic (0% look-alikes), but on real data it does not tell a *new* fault from a *known* one.
 
 On synthetic data the same number is 3–6%. The synthetic fault types are more distinct from each other than real cpu / memory / disk / delay / loss faults on one service.
 
-## Next (v0.4)
+## Next (round 4)
 
 1. **Tune on real data.** Hold one RCAEval system out as the dev split (e.g. tune on RE1-OB, score RE1-SS and RE2-SS). The synthetic dev split cannot choose reranker weights because it lacks the magnitude structure that makes the reranker useful.
 2. **Work on new-vs-known separation.** For example, require the best incident to beat the second-best fault *type* by a margin, or calibrate τ per fault type.
 
 ---
 
-# v0.4: tuned on real data, plus a novelty term
+# Round 4: tuned on real data, plus a novelty term
 
 Numbers: [results/v04/report.md](../results/v04/report.md) (raw: `results/v04/v04.json`).
 
 ## What changed
 
-- **Real dev split.** Every v0.4 parameter is chosen on **RE1-OB** (Online Boutique, leave-one-case-out). RE1-SS and RE2-SS (Sock Shop, a different application) and the synthetic test fleet are only scored.
+- **Real dev split.** Every round 4 parameter is chosen on **RE1-OB** (Online Boutique, leave-one-case-out). RE1-SS and RE2-SS (Sock Shop, a different application) and the synthetic test fleet are only scored.
 
-  Caveat: RE1-OB and RE1-SS were used for the v0.2 delta-weight diagnostics, and RE2-SS results had been looked at in v0.2 and v0.3 (never tuned on). RE2-SS remains the cleanest test.
+  Caveat: RE1-OB and RE1-SS were used for the round 2 delta-weight diagnostics, and RE2-SS results had been looked at in round 2 and round 3 (never tuned on). RE2-SS remains the cleanest test.
 
 - **Novelty term:** `decision -= gamma · d_best / ‖z_alert‖`, where `d_best` is the reranker distance to the closest shortlisted incident. It is the relative magnitude-aware mismatch, and needs no fault-type labels.
 
@@ -221,7 +225,7 @@ Numbers: [results/v04/report.md](../results/v04/report.md) (raw: `results/v04/v0
   2. Background penalty, beta, gamma and ratio_max, by the RE1-OB objective, with RE1-OB repeat-pass ≥ 0.88.
   3. The product's self-calibrated threshold must still pass ≥ 85% of repeats on the synthetic **dev** fleet (seed 7).
 
-**Why step 3 exists (added after the first v0.4 run):** the unconstrained RE1-OB pick (penalty 0, beta 0.25, gamma 4, ratio_max 1.25) looked good on RCAEval's label-based threshold. Under the product's self-calibrated threshold it passed only **46%** of synthetic test repeats.
+**Why step 3 exists (added after the first round 4 run):** the unconstrained RE1-OB pick (penalty 0, beta 0.25, gamma 4, ratio_max 1.25) looked good on RCAEval's label-based threshold. Under the product's self-calibrated threshold it passed only **46%** of synthetic test repeats.
 
 RE1-OB has almost no anomalous unlabelled windows, so it cannot exercise the product's threshold mechanism. I saw the failure on the synthetic test fleet and in the demo, then added the constraint, measured on the synthetic dev fleet only. 85 RE1-OB settings failed it before one passed.
 
@@ -237,7 +241,7 @@ RE1-OB has almost no anomalous unlabelled windows, so it cannot exercise the pro
 
 ## Results
 
-| Held out | v0.3 default | v0.4 | DTW-kNN |
+| Held out | round 3 default | Round 4 | DTW-kNN |
 | --- | --- | --- | --- |
 | RE1-SS R@1 / R@5 / cross-svc R@1 | 0.704 / 0.952 / 0.584 | **0.768** / 0.928 / **0.608** | 0.752 / 0.936 / 0.608 |
 | RE1-SS open-set AUROC / new faults pass | 0.582 / 0.87 | **0.680** / 0.85 | 0.684 / 0.59 |
@@ -280,7 +284,7 @@ RCAEval thresholds are each system's own p10 repeat score. A threshold carried o
 
 ## Bugs found and fixed while doing this
 
-- **Self-calibration ignored the v0.3/v0.4 scoring.** The engine's calibration sample had no raw z windows or sizes, so the reranker, magnitude and novelty terms silently dropped out of the threshold. In v0.3 the product calibrated on v0.2-style scores while live alerts used the full scoring. Calibration windows now carry z and size, and a test covers it.
+- **Self-calibration ignored the round 3/round 4 scoring.** The engine's calibration sample had no raw z windows or sizes, so the reranker, magnitude and novelty terms silently dropped out of the threshold. In round 3 the product calibrated on round 2-style scores while live alerts used the full scoring. Calibration windows now carry z and size, and a test covers it.
 - **Late z-score steps were lost across midnight.** When one service crossed midnight first, the seal flushed every service's z series for that day. Later steps from slower services went into a new in-memory array that hid the flushed file. Day lookups and flushes now merge memory and disk.
 - **A race between background calibration and labelling** ("dictionary changed size during iteration"). Calibration and the query path now take a snapshot of incidents and the library under the store lock.
 
@@ -291,13 +295,13 @@ RCAEval thresholds are each system's own p10 repeat score. A threshold carried o
 
 ---
 
-# v0.5: multi-week replays on real recordings (GAIA, OpenRCA)
+# Round 5: multi-week replays on real recordings (GAIA, OpenRCA)
 
 Numbers: [results/v05/report.md](../results/v05/report.md) (raw: `results/v05/replay.json`, one JSON per run in `results/v05/runs/`).
 
-**Correction (v0.6):** the GAIA column below counts 215 repeat alerts that fired inside recording gaps, with no data in the 5 minutes before the alert. Without them, GAIA R@1 is 0.965, and right-and-pass is 0.21 for the v0.4 default and 0.78 without the novelty term. See v0.6, "Bugs found and fixed". Bank and Market are unaffected.
+**Correction (round 6):** the GAIA column below counts 215 repeat alerts that fired inside recording gaps, with no data in the 5 minutes before the alert. Without them, GAIA R@1 is 0.965, and right-and-pass is 0.21 for the round 4 default and 0.78 without the novelty term. See round 6, "Bugs found and fixed". Bank and Market are unaffected.
 
-v0.4 left one question open: does the product's own threshold work on a long real recording? RCAEval clips are 70 minutes long and have no anomalous unlabelled history, so they cannot test it. v0.5 replays multi-week public recordings through the real engine. Nothing was tuned on them; the defaults are still v0.4's.
+Round 4 left one question open: does the product's own threshold work on a long real recording? RCAEval clips are 70 minutes long and have no anomalous unlabelled history, so they cannot test it. Round 5 replays multi-week public recordings through the real engine. Nothing was tuned on them; the defaults are still round 4's.
 
 ## How the replay works
 
@@ -329,18 +333,18 @@ All variants share one store per run; they differ only in scoring and in their o
 | | GAIA (62 d) | Bank (22 d) | Market-1 (2 d) | Market-2 (2 d) |
 | --- | --- | --- | --- | --- |
 | Repeats queried | 1,469 | 128 | 53 | 63 |
-| R@1: v0.4 default / v0.3 / DTW-kNN | 0.961 / 0.969 / 0.951 | 0.312 / 0.312 / 0.297 | **0.396** / 0.283 / 0.396 | **0.365** / 0.206 / 0.365 |
-| Right and pass: v0.4 default | **0.32** | 0.07 | 0.09 | 0.03 |
-| Right and pass: v0.4 without novelty | **0.79** | 0.12 | 0.25 | 0.17 |
-| Right and pass: v0.3 default | 0.79 | 0.12 | 0.23 | 0.13 |
-| New failures passing: v0.4 / without novelty | 0.17 / 0.13 | 0.13 / 0.18 | 0.02 / 0.46 | 0.03 / 0.43 |
-| Open-set AUROC: v0.4 / without novelty | 0.868 / **0.960** | 0.616 / 0.625 | 0.725 / 0.708 | 0.691 / 0.626 |
-| Look-alikes passing: v0.4 / without novelty | 0.18 / 0.32 | - | - | - |
-| Background alerts passing: v0.4 | 0.03 | 0.12 | 0.18 (n=11) | 0.00 (n=10) |
+| R@1: round 4 default / round 3 / DTW-kNN | 0.961 / 0.969 / 0.951 | 0.312 / 0.312 / 0.297 | **0.396** / 0.283 / 0.396 | **0.365** / 0.206 / 0.365 |
+| Right and pass: round 4 default | **0.32** | 0.07 | 0.09 | 0.03 |
+| Right and pass: round 4 without novelty | **0.79** | 0.12 | 0.25 | 0.17 |
+| Right and pass: round 3 default | 0.79 | 0.12 | 0.23 | 0.13 |
+| New failures passing: round 4 / without novelty | 0.17 / 0.13 | 0.13 / 0.18 | 0.02 / 0.46 | 0.03 / 0.43 |
+| Open-set AUROC: round 4 / without novelty | 0.868 / **0.960** | 0.616 / 0.625 | 0.725 / 0.708 | 0.691 / 0.626 |
+| Look-alikes passing: round 4 / without novelty | 0.18 / 0.32 | - | - | - |
+| Background alerts passing: round 4 | 0.03 | 0.12 | 0.18 (n=11) | 0.00 (n=10) |
 
 ## What these runs show
 
-1. **The v0.4 novelty term is the wrong default for the product.** Under the product's own threshold it rejects most real repeats on every recording.
+1. **The round 4 novelty term is the wrong default for the product.** Under the product's own threshold it rejects most real repeats on every recording.
    - Right-and-pass with and without it: 0.32 vs 0.79 (GAIA), 0.07 vs 0.12 (Bank), 0.09 vs 0.25 and 0.03 vs 0.17 (Market).
    - On GAIA it even lets slightly more never-seen faults through (0.17 vs 0.13), and open-set AUROC falls from 0.960 to 0.868. On Bank, AUROC is 0.616 with it and 0.625 without.
    - It helps open-set AUROC only on Market (+0.02, +0.07). There it does so by rejecting nearly everything, new and known alike (2–3% of new failures and 3–9% of repeats pass).
@@ -351,7 +355,7 @@ All variants share one store per run; they differ only in scoring and in their o
    - GAIA: R@1 stays at 0.96 from week 1 to week 9, with a library of 1,481 incidents (47,697 windows).
    - Bank and Market: the right fault type ranks first only 21–40% of the time, against 8 and 15 types. DTW-kNN does no better.
    - These are host-level and container metrics without latency; network faults in particular barely move them. Per-type R@1 on Bank ranges from 0.50 (high CPU) to 0 (JVM OOM, disk space).
-   - v0.4's DTW reranker clearly beats v0.3 on Market (0.40 vs 0.28, 0.37 vs 0.21), consistent with v0.4's RCAEval result.
+   - Round 4's DTW reranker clearly beats round 3 on Market (0.40 vs 0.28, 0.37 vs 0.21), consistent with round 4's RCAEval result.
 
 3. **On real long recordings, background contrast and the ratio veto stop separating repeats from history.** On GAIA, right-and-pass falls from 0.37 in week 1 to 0.01 in week 2, then partly recovers (0.15–0.57).
    - A trace of the first 8 days shows why. Repeats match their incident at 0.90–0.99, but the best unlabelled history window matches nearly as well (0.85–0.99), so the contrast is close to 0.
@@ -401,7 +405,7 @@ Latency recorded inside the replays (p50 180–300 ms) is inflated by 14 paralle
 
 The first four affect every deployment, not only these benchmarks.
 
-- **Self-calibration used the wrong score.** τ was the 95th percentile of the top match's contrast score, but the gate compares τ with the *decision* (contrast, minus the novelty term, with veto). The product was stricter than every benchmark measured. The v0.4 demo miss (INC-008 ranked first but "no confident match") was this bug: with the fix, the demo matches INC-008 at 0.49. Calibration now scores samples exactly like live alerts, and a test checks τ against a quantile of decisions.
+- **Self-calibration used the wrong score.** τ was the 95th percentile of the top match's contrast score, but the gate compares τ with the *decision* (contrast, minus the novelty term, with veto). The product was stricter than every benchmark measured. The round 4 demo miss (INC-008 ranked first but "no confident match") was this bug: with the fix, the demo matches INC-008 at 0.49. Calibration now scores samples exactly like live alerts, and a test checks τ against a quantile of decisions.
 - **Missing samples became zeros in the seasonal baseline.** An hour with a scrape gap produced a baseline near 0, so real values after it z-scored at the clip. Baseline statistics now ignore missing samples. A role needs data in half an hour's steps, and otherwise falls back to the next seasonal tier. Covered by a test.
 - **Live queries were 10–100× slower than the benchmarks measured.**
   - Every lookup of a stored z window reopened a file.
@@ -413,7 +417,7 @@ The first four affect every deployment, not only these benchmarks.
 - **Labelling rewrote the whole hot tier to disk.** That's up to a day of windows per label. A label now persists only the incidents and the library.
 - **Benchmark harness:** queries during recording gaps, and a fault type name containing "/", are now handled.
 
-The v0.2–v0.4 RCAEval and synthetic tables were produced before the missing-sample fix and were not regenerated. Synthetic data has no missing samples, so it is unaffected. RCAEval series with gaps may shift slightly.
+The round 2–round 4 RCAEval and synthetic tables were produced before the missing-sample fix and were not regenerated. Synthetic data has no missing samples, so it is unaffected. RCAEval series with gaps may shift slightly.
 
 ## Next
 
@@ -425,18 +429,18 @@ The v0.2–v0.4 RCAEval and synthetic tables were produced before the missing-sa
 
 ---
 
-# v0.6: the v0.5 next steps, chosen on a dev split of the replays
+# Round 6: the round 5 next steps, chosen on a dev split of the replays
 
-Numbers: [dev, v0.5 baseline](../results/v06/dev-v05/report.md), [dev, level-corrected baseline](../results/v06/dev-shift/report.md), [test, v0.5 baseline](../results/v06/test-v05/report.md), [test, level-corrected baseline](../results/v06/test-shift/report.md). Raw: `replay.json` and `runs/` in each folder.
+Numbers: [dev, round 5 baseline](../results/v06/dev-v05/report.md), [dev, level-corrected baseline](../results/v06/dev-shift/report.md), [test, round 5 baseline](../results/v06/test-v05/report.md), [test, level-corrected baseline](../results/v06/test-shift/report.md). Raw: `replay.json` and `runs/` in each folder.
 
-v0.5 ran every replay as test data and changed nothing. v0.6 acts on its next steps, so it needs replays to choose on. They are split first, and every setting is chosen on dev only.
+Round 5 ran every replay as test data and changed nothing. Round 6 acts on its next steps, so it needs replays to choose on. They are split first, and every setting is chosen on dev only.
 
 | Split | Recordings | Repeats |
 | --- | --- | --- |
 | dev | GAIA weeks 1–4 (July, replayed for 28 days), OpenRCA Market cloudbed-1 | 584 + 53 |
 | test | GAIA weeks 5–9 (August, from a full 62-day replay, queries from day 28 on), OpenRCA Bank, OpenRCA Market cloudbed-2 | 670 + 128 + 63 |
 
-- The selection rule was written down before any v0.6 replay finished: [results/v06/dev_protocol.md](../results/v06/dev_protocol.md).
+- The selection rule was written down before any round 6 replay finished: [results/v06/dev_protocol.md](../results/v06/dev_protocol.md).
 - The choice was recorded in [results/v06/dev_choice.json](../results/v06/dev_choice.json) before any test replay was started.
 - Test was scored once, with the chosen setting and the two settings it replaces, under both baselines.
 
@@ -444,8 +448,8 @@ v0.5 ran every replay as test data and changed nothing. v0.6 acts on its next st
 
 ## What changed
 
-1. **The novelty term is out of the gate** (`novelty_gamma = 0`). The alternative, keeping it only to order alerts (`novelty_mode = "rank"`), gives the same gate and τ, so J cannot separate them. Dev open-set AUROC was 0.844 off vs 0.842 rank-only (0.841 vs 0.840 on the v0.5 baseline), so the term is off. Every query result still reports `novelty`, and `novelty_mode = "rank"` remains available.
-2. **The magnitude term now applies to history hits** (`history_magnitude = "size"`). Each stored window now keeps its pre-normalisation size as fp16 (2 B per window, on disk, memory-mapped; RAM per window unchanged at 60 B). History hits are discounted by exp(−β |log(size_alert / size_hit)|), as library hits already were. Windows stored before v0.6 fall back to the peak |z| ratio.
+1. **The novelty term is out of the gate** (`novelty_gamma = 0`). The alternative, keeping it only to order alerts (`novelty_mode = "rank"`), gives the same gate and τ, so J cannot separate them. Dev open-set AUROC was 0.844 off vs 0.842 rank-only (0.841 vs 0.840 on the round 5 baseline), so the term is off. Every query result still reports `novelty`, and `novelty_mode = "rank"` remains available.
+2. **The magnitude term now applies to history hits** (`history_magnitude = "size"`). Each stored window now keeps its pre-normalisation size as fp16 (2 B per window, on disk, memory-mapped; RAM per window unchanged at 60 B). History hits are discounted by exp(−β |log(size_alert / size_hit)|), as library hits already were. Windows stored before round 6 fall back to the peak |z| ratio.
    - This also fixes a bypass. A labelled incident's windows live both in the library and in the history segments. Only library hits had the magnitude term, and the two rankings are merged by taking the maximum, so the history copy carried the unadjusted score and the magnitude term mostly did nothing.
 3. **Baseline level correction** (`baseline = "shift"`). When each of the last 3 complete hours sat more than 3 seasonal scales from its own seasonal baseline on the same side, that role's median becomes the median of those 3 hours. Deviations are always measured against the uncorrected seasonal baseline, so the correction lasts as long as the shift does and stops once the seasonal baseline catches up. A short fault is not absorbed (it needs 3 shifted hours), and the shift itself still shows for those 3 hours. Both constants were fixed before the first measurement and were not tuned.
 
@@ -453,11 +457,11 @@ v0.5 ran every replay as test data and changed nothing. v0.6 acts on its next st
 
 | Dev recording, baseline | Normal steps with any \|z\| ≥ 3 | At the clip | Alert windows reaching \|z\| ≥ 3 | AUROC alert vs normal window, by size / by peak |
 | --- | --- | --- | --- | --- |
-| GAIA weeks 1–4, v0.5 | 0.544 | 0.176 | 0.99 | 0.814 / 0.851 |
+| GAIA weeks 1–4, round 5 | 0.544 | 0.176 | 0.99 | 0.814 / 0.851 |
 | GAIA weeks 1–4, between-hour spread | 0.398 | 0.138 | 0.95 | 0.806 / 0.836 |
 | GAIA weeks 1–4, level correction | **0.250** | **0.049** | 0.98 | **0.926 / 0.931** |
 | GAIA weeks 1–4, both | 0.175 | 0.037 | 0.94 | 0.904 / 0.905 |
-| Market-1, v0.5 | 0.548 | 0.197 | 0.97 | 0.819 / 0.808 |
+| Market-1, round 5 | 0.548 | 0.197 | 0.97 | 0.819 / 0.808 |
 | Market-1, between-hour spread | 0.519 | 0.191 | 0.96 | 0.820 / 0.808 |
 | Market-1, level correction | 0.425 | 0.164 | 0.97 | 0.839 / 0.824 |
 | Market-1, both | 0.396 | 0.158 | 0.96 | **0.846** / 0.826 |
@@ -466,7 +470,7 @@ Counting the spread between comparison hours does quiet normal steps, but it cos
 
 The same probe on the test split was run after the choice, for the record ([zscale_test.json](../results/v06/zscale_test.json)):
 
-| Test recording | Normal steps with any \|z\| ≥ 3: v0.5 / level correction | Alert windows reaching \|z\| ≥ 3 | AUROC by size: v0.5 / between / level / both |
+| Test recording | Normal steps with any \|z\| ≥ 3: round 5 / level correction | Alert windows reaching \|z\| ≥ 3 | AUROC by size: round 5 / between / level / both |
 | --- | --- | --- | --- |
 | GAIA weeks 5–9 | 0.434 / **0.114** | 0.98 / 0.97 | 0.762 / 0.804 / 0.947 / **0.952** |
 | Bank | 0.685 / 0.499 | 0.94 / **0.88** | 0.668 / 0.670 / 0.685 / 0.686 |
@@ -480,9 +484,9 @@ Level correction holds up on test. Two differences from dev:
 
 Each cell is the mean J over GAIA-dev and Market-1.
 
-| Scoring | v0.5 baseline | Level-corrected baseline |
+| Scoring | Round 5 baseline | Level-corrected baseline |
 | --- | --- | --- |
-| v0.5 default (novelty in the gate) | 0.068 | 0.219 |
+| round 5 default (novelty in the gate) | 0.068 | 0.219 |
 | novelty off | 0.228 | 0.320 |
 | novelty off + history magnitude (size) | 0.227 | **0.332** |
 | novelty off + history magnitude (peak) | 0.221 | 0.320 |
@@ -493,13 +497,13 @@ The choice was novelty off, history magnitude by size, and level correction. The
 
 Mean J over GAIA-test, Bank and Market-2:
 
-| Scoring | v0.5 baseline | Level-corrected baseline |
+| Scoring | Round 5 baseline | Level-corrected baseline |
 | --- | --- | --- |
-| v0.5 default | 0.079 (the v0.5 product) | 0.235 |
+| round 5 default | 0.079 (the round 5 product) | 0.235 |
 | novelty off | 0.177 | 0.224 |
-| **v0.6 default** (novelty off + history magnitude) | 0.200 | **0.238** |
+| **round 6 default** (novelty off + history magnitude) | 0.200 | **0.238** |
 
-Per recording, v0.5 product vs v0.6 default:
+Per recording, round 5 product vs round 6 default:
 
 | | GAIA weeks 5–9 | Bank | Market-2 |
 | --- | --- | --- | --- |
@@ -512,17 +516,17 @@ Per recording, v0.5 product vs v0.6 default:
 | Look-alikes passing τ | 0.00 → 0.17 (2 of 12) | - | - |
 | Background anomaly alerts passing τ | 0.04 → 0.06 | 0.12 → 0.10 | 0.00 → 0.00 (n = 8–10) |
 
-On GAIA, 93% of repeats in weeks 5–9 now come back with the right incident type and pass the product's own threshold, against 32% for v0.5. Week by week it stays between 0.90 and 0.95.
+On GAIA, 93% of repeats in weeks 5–9 now come back with the right incident type and pass the product's own threshold, against 32% for round 5. Week by week it stays between 0.90 and 0.95.
 
 ## Where test agrees with dev, and where it does not
 
-1. **Level correction: agrees.** With v0.6 scoring, test J goes from 0.200 to 0.238. R@1 rises on every test recording (GAIA 0.981 → 0.982, Bank 0.305 → 0.312, Market-2 0.365 → 0.381), as it did on dev (GAIA 0.947 → 0.957, Market-1 0.396 → 0.472).
+1. **Level correction: agrees.** With round 6 scoring, test J goes from 0.200 to 0.238. R@1 rises on every test recording (GAIA 0.981 → 0.982, Bank 0.305 → 0.312, Market-2 0.365 → 0.381), as it did on dev (GAIA 0.947 → 0.957, Market-1 0.396 → 0.472).
 2. **History magnitude: agrees, and the gain is a little larger on test.** J +0.014 with level correction and +0.023 without (dev: +0.012 and −0.001).
 3. **Taking novelty out of the gate: it helps one system and hurts another, on both splits; on test, with the new baseline, the two cancel.**
    - GAIA: right-and-pass rises from 0.76 to 0.92 and new failures passing falls from 0.03 to 0.01. J +0.18.
    - Market-2: right-and-pass rises from 0.05 to 0.22, but new failures passing jumps from 0.04 to 0.43. J −0.22.
    - Bank: no change in J (−0.03 both).
-   - Mean test J with level correction: 0.235 with the term in the gate, 0.224 without it. Dev said +0.10 for taking it out. On the v0.5 baseline, test still shows a gain (+0.10).
+   - Mean test J with level correction: 0.235 with the term in the gate, 0.224 without it. Dev said +0.10 for taking it out. On the round 5 baseline, test still shows a gain (+0.10).
    - The term worked on Market by rejecting almost everything: with it, 17% of repeats pass (5% with the right type), and 4% of new failures.
 4. **Rank-only vs off: test disagrees with dev.** Dev preferred off by 0.002 AUROC. On test, ranking-only has higher mean AUROC (0.764 vs 0.745 with level correction). That comes entirely from Market-2 (0.701 vs 0.625); on GAIA (0.983 vs 0.995) and Bank (0.608 vs 0.616) off is ahead. The dev rule chose off, and that stays the default; `novelty_mode = "rank"` is the setting to try on a system shaped like Market.
 
@@ -532,7 +536,7 @@ On GAIA, 93% of repeats in weeks 5–9 now come back with the right incident typ
 - **Peak |z| as the size of a history window.** Dev J 0.320, the same as no history magnitude at all and below stored size (0.332). The fp16 size column is worth its 2 B.
 - **Novelty for ranking only.** No dev AUROC gain (−0.001 to −0.002). See point 4 above for test.
 - **History magnitude makes background alerts pass a little more often.** It lowers the normal-history score for every alert, not just repeats. On Market-1 dev, background anomaly alerts passing rose from 0.22 to 0.33 (n = 9). On test it is mixed (GAIA 0.07 → 0.06, Bank 0.08 → 0.10). On GAIA, look-alikes passing went from 1 of 12 to 2 of 12.
-- **Nothing here improves ranking on host-level metrics.** R@1 on Bank and Market stays at 0.31–0.47, and on Market, 43–46% of never-labelled failure types still pass τ with the novelty term out of the gate. J on Market is negative under every v0.6 setting. New vs known on systems without latency signals remains the main open problem.
+- **Nothing here improves ranking on host-level metrics.** R@1 on Bank and Market stays at 0.31–0.47, and on Market, 43–46% of never-labelled failure types still pass τ with the novelty term out of the gate. J on Market is negative under every round 6 setting. New vs known on systems without latency signals remains the main open problem.
 
 ## Query latency, measured alone
 
@@ -540,10 +544,10 @@ Measured with `scripts/latency_probe.py` after the replays, with nothing else ru
 
 | | GAIA (62 days) | Bank (22 days) |
 | --- | --- | --- |
-| Stored history windows | 1.11 M (v0.5: 1.29 M) | 0.60 M (v0.5: 0.63 M) |
-| v0.5 scoring, p50 / p99 | 135 / 152 ms | 36 / 51 ms |
-| v0.6 default, p50 / p99 | 135 / 153 ms | 35 / 50 ms |
-| v0.5 release (v0.5 store), p50 / p99 | 139 / 165 ms | 32 / 50 ms |
+| Stored history windows | 1.11 M (round 5: 1.29 M) | 0.60 M (round 5: 0.63 M) |
+| round 5 scoring, p50 / p99 | 135 / 152 ms | 36 / 51 ms |
+| round 6 default, p50 / p99 | 135 / 153 ms | 35 / 50 ms |
+| round 5 release (round 5 store), p50 / p99 | 139 / 165 ms | 32 / 50 ms |
 
 - History magnitude costs nothing measurable: the stored sizes are read only for the 200 hits.
 - The store is 14% smaller on GAIA. Weekly thinning keeps every window with peak |z| ≥ 3; with level correction, fewer normal windows reach that, so more of them are thinned.
@@ -552,35 +556,35 @@ Measured with `scripts/latency_probe.py` after the replays, with nothing else ru
 ## Bugs found and fixed
 
 - **The magnitude term was bypassed for history hits** (see "What changed", item 2).
-- **The published v0.5 GAIA table counted 215 alerts that fired inside recording gaps.** In each case, no data at all reached the service in the 5 minutes before the alert. The replay code in the v0.5 commit skips such alerts (it needs a window that closed within 2 minutes and has data), but the published v0.5 runs were produced by an earlier revision that did not. The same code on the same cache (the v0.6 runs with v0.5 baseline and scoring) skips 223 repeat queries on GAIA, against 8 in the published runs.
-  - Most of those alerts scored exactly 0, and a decision of 0 clears a slightly negative τ. So with the v0.4 novelty term, which pushes real repeats below τ, they inflated right-and-pass.
-  - Corrected v0.5 GAIA numbers: R@1 0.961 → 0.965; right-and-pass for the v0.4 default 0.32 → **0.21**; without the novelty term 0.79 → 0.78. The v0.5 conclusion stands and is stronger.
-  - Bank and Market have no such gaps and are unaffected. All v0.6 numbers exclude these alerts, for every variant.
+- **The published round 5 GAIA table counted 215 alerts that fired inside recording gaps.** In each case, no data at all reached the service in the 5 minutes before the alert. The replay code in the round 5 commit skips such alerts (it needs a window that closed within 2 minutes and has data), but the published round 5 runs were produced by an earlier revision that did not. The same code on the same cache (the round 6 runs with round 5 baseline and scoring) skips 223 repeat queries on GAIA, against 8 in the published runs.
+  - Most of those alerts scored exactly 0, and a decision of 0 clears a slightly negative τ. So with the round 4 novelty term, which pushes real repeats below τ, they inflated right-and-pass.
+  - Corrected round 5 GAIA numbers: R@1 0.961 → 0.965; right-and-pass for the round 4 default 0.32 → **0.21**; without the novelty term 0.79 → 0.78. The round 5 conclusion stands and is stronger.
+  - Bank and Market have no such gaps and are unaffected. All round 6 numbers exclude these alerts, for every variant.
 
 ## Next
 
 1. **New vs known on Market-like systems.** Never-labelled failures pass at 43–46% on Market. The novelty term held them to 2–6% only by rejecting almost every repeat too. A per-deployment choice between `novelty_mode` gate and rank, made by self-calibration rather than by hand, is the next experiment; the replay can measure it on dev first.
 2. **Latency.** The history scan is still linear in windows. IVF on merged weeks, or more scan threads.
-3. **Exclude gap-edge windows** from history search and calibration (v0.5 item 4, not done).
-4. **A held-out real system for ranking.** R@1 on host-level metrics has not moved since v0.4.
+3. **Exclude gap-edge windows** from history search and calibration (round 5 item 4, not done).
+4. **A held-out real system for ranking.** R@1 on host-level metrics has not moved since round 4.
 
-# v0.7: self-calibrated strictness, trace roles, a held-out system, faster queries
+# Round 7: self-calibrated strictness, trace roles, a held-out system, faster queries
 
 Numbers: [dev scores](../results/v07/dev_scores.txt), [test scores](../results/v07/test_scores.txt), reports in [dev-base](../results/v07/dev-base/report.md), [dev-traces](../results/v07/dev-traces/report.md) and [test](../results/v07/test/report.md). Raw: `replay.json` and `runs/` in each folder.
 
-v0.7 acts on the v0.6 next steps. Every v0.6 recording is now dev, and a system darius had never seen is the test set.
+Round 7 acts on the round 6 next steps. Every round 6 recording is now dev, and a system darius had never seen is the test set.
 
 | Split | Recordings | Repeats |
 | --- | --- | --- |
 | dev | GAIA (all 9 weeks, one 62-day replay), OpenRCA Bank, Market cloudbed-1, Market cloudbed-2 | 1254 + 128 + 53 + 63 |
 | test | OpenRCA Telecom (55 components, 3.8 days of data over 51 calendar days, 5 fault types) | 44 |
 
-- The selection rule was written before any v0.7 replay finished: [results/v07/dev_protocol.md](../results/v07/dev_protocol.md). Dev margins under 0.01 are ties, and on a tie the option with fewer changes wins.
+- The selection rule was written before any round 7 replay finished: [results/v07/dev_protocol.md](../results/v07/dev_protocol.md). Dev margins under 0.01 are ties, and on a tie the option with fewer changes wins.
 - The choice was recorded in [results/v07/dev_choice.json](../results/v07/dev_choice.json) before Telecom was replayed. Until then only its structure had been looked at ([telecom_structure.md](../results/v07/telecom_structure.md)).
 - Telecom was replayed once, with every variant, with and without trace roles.
 - **Telecom is small.** One repeat moves J by about 0.02. Its result is read as a direction: it agrees with dev if the sign is the same, and disagrees if the sign is opposite by more than one repeat's worth.
 
-Selection score: J as in v0.6, the mean over the four dev recordings.
+Selection score: J as in round 6, the mean over the four dev recordings.
 
 ## What changed
 
@@ -588,7 +592,7 @@ Selection score: J as in v0.6, the mean over the four dev recordings.
    - At each calibration it measures leave-one-out R@1 over its own incident library (`engine.library_recall`).
      - It takes up to the 60 most recent incidents that share their type with another incident.
      - Each one is queried with its own library window, at the point where its alert would fire, with its own incident and its service's ±6 h excluded.
-   - Below 0.7, or with fewer than 5 such incidents, the novelty term goes in the gate (v0.5 behaviour). At or above 0.7, it only orders alerts (v0.6 behaviour).
+   - Below 0.7, or with fewer than 5 such incidents, the novelty term goes in the gate (round 5 behaviour). At or above 0.7, it only orders alerts (round 6 behaviour).
    - The 0.7 cut, the 60 incidents and γ = 2.0 were fixed before the replays and not tuned.
 2. **Queries are about twice as fast, with the same results** (see "Query latency").
 
@@ -600,13 +604,13 @@ Mean J over GAIA, Bank, Market-1 and Market-2:
 
 | Variant | Base recordings | With trace roles (Bank, Market) |
 | --- | --- | --- |
-| v0.6 default | 0.129 | 0.097 |
-| novelty in the gate (v0.5 behaviour) | 0.167 | 0.169 |
+| round 6 default | 0.129 | 0.097 |
+| novelty in the gate (round 5 behaviour) | 0.167 | 0.169 |
 | **auto strictness** | **0.235** | 0.237 |
 | gap edges out | 0.129 | 0.096 |
 | auto strictness + gap edges out | 0.235 | 0.237 |
 
-Per recording, v0.6 default → auto strictness (base recordings):
+Per recording, round 6 default → auto strictness (base recordings):
 
 | | GAIA | Bank | Market-1 | Market-2 |
 | --- | --- | --- | --- | --- |
@@ -617,10 +621,10 @@ Per recording, v0.6 default → auto strictness (base recordings):
 | J | +0.870 → +0.862 | −0.026 → −0.035 | −0.140 → **+0.090** | −0.188 → **+0.022** |
 | Open-set AUROC | 0.986 → 0.989 | 0.624 → 0.611 | 0.714 → 0.715 | 0.636 → 0.705 |
 
-- **Auto strictness picks the setting each system needed in v0.6.** On GAIA the library tells its incidents apart (LOO R@1 0.83–1.0 once it can be measured), so the novelty term stays out of the gate. GAIA loses 0.008 J, all of it in week 1, while the library is still too small to measure and the gate is strict (right-and-pass 0.729 → 0.677). Weeks 2–9 are identical. On Bank and Market (LOO R@1 0.22–0.48) the term goes back in the gate.
+- **Auto strictness picks the setting each system needed in round 6.** On GAIA the library tells its incidents apart (LOO R@1 0.83–1.0 once it can be measured), so the novelty term stays out of the gate. GAIA loses 0.008 J, all of it in week 1, while the library is still too small to measure and the gate is strict (right-and-pass 0.729 → 0.677). Weeks 2–9 are identical. On Bank and Market (LOO R@1 0.22–0.48) the term goes back in the gate.
 - **The engine's own estimate tracks the replay's R@1.** Bank 0.22–0.40 against 0.31, Market 0.33–0.45 against 0.38–0.47, GAIA 0.83–1.0 against 0.97. It is measured without any labels beyond the ones the operator gave.
 - **On Market the gain comes from strictness, not better matching.** Never-seen failures passing fall from 43–46% to 4–6%, but repeats passing with the right type fall too, to 6–15%. Darius on Market now mostly says "looks new". That is the honest answer when its library cannot tell its incidents apart, but it is not useful matching.
-- On Bank, auto strictness is slightly worse (J −0.009), as the novelty term was in v0.6.
+- On Bank, auto strictness is slightly worse (J −0.009), as the novelty term was in round 6.
 
 ## (b) Trace-derived latency and error roles
 
@@ -643,10 +647,10 @@ The stated aim was R@1 on Bank and Market. It fell on two of three. Span latency
 ## (c) Bank faults absorbed by level correction
 
 Checked first, before any replay, as the plan asked ([scripts/v07_fault_length.py](../scripts/v07_fault_length.py), [fault_length.json](../results/v07/fault_length.json)).
-- 8 Bank faults reach |z| ≥ 3 under the v0.5 baseline but not with level correction. All 8 are network faults.
-- In every case, the v0.5 |z| ≥ 3 came from memory or disk-fill levels that had already sat at |z| ≥ 3 for over 94% of the hour before the fault. The correction on those roles had been active for 47–96 h before the fault.
+- 8 Bank faults reach |z| ≥ 3 under the round 5 baseline but not with level correction. All 8 are network faults.
+- In every case, the round 5 |z| ≥ 3 came from memory or disk-fill levels that had already sat at |z| ≥ 3 for over 94% of the hour before the fault. The correction on those roles had been active for 47–96 h before the fault.
 - The fault itself does not show in the mapped metrics. A longer `SHIFT_HOURS` would change none of the 8, so it was not replayed. `SHIFT_HOURS` stays 3.
-- Fault durations can't be measured from these metrics: 60 of 128 faulted components were already at |z| ≥ 3 in the hour before. The 0.94 → 0.88 drop in v0.6 was the correction removing a stale level, not a fault.
+- Fault durations can't be measured from these metrics: 60 of 128 faulted components were already at |z| ≥ 3 in the hour before. The 0.94 → 0.88 drop in round 6 was the correction removing a stale level, not a fault.
 
 ## (d) Gap-edge windows
 
@@ -660,7 +664,7 @@ The marking stays (it costs a set of timestamps), and the default stays "keep".
 
 **Without trace roles,** every variant gives the same J: +0.106.
 
-| Telecom, base recording | v0.6 default | novelty in gate | auto strictness | gap edges out |
+| Telecom, base recording | Round 6 default | novelty in gate | auto strictness | gap edges out |
 | --- | --- | --- | --- | --- |
 | R@1 | 0.773 | 0.773 | 0.773 | 0.773 |
 | Right match and passes τ | 0.136 | 0.136 | 0.136 | 0.136 |
@@ -671,7 +675,7 @@ The marking stays (it costs a set of timestamps), and the default stays "keep".
 
 - **Ranking is good on Telecom.** 77% of repeats rank the right type first, well above Bank and Market (31–47%).
 - **The ratio veto rejects almost every repeat.** 37 of 44 repeats are vetoed as "closer to unlabelled normal history than to the best incident", 28 of them with the right top match. The calibration sample is vetoed in the same way, which is why τ sits near −100 (the veto offset) for most of the replay.
-  - The veto has been in the default since v0.4, and none of the v0.7 experiments touch it. That is why every variant ties.
+  - The veto has been in the default since round 4, and none of the round 7 experiments touch it. That is why every variant ties.
   - It is worst on CPU faults: 16 of 17 are ranked right, and 16 of 17 are vetoed. Telecom's docker containers carry only two live roles (CPU and memory); the other six slots are constant. A CPU fault on one container is about as close to a normal CPU bump on another container as to the earlier CPU faults. In 33 of the 37 vetoes, the nearest unlabelled window is not near any fault, and it is usually on a different container.
 - **The engine's own LOO estimate sits on the cut** (0.56–0.74 over the last 9 calibrations). Auto strictness switches between gate and rank from one day to the next. That changes nothing at the gate (the veto decides first), but it makes the confidence ordering inconsistent across days, and open-set AUROC drops from 0.834 to 0.730.
 
@@ -685,7 +689,7 @@ Every variant again gives the same J, +0.318, against +0.106 without trace roles
 | Right match and passes τ | 0.136 | **0.364** |
 | New failures passing τ | 0.030 | 0.045 |
 | J | +0.106 | **+0.318** |
-| Open-set AUROC (v0.6 default) | 0.730 (0.834) | 0.842 (0.852) |
+| Open-set AUROC (round 6 default) | 0.730 (0.834) | 0.842 (0.852) |
 | Repeats vetoed | 37 of 44 | 26 of 44 |
 
 All of the gain is on CPU faults in the docker containers, the only components the trace rule touches on Telecom:
@@ -702,16 +706,16 @@ On Telecom the containers had six constant slots, so trace latency filled roles 
    - On dev the gain was +0.002, a tie, so trace roles were not adopted. On Telecom it is +0.212, about nine repeats' worth.
    - The protocol's rule (opposite sign) does not call this a disagreement, but it should be read as one. On dev, the gain would have had to clear 0.01 to be adopted, and on Telecom the choice it made cost 0.21 J.
    - The two splits differ in what the slots held. On Bank and Market, trace latency replaced live proxy metrics, and R@1 fell on two of three. On Telecom's containers it filled six dead slots, and the veto stopped rejecting most CPU repeats.
-   - The lesson is about the mapping, not the engine: **use span latency where a component has no live latency signal, and keep live proxies where it has them.** That rule was not tested on dev, so it is a hypothesis for v0.8, not a result.
+   - The lesson is about the mapping, not the engine: **use span latency where a component has no live latency signal, and keep live proxies where it has them.** That rule was not tested on dev, so it is a hypothesis for round 8, not a result.
 2. **Auto strictness: neither confirmed nor refuted.** Every variant gives the same J on Telecom, because the ratio veto decides before the novelty term does. Open-set AUROC, which does not select, is lower with auto strictness (0.730 vs 0.834 without traces, 0.842 vs 0.852 with them). The mode flipped from day to day because the library's R@1 sat on the cut.
 3. **Gap edges out: agrees** (no effect on dev, none on test).
-4. **The v0.6 → v0.7 default on an unseen system: no change in J** (+0.106 both). The gain on dev came from Market-like systems, and Telecom does not behave like Market: it ranks well (R@1 0.77) but vetoes.
+4. **The round 6 → round 7 default on an unseen system: no change in J** (+0.106 both). The gain on dev came from Market-like systems, and Telecom does not behave like Market: it ranks well (R@1 0.77) but vetoes.
 
 ## Query latency, measured alone
 
-Measured with [scripts/v07_latency.py](../scripts/v07_latency.py) on an idle machine ([latency.json](../results/v07/latency.json)). The setup: GAIA, 62 days, 1.11 M history windows, 41,951 library windows and 1,481 incidents, with v0.7 defaults.
+Measured with [scripts/v07_latency.py](../scripts/v07_latency.py) on an idle machine ([latency.json](../results/v07/latency.json)). The setup: GAIA, 62 days, 1.11 M history windows, 41,951 library windows and 1,481 incidents, with round 7 defaults.
 
-A profile of the v0.6 code put 66 of 136 ms in scoring the incident library and 45 ms in the flat history view. The RaBitQ scan itself took only about 8 ms. So neither of the two planned changes could help much:
+A profile of the round 6 code put 66 of 136 ms in scoring the incident library and 45 ms in the flat history view. The RaBitQ scan itself took only about 8 ms. So neither of the two planned changes could help much:
 - **More scan threads:** 1–16 threads gave p99 140–166 ms, with no gain past 2.
 - **IVF over merged weekly segments:** it would only shorten the 8 ms scan.
 
@@ -722,11 +726,11 @@ Three changes remove work without changing the maths instead:
 
 | GAIA, 62 days | p50 | p99 |
 | --- | --- | --- |
-| v0.6 code, 4 scan threads | 136 ms | 152 ms |
-| v0.7 code, 4 scan threads | **69 ms** | **79 ms** |
-| v0.7 code, 1 / 2 / 8 threads | 85 / 75 / 79 ms | 93 / 80 / 87 ms |
+| round 6 code, 4 scan threads | 136 ms | 152 ms |
+| round 7 code, 4 scan threads | **69 ms** | **79 ms** |
+| round 7 code, 1 / 2 / 8 threads | 85 / 75 / 79 ms | 93 / 80 / 87 ms |
 
-- Every probe query returned the same full result as the v0.6 code.
+- Every probe query returned the same full result as the round 6 code.
 - The library score is the same arithmetic per row, but BLAS can round one row's dot product differently depending on its position in the matrix (at most 1 float32 ulp). The old path already varied in the same way with which rows a query gathered.
 - p99 is now under the 100 ms target. `DARIUS_SCAN_THREADS` stays 4.
 
@@ -745,23 +749,23 @@ Three changes remove work without changing the maths instead:
 
 ## Next
 
-1. **The ratio veto on systems with few live roles.** On Telecom it rejects 37 of 44 repeats without trace roles, and 26 of 44 with them, most of them with the right match. Options: veto against the alert's own service only, or require a margin that scales with the number of live roles. Choose on dev; Telecom is now seen, and is dev from v0.8 on.
+1. **The ratio veto on systems with few live roles.** On Telecom it rejects 37 of 44 repeats without trace roles, and 26 of 44 with them, most of them with the right match. Options: veto against the alert's own service only, or require a margin that scales with the number of live roles. Choose on dev; Telecom is now seen, and is dev from round 8 on.
 2. **Trace latency only where a component has no live latency signal** (see "Where test agrees", item 1). This is a mapping rule for the loaders and for `ingest/` mapping, tested on dev first.
 3. **Hysteresis on the strictness cut,** so a library at about 0.7 does not flip the mode daily.
 4. **Matching on host-level systems** is still the main open problem. Bank and Market R@1 stay at 0.29–0.47 whatever fills the latency slots. A matcher-only benchmark built for "same fault type, not same shape" ([READ-Bench](https://huggingface.co/datasets/c3aiia3c/read-bench), 12 datasets with published baselines) would test the matcher apart from the gate. It needs a channel-agnostic feature path first, and its licence is non-commercial.
 
-# v0.8: the veto, trace roles in dead slots, hysteresis (dev only so far)
+# Round 8: the veto, trace roles in dead slots, hysteresis (dev only so far)
 
 Numbers: [dev scores](../results/v08/dev_scores.txt), reports in [dev-base](../results/v08/dev-base/report.md), [dev-traces](../results/v08/dev-traces/report.md) and [dev-deadtraces](../results/v08/dev-deadtraces/report.md). Raw: `replay.json` and `runs/` in each folder.
 
-v0.8 acts on the v0.7 next steps. Telecom, the v0.7 test set, has been seen and is now dev. No unseen multi-day recording is left, so **this version has no test result yet**. Candidates for a new held-out set are in [test_candidates.md](../results/v08/test_candidates.md); nothing is scored as test until one is picked.
+Round 8 acts on the round 7 next steps. Telecom, the round 7 test set, has been seen and is now dev. No unseen multi-day recording is left, so **this version has no test result yet**. Candidates for a new held-out set are in [test_candidates.md](../results/v08/test_candidates.md); nothing is scored as test until one is picked.
 
 | Split | Recordings | Repeats |
 | --- | --- | --- |
 | dev | GAIA (62 days), OpenRCA Bank, Market-1, Market-2, Telecom; the four OpenRCA ones also with trace roles under two rules | 1254 + 128 + 53 + 63 + 44 |
 | test | not picked | - |
 
-- The protocol was written before any v0.8 replay started: [results/v08/dev_protocol.md](../results/v08/dev_protocol.md). Selection is by mean J over the five recordings; margins under 0.01 are ties, and the simpler option wins a tie.
+- The protocol was written before any round 8 replay started: [results/v08/dev_protocol.md](../results/v08/dev_protocol.md). Selection is by mean J over the five recordings; margins under 0.01 are ties, and the simpler option wins a tie.
 - The variant was chosen on the base recordings first, then the trace rule with that variant.
 - The choice is in [results/v08/dev_choice.json](../results/v08/dev_choice.json).
 
@@ -784,12 +788,12 @@ A role is live if any |z| in the alert window exceeds 0.01; a dead role z-scores
 
 | Base recordings, J | GAIA | Bank | Market-1 | Market-2 | Telecom | Mean |
 | --- | --- | --- | --- | --- | --- | --- |
-| v0.7 default | +0.862 | −0.035 | +0.090 | +0.022 | +0.106 | **0.209** |
+| round 7 default | +0.862 | −0.035 | +0.090 | +0.022 | +0.106 | **0.209** |
 | a1, own service | +0.869 | **−0.123** | +0.120 | +0.035 | +0.136 | 0.207 |
 | a2, margin by live roles | +0.869 | −0.007 | +0.112 | +0.019 | +0.053 | 0.209 |
 | a3, off below 4 live roles | +0.862 | −0.048 | +0.090 | +0.022 | +0.068 | 0.199 |
 
-None of the three beats the v0.7 default by 0.01, so the veto is unchanged. What happened on Telecom, the system the change was aimed at:
+None of the three beats the round 7 default by 0.01, so the veto is unchanged. What happened on Telecom, the system the change was aimed at:
 - **The vetoes did fall.** Repeats vetoed went from 37 of 44 to 22 (a1), 23 (a2) and 19 (a3). Under a3, none of the 16 CPU-fault repeats is vetoed any more.
 - **τ rose to replace them.** With the veto, almost every calibration window was vetoed too, so τ sat near −100 (the veto offset). With fewer vetoes, τ settles at a real score (about −0.03 to −1), and the score gate rejects the same repeats: right-and-pass is 5–8 of 44, against 6 before.
 - **So the veto was hiding the real problem.** On Telecom, unlabelled anomalous windows score as high as the real repeats, so a threshold at their 95th percentile rejects the repeats whichever check fires first.
@@ -798,25 +802,25 @@ None of the three beats the v0.7 default by 0.01, so the veto is unchanged. What
   - Right matches that escape the veto but miss τ go from 8 to 28.
   - Right-and-pass drops from 14 to 2.
 
-**With trace roles, the picture differs.** On the all-slot trace store, a1 and a2 raise mean J by +0.028 and +0.025 (Telecom +0.09 and +0.05, Market-1 +0.06 and +0.02). The protocol chose the variant on the base recordings, so that is a candidate for the next version, not a v0.8 change.
+**With trace roles, the picture differs.** On the all-slot trace store, a1 and a2 raise mean J by +0.028 and +0.025 (Telecom +0.09 and +0.05, Market-1 +0.06 and +0.02). The protocol chose the variant on the base recordings, so that is a candidate for the next version, not a round 8 change.
 
 ## (b) Trace latency only in dead slots
 
-Mean J with the v0.7 default:
+Mean J with the round 7 default:
 
 | | GAIA | Bank | Market-1 | Market-2 | Telecom | Mean | Mean without Telecom |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | No traces | +0.862 | −0.035 | +0.090 | +0.022 | +0.106 | 0.209 | 0.235 |
-| Every slot (v0.7 rule) | +0.862 | +0.035 | +0.040 | +0.010 | **+0.318** | 0.253 | 0.237 |
-| Dead slots only (v0.8 rule) | +0.862 | −0.028 | +0.037 | +0.050 | **+0.318** | 0.248 | 0.230 |
+| Every slot (round 7 rule) | +0.862 | +0.035 | +0.040 | +0.010 | **+0.318** | 0.253 | 0.237 |
+| Dead slots only (round 8 rule) | +0.862 | −0.028 | +0.037 | +0.050 | **+0.318** | 0.248 | 0.230 |
 | R@1 (none / every / dead) | 0.970 | 0.312 / 0.289 / 0.328 | 0.472 / 0.358 / **0.302** | 0.381 / 0.413 / 0.381 | 0.773 / 0.818 / 0.818 | | |
 
 - **Both rules clear the 0.01 bar over no traces, and they tie with each other** (0.005 apart). By the protocol's tie-break, the dead-slot rule wins, since it replaces fewer slots.
 - **The whole margin is Telecom's.** There, the two rules give the same recording: every slot on its containers was dead.
   - On Bank, Market-1 and Market-2, the dead-slot rule is slightly worse than no traces (mean J 0.020 vs 0.026).
-  - Market-1 R@1 falls further than under the v0.7 rule (0.472 → 0.302).
+  - Market-1 R@1 falls further than under the round 7 rule (0.472 → 0.302).
   - On Market, the rule keeps the live p50 proxy (packets out) and fills p95, p99 and the error slot. A packet count next to span percentiles is evidently a worse combination than either alone.
-- **The hypothesis from v0.7,** "span latency helps where a slot is dead and hurts where it replaces a live proxy", is **half supported.** It helps where everything was dead (Telecom). Where slots are only partly dead (Market), filling them did not help.
+- **The hypothesis from round 7,** "span latency helps where a slot is dead and hurts where it replaces a live proxy", is **half supported.** It helps where everything was dead (Telecom). Where slots are only partly dead (Market), filling them did not help.
 
 ## (c) Hysteresis on the strictness cut
 
@@ -827,8 +831,8 @@ Mean J with the v0.7 default:
 
 ## Run time: replays were 4× slower on efficiency cores
 
-- **What happened:** the first hours of the v0.8 replays ran at about a quarter of v0.7's speed, while the machine sat mostly idle (14% CPU).
-- **The cause:** Windows 11 treats background below-normal processes as EcoQoS, which on this hybrid CPU (6 performance and 4 efficiency cores) kept all 14 workers on the 4 efficiency cores. In v0.7 the workers had accidentally inherited Normal priority, and so ran on the performance cores.
+- **What happened:** the first hours of the round 8 replays ran at about a quarter of round 7's speed, while the machine sat mostly idle (14% CPU).
+- **The cause:** Windows 11 treats background below-normal processes as EcoQoS, which on this hybrid CPU (6 performance and 4 efficiency cores) kept all 14 workers on the 4 efficiency cores. In round 7 the workers had accidentally inherited Normal priority, and so ran on the performance cores.
 - **The fix:** switching off power throttling for each replay process (`bench/winproc.py`; `scripts/no_power_throttle.py` for processes already running). Their total went from 3.4 to 14.4 cores, still at below-normal priority, so they still yield to interactive work. Replay workers now do this to themselves at start.
 - Results are unaffected: it changes only which cores run them.
 
@@ -846,7 +850,7 @@ Mean J with the v0.7 default:
 3. **Veto options on trace-filled recordings.** a1 and a2 gained +0.025–0.028 there; that should be chosen on dev with the trace store as the base, in a protocol that says so in advance.
 4. **The Market trace mapping:** fill all latency slots or none per component, rather than mixing a live proxy with span percentiles.
 
-# v0.9: the cause on Telecom, the veto on trace stores, all-or-nothing traces (dev only: the test set could not be downloaded)
+# Round 9: the cause on Telecom, the veto on trace stores, all-or-nothing traces (dev only: the test set could not be downloaded)
 
 Numbers: [dev scores](../results/v09/dev_scores.txt), reports in [dev-base](../results/v09/dev-base/report.md), [dev-traces](../results/v09/dev-traces/report.md), [dev-deadtraces](../results/v09/dev-deadtraces/report.md) and [dev-aontraces](../results/v09/dev-aontraces/report.md).
 
@@ -854,36 +858,36 @@ The held-out test set was to be the 2025 CCF AIOps Challenge recording (HipsterS
 - Its only source is the aiops.cn GitLab (`aiops-live-benchmark/phaseone.git` and `phasetwo.git`, which is where the published solutions clone it from).
 - **That server returned HTTP 502 or 504 on every attempt,** from 16:50 to 23:31 on 2026-11-29, for the git endpoint, the project pages and the home page. No login or registration was ever asked for: the server was simply unavailable.
 - No mirror was found on Hugging Face, ModelScope or Zenodo.
-- **So v0.9, like v0.8, has dev results only.** Nothing was scored as test.
+- **So round 9, like round 8, has dev results only.** Nothing was scored as test.
 
-Dev is the v0.8 dev split (GAIA, Bank, Market-1, Market-2, Telecom). The protocol was written before any v0.9 replay started: [results/v09/dev_protocol.md](../results/v09/dev_protocol.md).
-- **Step 1:** the trace rule, chosen with v0.8 scoring. The v0.8 dead-slot rule is the incumbent.
+Dev is the round 8 dev split (GAIA, Bank, Market-1, Market-2, Telecom). The protocol was written before any round 9 replay started: [results/v09/dev_protocol.md](../results/v09/dev_protocol.md).
+- **Step 1:** the trace rule, chosen with round 8 scoring. The round 8 dead-slot rule is the incumbent.
 - **Step 2:** the scoring variant, chosen on the store from step 1, as fixed in advance.
 - The choice: [results/v09/dev_choice.json](../results/v09/dev_choice.json).
 
 ## What changed
 
-1. **The ratio veto's limit now scales with the alert's live roles** (`veto_live = "scaled"`): 1.25 × √(8 / live roles). That is 1.25 with all 8 roles live, 1.77 with 4, and 2.5 with 2. This was v0.8's option a2, chosen this time with trace roles as the base.
+1. **The ratio veto's limit now scales with the alert's live roles** (`veto_live = "scaled"`): 1.25 × √(8 / live roles). That is 1.25 with all 8 roles live, 1.77 with 4, and 2.5 with 2. This was round 8's option a2, chosen this time with trace roles as the base.
 2. **Nothing else.** The dead-slot trace rule stays. The new options are in the code and off: `bg_scope = "own"`, `dtw_roles = "live"`, and the all-or-nothing trace rule (`<kind>+aontraces`).
 
 ## Step 1: the trace rule (c)
 
-Mean dev J with v0.8 scoring:
+Mean dev J with round 8 scoring:
 
-| No traces | Every slot (v0.7) | Dead slots (v0.8, incumbent) | All-or-nothing (v0.9) |
+| No traces | Every slot (round 7) | Dead slots (round 8, incumbent) | All-or-nothing (round 9) |
 | --- | --- | --- | --- |
 | 0.209 | 0.253 | **0.248** | 0.238 |
 
 - **No rule beats the incumbent by 0.01,** so the dead-slot rule stays.
-- **All-or-nothing turned out to be a Bank-only experiment.** On Market-1, Market-2 and Telecom it gives exactly the v0.7 every-slot recording. Every Market pod has a dead p99, so its whole latency group goes to spans, and every Telecom container slot is dead. That was worked out before the replays.
+- **All-or-nothing turned out to be a Bank-only experiment.** On Market-1, Market-2 and Telecom it gives exactly the round 7 every-slot recording. Every Market pod has a dead p99, so its whole latency group goes to spans, and every Telecom container slot is dead. That was worked out before the replays.
 - **On Bank,** where 4 of the 8 traced components keep all their proxies, it is the worst of the three trace rules (Bank J −0.039, against +0.035 every slot and −0.028 dead slots).
-- **On Market,** "never mix a proxy with span percentiles" is the v0.7 rule, so v0.8's comparison already covers it: Market-1 R@1 0.358 against 0.302 for the dead-slot rule and 0.472 for no traces. Per recording, no traces is still the best rule on Market-1.
+- **On Market,** "never mix a proxy with span percentiles" is the round 7 rule, so round 8's comparison already covers it: Market-1 R@1 0.358 against 0.302 for the dead-slot rule and 0.472 for no traces. Per recording, no traces is still the best rule on Market-1.
 
 ## Step 2: the scoring variant, on the dead-slot store
 
 | Mean dev J | GAIA | Bank | Market-1 | Market-2 | Telecom | Mean |
 | --- | --- | --- | --- | --- | --- | --- |
-| v0.8 default | +0.862 | −0.028 | +0.037 | +0.050 | +0.318 | 0.248 |
+| round 8 default | +0.862 | −0.028 | +0.037 | +0.050 | +0.318 | 0.248 |
 | A1 background own service | **+0.729** | −0.028 | +0.032 | +0.078 | +0.318 | 0.226 |
 | A2 DTW on live roles | +0.861 | −0.082 | +0.041 | +0.066 | +0.326 | 0.243 |
 | B1 veto own service | +0.869 | −0.116 | +0.060 | +0.063 | +0.409 | 0.257 |
@@ -894,7 +898,7 @@ Mean dev J with v0.8 scoring:
 - **B2 is adopted, by +0.011.** That is barely over the 0.01 bar; see "Run-to-run noise" below.
   - Its gain is not on Telecom, which is unchanged. It is spread across the other four: Bank +0.032, GAIA, Market-1 and Market-2 +0.007 to +0.009.
   - Mean open-set AUROC falls, from 0.772 to 0.758.
-- **B1 has the biggest Telecom gain** (+0.091) but costs Bank as much as in v0.8 (−0.088). Its net is +0.009, under the bar.
+- **B1 has the biggest Telecom gain** (+0.091) but costs Bank as much as in round 8 (−0.088). Its net is +0.009, under the bar.
 
 ## (a) The cause on Telecom: unlabelled bumps scoring like faults
 
@@ -902,7 +906,7 @@ Telecom without traces, every variant:
 
 | | Repeats vetoed | Right and passes τ | τ median | J |
 | --- | --- | --- | --- | --- |
-| v0.8 default | 37 of 44 | 6 | −100.0 | +0.106 |
+| round 8 default | 37 of 44 | 6 | −100.0 | +0.106 |
 | A1 background own service | 37 | 6 | −99.2 | +0.106 |
 | A2 DTW on live roles | 34 | **9** | **−2.0** | **+0.174** |
 | B1 veto own service | 22 | 7 | −1.2 | +0.114 |
@@ -914,24 +918,24 @@ Telecom without traces, every variant:
 - **A1, background contrast against the alert's own service only, did not touch Telecom.** It hurt GAIA badly (0.862 → 0.729 on both stores).
   - Each GAIA service's own history holds fewer look-alikes than the whole fleet does. The median background score falls from 0.822 to 0.712, for repeats and for unlabelled bumps alike, so the median τ rises from −0.002 to 0.038. Right-and-pass falls from 1,097 to 934 of 1,255 repeats.
   - Combined with B1 ("everything against the own service"), mean J halves (0.106).
-- **The diagnosis from v0.8 stands.** On a component with two live roles, a normal CPU bump and a CPU fault look alike. Neither an own-service background nor live-role DTW separates them well enough to change the outcome; trace latency does (v0.7, v0.8).
+- **The diagnosis from round 8 stands.** On a component with two live roles, a normal CPU bump and a CPU fault look alike. Neither an own-service background nor live-role DTW separates them well enough to change the outcome; trace latency does (round 7, round 8).
 
 ## Run-to-run noise: replays are not bit-reproducible
 
-v0.9 replayed two configurations that v0.8 had already run on the same recordings, "veto own service" and "veto margin", plus the default. On Telecom, they came out differently.
+Round 9 replayed two configurations that round 8 had already run on the same recordings, "veto own service" and "veto margin", plus the default. On Telecom, they came out differently.
 - **What differs:** every individual query decision was identical between the two runs. τ was not.
 - **Where it starts:** the Telecom stores differed by one window out of 3.5 M.
   - A last-bit float difference changed whether that window was kept at weekly thinning (peak |z| ≥ 3). NumPy and BLAS reductions can round differently depending on memory alignment, and that changes from one process to the next.
   - The calibration sample is drawn by index into the pool of eligible windows. One window more or less shifts every later pick, so τ moves.
 - **How big:** on Telecom a variant's J moved by up to 0.046 between runs, and mean dev J by up to 0.009. GAIA, Bank and Market were identical.
-- **What it means:** the 0.01 tie margin is about the size of this noise when Telecom is in dev. B2's +0.011 is within noise of the bar. The same comparison gave +0.020 in the v0.8 run, so it cleared the bar both times.
+- **What it means:** the 0.01 tie margin is about the size of this noise when Telecom is in dev. B2's +0.011 is within noise of the bar. The same comparison gave +0.020 in the round 8 run, so it cleared the bar both times.
 - **The fix,** for the next version: draw the calibration sample by a stable hash of (service, window end), not by position in the pool. Then one window more or less changes only that one window's chance of being sampled.
 
 ## What did not help
 
 - **Background contrast against the alert's own service (A1):** GAIA J 0.862 → 0.729. With the own-service veto it is worse still.
 - **DTW on live roles (A2) on the dead-slot store:** −0.005, despite +0.068 on Telecom without traces.
-- **The all-or-nothing trace rule:** identical to the v0.7 rule except on Bank, where it was the worst of the three.
+- **The all-or-nothing trace rule:** identical to the round 7 rule except on Bank, where it was the worst of the three.
 - **The veto against the own service (B1):** +0.009 on the trace store, but Bank −0.088 again.
 
 ## Next

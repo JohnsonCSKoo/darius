@@ -202,13 +202,13 @@ def main(argv=None):
     s.add_argument("--penalty", type=float, default=0.0); s.add_argument("--w-metrics", type=float, default=0.6)
     s.add_argument("--mode", default="subtract"); s.set_defaults(fn=cmd_bench_rcaeval)
 
-    s = sub.add_parser("bench-realdev", help="v0.4: tune on one RCAEval system, score the others")
+    s = sub.add_parser("bench-realdev", help="tune on one RCAEval system, score the others")
     s.add_argument("--dev", required=True, help="NAME=DIR of the dev system, e.g. RE1-OB=data/RE1-OB")
     s.add_argument("tests", nargs="+", help="NAME=DIR test systems")
     s.add_argument("--out", default="results/v04"); s.add_argument("--no-synthetic", action="store_true")
     s.set_defaults(fn=cmd_bench_realdev)
 
-    s = sub.add_parser("bench-replay", help="v0.5: stream multi-week recordings through the engine")
+    s = sub.add_parser("bench-replay", help="stream multi-week recordings through the engine")
     s.add_argument("recordings", nargs="+",
                    help="KIND=DIR with KIND in gaia, openrca-bank, openrca-market-1, openrca-market-2, openrca-telecom")
     s.add_argument("--cache", required=True, help="where the preprocessed recordings are kept")
