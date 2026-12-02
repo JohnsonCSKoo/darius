@@ -21,6 +21,7 @@ Tuning, in order:
 
 from __future__ import annotations
 
+import contextlib
 import itertools
 import json
 import math
@@ -34,6 +35,7 @@ from ..rerank import HybridParams
 from .rcaeval import discover, featurize_cases, load_case
 from .rcaeval_v3 import Pre, evaluate, latency
 from .run import log
+from .scratch import remove_scratch
 
 K_GRID = (5, 10, 20)
 ALPHA_GRID = (0.0, 0.25, 0.5, 0.75, 1.0)
@@ -123,15 +125,18 @@ def _row(m: dict) -> dict:
     return {k: m[k] for k in keep if k in m}
 
 
-def synthetic_fleets(betas):
+def synthetic_fleets(betas, cleanup: contextlib.ExitStack):
+    """The scratch folder and its dev store go when `cleanup` unwinds."""
     from .hybrid import Precomputed
     from .run import Split
     from .selfcal_v3 import SelfCal
     tmp = Path(tempfile.mkdtemp(prefix="darius-v04-"))
+    cleanup.callback(remove_scratch, tmp)
     cfg = EngineConfig()
     dev = Split("dev", 7, 14, 10, 10, cfg, tmp)
+    cleanup.callback(dev.close)                          # unwinds first
     Dd = Precomputed(dev, W_METRICS, betas)
-    return {"dev": dev, "Dd": Dd, "SCd": SelfCal(dev, W_METRICS, betas), "tmp": tmp}
+    return {"dev": dev, "Dd": Dd, "SCd": SelfCal(dev, W_METRICS, betas), "tmp": tmp, "cleanup": cleanup}
 
 
 def synthetic_check(V: dict, out: dict, fleets: dict):
@@ -141,7 +146,7 @@ def synthetic_check(V: dict, out: dict, fleets: dict):
     from .run import Split
     from .selfcal_v3 import SelfCal
     dev, Dd = fleets["dev"], fleets["Dd"]
-    test = Split("test", 42, 14, 10, 10, EngineConfig(), fleets["tmp"])
+    test = fleets["cleanup"].enter_context(contextlib.closing(Split("test", 42, 14, 10, 10, EngineConfig(), fleets["tmp"])))
     betas = sorted({b for _, b in V.values()})
     Dt = Precomputed(test, W_METRICS, betas)
     SCt = SelfCal(test, W_METRICS, betas)
@@ -165,6 +170,11 @@ def synthetic_check(V: dict, out: dict, fleets: dict):
 
 def main(dev: tuple[str, Path], tests: dict[str, Path], out: Path, synthetic: bool = True,
          v03_results: Path = Path("results/results.json")):
+    with contextlib.ExitStack() as cleanup:
+        return _main(dev, tests, out, synthetic, v03_results, cleanup)
+
+
+def _main(dev, tests, out: Path, synthetic: bool, v03_results: Path, cleanup: contextlib.ExitStack):
     out.mkdir(parents=True, exist_ok=True)
     v03p = json.loads(v03_results.read_text())["v03"]["params"]["everything (hybrid + A + B)"]
     v03p = dict(v03p); v03b = v03p.pop("beta")
@@ -173,7 +183,7 @@ def main(dev: tuple[str, Path], tests: dict[str, Path], out: Path, synthetic: bo
 
     Fd = _load(*dev)
     betas_all = sorted(set(BETA_GRID) | {v03[1]})
-    fleets = synthetic_fleets(betas_all) if synthetic else None
+    fleets = synthetic_fleets(betas_all, cleanup) if synthetic else None
     Dd = Pre(Fd, W_METRICS, betas_all)
     t = tune(Dd, (fleets["dev"], fleets["Dd"], fleets["SCd"]) if fleets else None)
     R["grids"] = {"rerank": t["rerank_grid"], "decision": t["decision_grid"], "selfcal_checks": t["selfcal_checks"]}

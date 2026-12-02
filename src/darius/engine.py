@@ -62,6 +62,7 @@ class Engine:
         self.lock = threading.RLock()
         self._last_day: int | None = None
         self._calibrating = threading.Lock()
+        self._closed = False
         self.calibration: dict = {"threshold": self.cfg.threshold, "source": "default"}
         self._load_log_state()
         cal = self.root / "calibration.json"
@@ -216,6 +217,12 @@ class Engine:
                                 ts_max=now - cfg.extra.get("recent_exclude_s", 900),
                                 exclude=(service, now - cfg.extra.get("self_exclude_s", 6 * 3600), now), top=top)
 
+    def close(self) -> None:
+        """Wait for a running calibration, then release the store's files. Does not save."""
+        with self._calibrating, self.lock:
+            self._closed = True
+            self.store.close()
+
     def label(self, inc: Incident, calibrate: bool = True) -> int:
         with self.lock:
             n = self.store.label(inc)
@@ -290,6 +297,8 @@ class Engine:
         if not self._calibrating.acquire(blocking=blocking):
             return self.calibration
         try:
+            if self._closed:                  # started in the background just before close()
+                return self.calibration
             samples, kind = self.calibration_samples(seed)
             r1 = n_loo = None
             if self.cfg.novelty_mode == "auto":

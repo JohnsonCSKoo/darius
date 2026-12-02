@@ -408,6 +408,14 @@ class Store:
             )
             return n_new
 
+    def close(self) -> None:
+        """Release the segments' memory maps, so the data directory can be moved or deleted
+        (Windows refuses while they are open). The store cannot be searched afterwards."""
+        with self.lock:
+            for segs in self.segments.values():
+                for s in segs:
+                    s.close()
+
     # ---------------------------------------------------------------- reads
     def view(self) -> FlatView:
         """All flat segments as one scan target (rebuilt after seal/compact)."""

@@ -36,8 +36,6 @@ and scoring can be restricted to a time span (dev/test split inside one recordin
 from __future__ import annotations
 
 import json
-import shutil
-import tempfile
 import time
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
@@ -50,6 +48,7 @@ from ..engine import Engine, calibration_decisions
 from ..rerank import VETO_DROP
 from ..store import Incident
 from .run import auroc, log
+from .scratch import scratch_engine
 
 ALERT_DELAY_S = 240
 LABEL_DELAY_S = 600
@@ -207,13 +206,16 @@ def _dtw_knn(eng: Engine, qz, ts_max: int, exclude) -> str | None:
 def replay(rec: Recording, out_dir: Path, holdout: str | None = None, cfg: EngineConfig | None = None,
            seed: int = 0, max_days: float | None = None, workdir: Path | None = None,
            variants: dict | None = None) -> dict:
-    variants = variants or VARIANTS
-    product = next(iter(variants))
     base = cfg or EngineConfig()
+    with scratch_engine(f"darius-replay-{rec.name}-", base, workdir) as eng:
+        return _replay(eng, rec, out_dir, holdout, base, seed, max_days, variants or VARIANTS)
+
+
+def _replay(eng: Engine, rec: Recording, out_dir: Path, holdout: str | None, base: EngineConfig, seed: int,
+            max_days: float | None, variants: dict) -> dict:
+    product = next(iter(variants))
     cfgs = _cfgs(base, variants)
     taus = {n: base.threshold for n in cfgs}
-    wd = Path(tempfile.mkdtemp(prefix=f"darius-replay-{rec.name}-", dir=workdir))
-    eng = Engine(wd, base)
     pending_cal = {"flag": False}
     eng._recalibrate_async = lambda: pending_cal.__setitem__("flag", True)      # run it ourselves, in order
     rng = np.random.default_rng(seed)
@@ -344,7 +346,6 @@ def replay(rec: Recording, out_dir: Path, holdout: str | None = None, cfg: Engin
     eng.save()
     store_stats = eng.store.stats()
     wall = time.time() - t_wall
-    shutil.rmtree(wd, ignore_errors=True)
 
     R = {"recording": rec.name, "holdout": holdout, "days": (t_end - rec.t0) / DAY_S, "services": rec.services,
          "t0": rec.t0, "baseline": base.baseline, "variants": variants,

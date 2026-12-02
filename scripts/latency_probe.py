@@ -9,7 +9,6 @@ engine.query on every service at the end of the recording, once per scoring sett
 """
 import json
 import sys
-import tempfile
 import time
 from pathlib import Path
 
@@ -19,44 +18,44 @@ from dataclasses import replace
 
 from darius.bench.recordings import GridRecording
 from darius.bench.replay import V05_DEFAULT
+from darius.bench.scratch import scratch_engine
 from darius.config import EngineConfig
-from darius.engine import Engine
 from darius.store import Incident
 
 
 def main(cache: str, days: float | None = None, baseline: str | None = None):
     rec = GridRecording.load(Path(cache))
     cfg = EngineConfig() if baseline is None else EngineConfig(baseline=baseline)
-    eng = Engine(Path(tempfile.mkdtemp(prefix="darius-latency-")), cfg)
-    eng._recalibrate_async = lambda: None
-    t_end = rec.t1 if days is None else rec.t0 + int(days * 86400)
-    t = time.time()
-    for ts, svc, samples, lines in rec.stream():
-        if ts >= t_end:
-            break
-        eng.ingest_batch(svc, samples, lines)
-    ingest_s = time.time() - t
-    for f in rec.faults:
-        if not f.lookalike and f.end + 600 < t_end:
-            eng.label(Incident(f.id, f.service, f.start, f.end, title=f.kind), calibrate=False)
-    settings = {"v0.5 scoring": replace(cfg, **V05_DEFAULT, extra=dict(cfg.extra)), "current default": cfg}
-    for s in rec.services:                       # warm-up: JIT, caches
-        for c in settings.values():
-            eng.query(s, cfg=c)
-    lat = {n: [] for n in settings}
-    for _ in range(20):
-        for s in rec.services:
-            for n, c in settings.items():
-                t0 = time.perf_counter()
+    with scratch_engine("darius-latency-", cfg) as eng:
+        eng._recalibrate_async = lambda: None
+        t_end = rec.t1 if days is None else rec.t0 + int(days * 86400)
+        t = time.time()
+        for ts, svc, samples, lines in rec.stream():
+            if ts >= t_end:
+                break
+            eng.ingest_batch(svc, samples, lines)
+        ingest_s = time.time() - t
+        for f in rec.faults:
+            if not f.lookalike and f.end + 600 < t_end:
+                eng.label(Incident(f.id, f.service, f.start, f.end, title=f.kind), calibrate=False)
+        settings = {"v0.5 scoring": replace(cfg, **V05_DEFAULT, extra=dict(cfg.extra)), "current default": cfg}
+        for s in rec.services:                       # warm-up: JIT, caches
+            for c in settings.values():
                 eng.query(s, cfg=c)
-                lat[n].append((time.perf_counter() - t0) * 1000)
-    st = eng.store.stats()
-    out = {"recording": rec.name, "days": (t_end - rec.t0) / 86400, "ingest_s": ingest_s, "baseline": cfg.baseline,
-           "queries": len(lat["current default"]),
-           **{f"{n} p50_ms": float(np.percentile(v, 50)) for n, v in lat.items()},
-           **{f"{n} p99_ms": float(np.percentile(v, 99)) for n, v in lat.items()},
-           "segment_windows": st["segment_windows"], "segments": st["segments"],
-           "library_windows": st["library_windows"], "incidents": st["incidents"]}
+        lat = {n: [] for n in settings}
+        for _ in range(20):
+            for s in rec.services:
+                for n, c in settings.items():
+                    t0 = time.perf_counter()
+                    eng.query(s, cfg=c)
+                    lat[n].append((time.perf_counter() - t0) * 1000)
+        st = eng.store.stats()
+        out = {"recording": rec.name, "days": (t_end - rec.t0) / 86400, "ingest_s": ingest_s, "baseline": cfg.baseline,
+               "queries": len(lat["current default"]),
+               **{f"{n} p50_ms": float(np.percentile(v, 50)) for n, v in lat.items()},
+               **{f"{n} p99_ms": float(np.percentile(v, 99)) for n, v in lat.items()},
+               "segment_windows": st["segment_windows"], "segments": st["segments"],
+               "library_windows": st["library_windows"], "incidents": st["incidents"]}
     print(json.dumps(out))
     return out
 

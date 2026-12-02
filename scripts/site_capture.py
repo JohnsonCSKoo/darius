@@ -39,8 +39,8 @@ def main(cache: str, days: float, out: str):
         return res
 
     Engine.query = query
-    R = RP.replay(rec, Path(tempfile.mkdtemp()), holdout=None, cfg=EngineConfig(), max_days=days,
-                  variants={"default": {}})
+    with tempfile.TemporaryDirectory() as runs:
+        R = RP.replay(rec, Path(runs), holdout=None, cfg=EngineConfig(), max_days=days, variants={"default": {}})
     faults = {f.id: f for f in rec.faults}
     rows = []
     for q in R["queries"]:

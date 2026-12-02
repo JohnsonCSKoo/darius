@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import platform
-import shutil
 import tempfile
 import time
 from collections import defaultdict
@@ -19,6 +18,7 @@ from ..sim import FAULT_TYPES, simulate
 from ..store import Incident, Store
 from .baselines import DtwBaseline, JaccardBaseline, MassBaseline, MinHashBaseline
 from .data import Prepared, prepare
+from .scratch import remove_scratch, scratch_engine
 
 PAD = EngineConfig().incident_pad_s
 
@@ -283,9 +283,7 @@ class Split:
         self.tiered = [c for c in self.store.searchables() if c is not self.store.library]
 
     def close(self):
-        for v in self.store.segments.values():
-            for s in v:
-                s.close()
+        self.store.close()
 
 
 def darius_full(library, history, cfg: EngineConfig, n_windows: int):
@@ -468,12 +466,9 @@ def fanout(P: Prepared, cfg: EngineConfig, queries, root: Path, sizes=(7, 30, 90
 
 
 def streaming_throughput(P: Prepared, minutes: int = 360) -> dict:
-    from ..engine import Engine
     from ..config import ROLES
     svc = P.ds.services[0]
-    tmp = Path(tempfile.mkdtemp(prefix="darius-stream-"))
-    try:
-        eng = Engine(tmp, EngineConfig())
+    with scratch_engine("darius-stream-", EngineConfig()) as eng:
         steps = minutes * 6
         start_step = 2 * 8640
         logs_by_step = defaultdict(list)
@@ -490,8 +485,6 @@ def streaming_throughput(P: Prepared, minutes: int = 360) -> dict:
         dt_ = time.perf_counter() - a
         n_lines = sum(len(v) for v in logs_by_step.values())
         return {"steps": steps, "seconds": dt_, "steps_per_s": steps / dt_, "log_lines": n_lines}
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
 
 
 # ---------------------------------------------------------------------------- main
@@ -513,6 +506,7 @@ def main(days=14, services=10, per_type=10, seed=42, dev_seed=7, out="results", 
                           "dev_seed": dev_seed, "python": platform.python_version(),
                           "machine": platform.machine()}}
     tmp = Path(tempfile.mkdtemp(prefix="darius-bench-"))
+    dev = test = None
     try:
         dev = Split("dev", dev_seed, days, services, per_type, base_cfg, tmp)
         test = Split("test", seed, days, services, per_type, base_cfg, tmp)
@@ -602,7 +596,7 @@ def main(days=14, services=10, per_type=10, seed=42, dev_seed=7, out="results", 
         log("streaming ingest throughput")
         results["streaming"] = streaming_throughput(test.P)
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        remove_scratch(tmp, dev, test)
         # keep whatever finished, even if a later stage failed
         (out / "results.json").write_text(json.dumps(results, indent=1, default=float))
 

@@ -13,7 +13,6 @@ import argparse
 import datetime as dt
 import json
 import sys
-import tempfile
 import time
 from pathlib import Path
 
@@ -70,24 +69,31 @@ def cmd_import_alerts(a):
 def cmd_demo(a):
     """Stream a simulated fleet through the engine, label incidents as they resolve,
     then fire an alert on a repeat and on a benign deploy."""
-    from .config import ROLES
     from .engine import Engine
+    if a.data:
+        return _demo(a, Engine(a.data))
+    from .bench.scratch import scratch_engine
+    with scratch_engine("darius-demo-") as eng:
+        _demo(a, eng)
+    print("\n(temporary data deleted; use --data DIR to keep it)")
+
+
+def _demo(a, eng):
+    from .config import ROLES
     from .notify import slack_text
     from .sim import simulate
     from .store import Incident
 
-    data = Path(a.data) if a.data else Path(tempfile.mkdtemp(prefix="darius-demo-"))
     ds = simulate(days=a.days, n_services=a.services, per_type=2, seed=a.seed)
     by_type: dict[str, list[dict]] = {}
     for inc in sorted(ds.incidents, key=lambda i: i["start"]):
         by_type.setdefault(inc["type"], []).append(inc)
     target = max((v[-1] for v in by_type.values() if len(v) > 1), key=lambda i: i["alert_ts"])
     deploy = next((c for c in ds.confounders if c["kind"] == "deploy" and c["ts"] < target["alert_ts"]), None)
-    print(f"data dir: {data}")
+    print(f"data dir: {eng.root}")
     print(f"simulated {len(ds.services)} services x {ds.days} days, {len(ds.incidents)} incidents; "
           f"replaying up to the alert for {target['id']} ({target['type']} on {target['service']})")
 
-    eng = Engine(data)
     logs = {s: {} for s in ds.services}
     for s in ds.services:
         for st, line in ds.logs[s]:
