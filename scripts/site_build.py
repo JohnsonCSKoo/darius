@@ -5,7 +5,7 @@
 Between `<!-- gen:NAME -->` and `<!-- /gen:NAME -->` markers it writes
   alerts   six real GAIA alerts with darius's answer   (results/site/alerts.json)
   code     the 256 metric bits stored for the first of them
-  results  the round 10 replay table                   (results/v10/replay/replay.json)
+  results  the replay table                            (results/v10/replay/replay.json, results/aiops2025/replay.json)
   gaia     GAIA's repeats per fault type               (results/v10/replay/runs/gaia-all.json)
 Pass a file written by scripts/site_capture.py to re-pick the alerts; without it the
 committed results/site/alerts.json is used.
@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "docs" / "index.html"
 DATA = ROOT / "results" / "site" / "alerts.json"
 REPLAY = ROOT / "results" / "v10" / "replay" / "replay.json"
+UNSEEN = ROOT / "results" / "aiops2025" / "replay.json"     # no setting was chosen on it
 VARIANT, COMMONEST = "default", "3 commonest types so far"
 TZ = dt.timezone(dt.timedelta(hours=8))                     # the recording's local time
 
@@ -44,7 +45,8 @@ PANELS = [("mem", "Memory"), ("cpu", "CPU"), ("rps", "Packets in"), ("p50", "Pac
 RECORDINGS = [("gaia", "GAIA MicroSS", "62 days"), ("openrca-telecom", "OpenRCA Telecom", "51 days"),
               ("openrca-bank", "OpenRCA Bank", "22 days"),
               ("openrca-market-1", "OpenRCA Market 1", "2 days"),
-              ("openrca-market-2", "OpenRCA Market 2", "2 days")]
+              ("openrca-market-2", "OpenRCA Market 2", "2 days"),
+              ("aiops2025", "AIOps 2025", "Not tuned on, 18 days")]
 
 
 def when(ts: float) -> str:
@@ -139,7 +141,7 @@ def code_html(D: dict) -> str:
 
 
 def results_html() -> str:
-    S = json.loads(REPLAY.read_text())
+    S = {**json.loads(REPLAY.read_text()), **json.loads(UNSEEN.read_text())}
     rows = []
     for key, name, span in RECORDINGS:
         s = S[key]

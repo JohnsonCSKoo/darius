@@ -946,7 +946,7 @@ Round 9 replayed two configurations that round 8 had already run on the same rec
 
 # Round 10: a new baseline, and a last-hour view that failed
 
-The rule was written before any replay: [protocol.md](../results/v10/protocol.md). Results: [summary.json](../results/v10/summary.json), [report.md](../results/v10/replay/report.md), [latency.json](../results/v10/latency.json). All five recordings have been used for tuning, so none of this is a held-out test.
+The rule was written before any replay: [protocol.md](../results/v10/protocol.md). Results: [summary.json](../results/v10/summary.json), [report.md](../results/v10/replay/report.md), [latency.json](../results/v10/latency.json). All five recordings have been used for tuning, so none of this is a held-out test. A later section has one.
 
 ## What changed
 
@@ -1010,3 +1010,21 @@ The shipped defaults are the same in both. The difference is the calibration sam
 
 1. **A recording darius has not been tuned on.** Every recording here has now been used for choices.
 2. **No more gate, veto or trace-slot tuning on OpenRCA.** Even a threshold picked in hindsight gains 0.02–0.05 on Bank and Market-2.
+
+# After round 10: a recording darius was not tuned on
+
+The 2025 CCF AIOps Challenge recording, which rounds 8 and 9 could not download, is available again ([Figshare 34723572](https://doi.org/10.6084/m9.figshare.34723572)). The loader ([aiops2025.py](../src/darius/bench/aiops2025.py)) was fixed from file layouts, metric names and the first day's values before anything was scored. The engine and its defaults are those of round 10. Results: [report.md](../results/aiops2025/report.md).
+
+| | AIOps 2025 | The five recordings used for tuning |
+| --- | --- | --- |
+| Repeats with data | 360 | 44 to 1,254 |
+| Right type first | 0.558 | 0.312 to 0.970 |
+| Right type among the 3 listed | 0.778 | 0.667 to 1.000 |
+| Same, the 3 commonest types | 0.247 | 0.238 to 1.000 |
+| Right type first and confident | 0.186 | 0.016 to 0.747 |
+| New faults with any listed incident confident | **0.154** (11 of 18 types) | 0.008 to 0.061 |
+
+- **The list carries over.** It shows the right type three times as often as the commonest types do.
+- **The confident mark does not.** It goes to new faults more than twice as often as on any recording used for tuning. Open-set AUROC is 0.694, in the same range as OpenRCA, so the scores separate known from new no worse here. That points at the self-calibrated threshold, which has not been looked into.
+- **The new-fault figure is not final.** The runs for node faults, pod faults, network loss and target port misconfig did not finish.
+- **This recording is now used.** Three ideas for better ranking were also scored on it, and none was adopted. The next change needs another one.

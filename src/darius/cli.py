@@ -215,7 +215,7 @@ def main(argv=None):
 
     s = sub.add_parser("bench-replay", help="stream multi-week recordings through the engine")
     s.add_argument("recordings", nargs="+",
-                   help="KIND=DIR with KIND in gaia, openrca-bank, openrca-market-1, openrca-market-2, openrca-telecom")
+                   help="KIND=DIR with KIND in gaia, openrca-bank, openrca-market-1, openrca-market-2, openrca-telecom, aiops2025")
     s.add_argument("--cache", required=True, help="where the preprocessed recordings are kept")
     s.add_argument("--out", default="results/v06/replay"); s.add_argument("--jobs", type=int, default=4)
     s.add_argument("--baseline", default="shift", help="seasonal baseline mode (v05, between, shift, between+shift)")

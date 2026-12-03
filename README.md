@@ -15,7 +15,7 @@ darius  most similar past incidents
   0.19  closest normal history
 ```
 
-> **Pre-alpha.** It works well on one of the five recordings it was tested on. On the other four it is rarely confident, even when it is right. Read [Results](#results) and [Limitations](#limitations) before relying on it.
+> **Pre-alpha.** It works well on one of the six recordings it was tested on. On the other five it is rarely confident, even when it is right. On the only one it was not tuned on, it also marked 15% of new faults `confident`. Read [Results](#results) and [Limitations](#limitations) before relying on it.
 
 ## Features
 
@@ -103,7 +103,7 @@ darius keeps each alert's labels, severity and start time with the incident you 
 
 ## Results
 
-Five public recordings with known faults, replayed in time order with the default settings:
+Six public recordings with known faults, replayed in time order with the default settings:
 
 | Recording | Repeats | First match is the right type | Right type is in the list of three | First match is right and `confident` | New faults marked `confident` |
 | --- | --- | --- | --- | --- | --- |
@@ -112,17 +112,20 @@ Five public recordings with known faults, replayed in time order with the defaul
 | OpenRCA Bank, 22 days, 8 types | 128 | 31% | 69% (66%) | 4% | 3% |
 | OpenRCA Market 1, 2 days, 15 types | 53 | 47% | 81% (25%) | 13% | 1% |
 | OpenRCA Market 2, 2 days, 15 types | 63 | 38% | 67% (24%) | 2% | 2% |
+| **AIOps 2025, not tuned on**, 18 days, 18 types | 360 | 56% | 78% (25%) | 19% | 15%, 11 types so far |
 
 - In brackets is the score for always listing the three commonest fault types so far. On Bank, darius's list is not clearly better than that. On GAIA it can't be, because there are only three types.
 - 93% of GAIA's repeats are memory faults. Their first match is right and confident 78% of the time. For its other two types it is 41% and 25%.
-- The default settings were chosen on these same recordings. The last test on a system darius had not seen was OpenRCA Telecom, with earlier settings. It matched 6 of 44 repeats.
+- The default settings were chosen on the first five recordings. [AIOps 2025](https://doi.org/10.6084/m9.figshare.34723572) is the only one they were not chosen on, so it is the best guide to a new system.
+- On AIOps 2025, the list of three holds up, but `confident` does not: 19% of repeats get it on the right match, and 15% of new faults get it too. The new faults cover 11 of its 18 types, because the other runs are not finished.
+- Repeats without data when the alert fired are left out everywhere. AIOps 2025 has 22. Counted as misses, its first three scores are 53%, 73% and 18%.
 - Queries take 76 ms at p99 over two months of history from 10 services (1.1 million windows).
 
 [docs/benchmarks.md](docs/benchmarks.md) has every table and the commands to reproduce them. [docs/findings.md](docs/findings.md) explains what was tried and what did not work.
 
 ## Limitations
 
-- **It cannot tell you that a fault is new.** Never-seen fault types often look like a known one, and no result here solves that. Read the list as "similar", not as "the same".
+- **It cannot tell you that a fault is new.** Never-seen fault types often look like a known one, and can be marked `confident`. No result here solves that. Read the list as "similar", not as "the same".
 - **A match is a family, not a root cause.** Two faults that move the metrics the same way look the same to darius.
 - **It needs more than CPU and memory.** With only those two, normal spikes score as high as real repeats, so most repeats are not marked `confident`.
 - **It can be too strict.** When its labelled incidents are hard to tell apart, it marks few new faults `confident`, but few real repeats either.

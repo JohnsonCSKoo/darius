@@ -360,6 +360,9 @@ def load_or_build(kind: str, root: Path, cache: Path) -> GridRecording:
         return build_market(root, cache, kind[-1])
     if kind == "openrca-telecom":
         return build_telecom(root, cache)
+    if kind == "aiops2025":
+        from .aiops2025 import build_aiops2025
+        return build_aiops2025(root, cache)
     return {"gaia": build_gaia, "openrca-bank": build_bank}[kind](root, cache)
 
 

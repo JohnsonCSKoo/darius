@@ -21,7 +21,7 @@ dependencies = [
 fast = ["numba>=0.60"]                       # compiled RaBitQ scan (about 10x faster)
 otlp = ["opentelemetry-proto>=1.20"]         # OTLP protobuf encoding (JSON works without it)
 remote-write = ["cramjam>=2.8"]              # faster snappy for Prometheus remote_write
-bench = ["faiss-cpu>=1.11"]
+bench = ["faiss-cpu>=1.11", "pyarrow>=15"]
 dev = ["pytest>=8"]
 
 [project.scripts]

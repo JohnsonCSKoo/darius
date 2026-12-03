@@ -198,6 +198,31 @@ python results/v10/evaluate.py
 python scripts/latency_probe.py path/cache/gaia - last_hour
 ```
 
+### A recording the settings were not chosen on (AIOps 2025)
+
+The 2025 CCF AIOps Challenge recording: HipsterShop with TiDB and Redis on Kubernetes, 18 recorded days, 42 components, 400 injected faults of 18 types. Round 10's default settings, unchanged. Full tables: [results/aiops2025/report.md](../results/aiops2025/report.md).
+
+| Repeats | With data (360) | All, without data = miss (382) |
+| --- | --- | --- |
+| Right type first | 0.558 | 0.526 |
+| Right type among the 3 listed / the 3 commonest types | 0.778 / 0.247 | 0.733 / 0.233 |
+| Right type first and confident | 0.186 | 0.175 |
+
+| Also | |
+| --- | --- |
+| First match marked confident that is the right type, repeats only | 67 of 90 |
+| New faults with any listed incident confident, **11 of 18 types** | 0.154 (59 of 384) |
+| Open-set AUROC, same 11 types | 0.694 |
+| DTW-kNN, right type first | 0.544 |
+
+**The run is not complete.** One run per fault type never labels that type. 11 of the 18 finished: code error, cpu stress, dns error, io fault, the four jvm types, memory stress, network corrupt and network delay. Network loss, target port misconfig and every node and pod fault are missing. The repeats come from a separate run, which is complete.
+
+```bash
+python scripts/aiops2025_replay.py --jobs 6        # skips runs that are already there
+```
+
+The data is [Figshare 34723572](https://doi.org/10.6084/m9.figshare.34723572), CC BY-NC 4.0. Unpack each day's archive under `data/` and put `groundtruth.jsonl` beside it. This repository holds only scores, not the data.
+
 ## What the benchmarks say
 
 Details and numbers are in [docs/findings.md](findings.md).
@@ -247,6 +272,7 @@ Details and numbers are in [docs/findings.md](findings.md).
 23. **Round 9: the replay's threshold is sensitive to one stored window.** The calibration sample is drawn by position in a pool; a last-bit float difference that keeps one more window shifts the whole sample. Decisions were identical across runs; τ was not.
 24. **Round 10: listing three types is useful even when the threshold is not passed.** The right type is listed for 67–93% of OpenRCA repeats, against 24–66% for the commonest types. On Bank the two are level.
 25. **Round 10: a last-hour baseline beside the seasonal one did not pay.** It failed on GAIA's confident matches and gained nothing significant on OpenRCA's first match.
+26. **On a recording it was not tuned on, the list held up and the mark did not.** On AIOps 2025 the right type is first for 56% of repeats and listed for 78%, against 10% and 25% for the commonest types. But 15% of new faults are marked confident, against 1–6% on the recordings used for tuning.
 
 ## Limitations in detail
 
@@ -255,7 +281,8 @@ Details and numbers are in [docs/findings.md](findings.md).
 - darius rejects normal traffic on real data, but most never-labelled fault types still clear the threshold (see findings, round 3 and round 4). Treat "matches INC-x" as "looks like an incident of this family", not as proof of the same root cause.
 - When its library can't tell its incidents apart (OpenRCA Bank and Market), darius gets strict: few never-seen failures pass, but few real repeats pass either (5–15% on Market). When the library's own R@1 sits near the 0.7 cut (Telecom), the mode can switch from day to day; `strict_band = 0.05` stops that.
 - On systems whose components have few live metrics (Telecom containers: CPU and memory only), most repeats are rejected. Loosening the ratio veto (`veto_scope`, `veto_live`) does not help on its own: the self-calibrated threshold then rejects them, because unlabelled windows there score as high as real repeats.
-- Round 8 and round 9 have no held-out test result: the 2025 CCF AIOps Challenge data could not be downloaded.
+- Round 8 and round 9 were never tested on an unseen recording: the 2025 CCF AIOps Challenge data could not be downloaded then. Round 10's defaults have been, see above.
+- On AIOps 2025, the `confident` mark goes to new faults almost as often (15%, 11 of 18 types) as to right first matches of repeats (19%).
 - Replays are not bit-reproducible across processes: one stored window can differ. Since round 10 the calibration sample is picked by a stable hash, so that no longer shifts the whole sample.
 - On long recordings, the seasonal z-score still saturates for metrics that are flat within an hour but shift between hours. The round 6 level correction cuts this sharply on GAIA, less on Bank (50% of normal steps at |z| ≥ 3, down from 69%). On Bank it also absorbs some faults. See findings, round 5 and round 6.
 - Query latency grows linearly with history: p99 76 ms at two months and 1.1 M windows (round 10), under the 100 ms target.

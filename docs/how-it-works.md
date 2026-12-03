@@ -53,7 +53,7 @@ src/darius/
   notify.py      Slack text and alert annotations
   sim.py         synthetic fleet + fault injection
   bench/         synthetic benchmark, RCAEval harness, multi-week replay (replay.py), loaders for the
-                 public recordings (recordings.py) and trace-derived metrics (traces.py)
+                 public recordings (recordings.py, aiops2025.py) and trace-derived metrics (traces.py)
 docs/            findings, integrations, and the project page (index.html, for GitHub Pages;
                  its alerts and results table are written by scripts/site_build.py)
 examples/        OTel Collector, Prometheus, mapping rules
