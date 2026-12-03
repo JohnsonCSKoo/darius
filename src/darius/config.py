@@ -101,6 +101,9 @@ class EngineConfig:
     #     vector cannot drop roles: a random projection mixes them before storage.
     bg_scope: str = "all"
     dtw_roles: str = "all"
+    # Round 10: "last_hour" also compares the alert with the hour before it and lets that
+    # re-order the listed incidents (lasthour.py, results/v10/protocol.md). "off" = seasonal only.
+    second_view: str = "off"
     auto_threshold: bool = True
     calibration_quantile: float = 0.95
     calibration_samples: int = 200

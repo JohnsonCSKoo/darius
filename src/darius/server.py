@@ -203,6 +203,7 @@ def create_app(data_dir: str, cfg: EngineConfig | None = None, slack_webhook: st
             if not svc:
                 out.append({"alert": labels, "error": "no service/app/job label"})
                 continue
+            engine.note_alert(svc, alert)
             res = engine.query(svc)
             name = labels.get("alertname", "alert")
             text = slack_text(name, res)

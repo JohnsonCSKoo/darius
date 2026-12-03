@@ -8,7 +8,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .config import EngineConfig
-from .store import Incident
+from .store import Incident, incident_type
 
 
 @dataclass
@@ -18,6 +18,7 @@ class QueryWindow:
     l: np.ndarray
     z: np.ndarray | None = None       # (30, R) raw z-scores (reranker)
     size: float | None = None         # pre-normalisation metric norm (magnitude term)
+    raw: np.ndarray | None = None     # (390, R) step values up to the window's end (second_view)
 
 
 @dataclass
@@ -278,7 +279,10 @@ def hybrid_params(cfg: EngineConfig, store=None):
 
 
 def find_matches(store, service: str, windows: list[QueryWindow], cfg: EngineConfig,
-                 ts_max: int | None = None, exclude=None, top: int = 3) -> dict:
+                 ts_max: int | None = None, exclude=None, top: int | None = 3, distinct: bool = True) -> dict:
+    """The most similar past incidents: the first `top` in rank order, with distinct=True only
+    the first of each fault type (store.incident_type). They are always listed; `confident`
+    marks the ones whose own score passed the threshold."""
     with store.lock:                                  # consistent snapshot while labelling may run
         containers = [c for c in store.searchables() if c is not store.library]
         incs = list(store.incidents.values())
@@ -332,20 +336,36 @@ def find_matches(store, service: str, windows: list[QueryWindow], cfg: EngineCon
     from .rerank import decide_and_rank, novelty_term
     qnorm = float(np.linalg.norm(qz)) if qz is not None else None
     order, decision, vetoed = decide_and_rank(raw_scores, bg, set(raw_scores), p, rr, rr_bg, qnorm)
-    gate = decision >= cfg.threshold and not vetoed
     # novelty: computed on darius's own shortlist (before the reranker re-orders it), as in the gate
     nov = novelty_term(sorted(raw_scores, key=lambda k: -raw_scores[k]), rr, p.k, qnorm)
     confidence = decision
     if p.novelty_mode == "rank" and p.novelty_gamma > 0 and nov is not None:
         confidence = decision - p.novelty_gamma * nov
-    matches = []
-    for i, inc_id in enumerate(order[:top]):
+    second = None
+    if getattr(cfg, "second_view", "off") == "last_hour" and windows and windows[0].raw is not None:
+        from . import lasthour
+        z2, second = lasthour.last_hour_z(windows[0].raw, fallback=cfg.extra.get("second_view_fallback", True))
+        if z2 is not None:
+            order, second = lasthour.rank(library, z2, windows[0].l, cfg, order, ts_max, exclude), "used"
+    # The decision belongs to the best-scoring incident; the reranker then orders them by shape.
+    # Every other incident is held to the same test with its own score.
+    scores = {k: contrast(v, bg, cfg.background_penalty, cfg.background_mode) for k, v in raw_scores.items()}
+    best_id = max(scores, key=scores.get) if scores else None
+    extra = scores[best_id] - decision if scores else 0.0                  # the novelty term, when it is in the gate
+    matches, seen = [], set()
+    for inc_id in order:
+        if top is not None and len(matches) >= top:
+            break
         inc = incidents[inc_id]
+        key, kind_name = incident_type(inc)
+        if distinct and key in seen:
+            continue
+        seen.add(key)
         raw, ts, peak = info[inc_id]
-        score = contrast(raw, bg, cfg.background_penalty, cfg.background_mode)
-        m = {"incident": inc_id, "title": inc.title, "url": inc.url, "service": inc.service,
-             "score": round(score, 4), "raw_score": round(raw, 4), "matched_at": ts, "peak_z": round(peak, 2),
-             "above_threshold": bool(gate and (i < p.k if p.rerank != "none" else score >= cfg.threshold))}
+        own = decision if inc_id == best_id else scores[inc_id] - extra
+        m = {"incident": inc_id, "type": kind_name, "title": inc.title, "url": inc.url, "service": inc.service,
+             "start": inc.start, "end": inc.end, "score": round(scores[inc_id], 4), "raw_score": round(raw, 4),
+             "matched_at": ts, "peak_z": round(peak, 2), "confident": bool(own >= cfg.threshold and not vetoed)}
         if rr is not None and inc_id in rr:
             m["rerank_distance"] = round(float(rr[inc_id]), 3)
         matches.append(m)
@@ -359,11 +379,12 @@ def find_matches(store, service: str, windows: list[QueryWindow], cfg: EngineCon
         "novelty_mode": p.novelty_mode,
         "threshold": round(float(cfg.threshold), 4),
         "background_score": round(bg, 4),
-        "novel": not gate,
+        "confident": any(m["confident"] for m in matches),
         "rerank": p.rerank,
         "vetoed": bool(vetoed),
         "history_distance": None if rr_bg is None else round(rr_bg, 3),
         "live_roles": live,
+        "second_view": second,
         "matches": matches,
         "unlabelled": [{"service": s, "at": t, "score": round(sc, 4)} for s, t, sc in loose[:top]
                        if sc >= cfg.unlabelled_min_score],

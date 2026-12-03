@@ -12,8 +12,9 @@ logs ----> Drain3 templates (hosts/IPs/IDs masked) -> TF-IDF counts -> hashed 12
                  |
 alert -> last 3 windows -> library score per incident (fused 0.5 metrics / 0.5 logs, x magnitude term)
       -> minus best score against unlabelled history (one FlatView scan, x magnitude term)
-      -> gate: self-calibrated threshold (+ ratio veto)          -> "looks new"
-      -> rerank darius's top 20 by DTW on raw z windows          -> Slack / annotations / JSON
+      -> rerank darius's top 20 by DTW on raw z windows
+      -> list the first incident of each fault type, up to 3     -> Slack / annotations / JSON
+      -> mark `confident`: own score >= self-calibrated threshold, unless the ratio veto applies
 ```
 
 - **Background contrast:** a failure shape that normal history is full of, such as traffic surges or quiet periods, is not evidence of a repeat. The incident score is reduced by the best match in unlabelled history.
@@ -25,7 +26,7 @@ alert -> last 3 windows -> library score per incident (fused 0.5 metrics / 0.5 l
   - **Novelty term** (`novelty_gamma = 2.0`): lowers the decision by the relative distance to the closest shortlisted incident.
     - `novelty_mode = "auto"` (round 7): at each calibration, darius measures leave-one-out R@1 over its own incident library. Below 0.7, or with fewer than 5 incidents that share a type, the term is in the gate. Otherwise it only orders alerts.
     - Every result reports `novelty` and the `novelty_mode` in force. `"gate"` and `"rank"` fix the mode by hand.
-  - **Ratio veto** (`rerank_ratio_max = 1.25`): turns a match into "looks new" when the alert sits closer to unlabelled normal history than to the best incident. Since round 9 the limit widens as fewer of the alert window's 8 roles are live: 1.25 × √(8 / live roles) (`veto_live = "scaled"`).
+  - **Ratio veto** (`rerank_ratio_max = 1.25`): no incident is marked `confident` when the alert sits closer to unlabelled normal history than to the best incident. Since round 9 the limit widens as fewer of the alert window's 8 roles are live: 1.25 × √(8 / live roles) (`veto_live = "scaled"`).
 - **Storage:**
   - Segments under 20k windows are flat and zero-centred, so a single lookup table covers every segment. Numba kernels scan them all at once and turn the scan into distance estimates in the same pass.
   - RAM per window: 32 B metric code + 16 B log code + four fp16 factors + 4 B uint32 timestamp. Each window's size (fp16, 2 B) stays on disk, memory-mapped.
@@ -44,6 +45,8 @@ src/darius/
   store.py       hot/daily/weekly tiers, retention, incident library, z-score series
   query.py       search, background contrast, incident ranking, hybrid gate + rerank
   rerank.py      DTW/Euclidean distances, magnitude term, novelty term, rank fusion, ratio veto
+  lasthour.py    optional last-hour view of an alert and its incidents (off; failed its test in round 10)
+  alerts.py      labels and start times of incoming alerts, bounded in size
   engine.py      streaming ingest with watermarks, self-calibration, library leave-one-out R@1
   server.py      FastAPI app, auth, OTLP and remote_write receivers
   ingest/        metric-to-role mapping, OTLP and remote_write decoding

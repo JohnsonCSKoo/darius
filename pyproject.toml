@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "darius"
 version = "0.1.0.dev0"
-description = "Telemetry deja vu engine: finds past incidents that match the shape of a failure happening now."
+description = "Shows the past incidents most similar to a firing alert, from metrics and logs."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "AGPL-3.0-only" }

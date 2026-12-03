@@ -61,4 +61,4 @@ def test_labelled_incident_is_found_with_temporal_query(tmp_path):
          QueryWindow(T0 + DAY_S + 3540, shape[0], logs[0])]
     res = find_matches(st, "api", q, EngineConfig(threshold=0.5))
     assert res["matches"][0]["incident"] == "INC-1"
-    assert not res["novel"]
+    assert res["confident"] and res["matches"][0]["confident"]

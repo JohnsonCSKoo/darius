@@ -104,7 +104,7 @@ def test_hybrid_rerank_and_veto_end_to_end(tmp_path):
             assert res["rerank"] == cfg.rerank
             assert res["matches"][0]["incident"] == "INC-1"
             assert "rerank_distance" in res["matches"][0]
-            assert res["novel"] is expect_novel and res["vetoed"] is expect_novel
+            assert res["confident"] is not expect_novel and res["vetoed"] is expect_novel
             assert app.state.engine.store.stats()["library_ram_bytes_per_window"] > 1500
 
 
@@ -117,7 +117,7 @@ def test_calibration_scores_windows_like_live_alerts(tmp_path):
     with TestClient(app) as client:
         for a in range(0, 2 * 8640, 720):
             _post_range(client, ds, a, a + 720)
-        samples = app.state.engine._normal_samples(10, np.random.default_rng(0), anomalous=False)
+        samples = app.state.engine._normal_samples(10, anomalous=False)
         assert samples
         for _, wins in samples:
             assert wins[0].z is not None and wins[0].z.shape == (30, 8)

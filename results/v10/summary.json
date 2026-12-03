@@ -1,0 +1,405 @@
+{
+ "sets": {
+  "gaia": {
+   "first": {
+    "n": 1254,
+    "baseline": 0.970494417862839,
+    "view": 0.9720893141945773,
+    "wins": 7,
+    "losses": 5,
+    "p": 0.7744140625,
+    "baseline_by_type": 0.7526048663979698,
+    "view_by_type": 0.7510884709160571
+   },
+   "first_and_confident": {
+    "n": 1254,
+    "baseline": 0.7472089314194578,
+    "view": 0.7057416267942583,
+    "wins": 27,
+    "losses": 79,
+    "p": 4.327784883923506e-07
+   },
+   "listed_types": {
+    "default": 1.0,
+    "last-hour view": 1.0,
+    "3 commonest types so far": 1.0
+   },
+   "first_3_incidents": {
+    "default": 0.9848484848484849,
+    "last-hour view": 0.9864433811802232
+   },
+   "commonest_first": 0.9250398724082934,
+   "dtw_knn_first": 0.9625199362041468,
+   "gate": {
+    "repeat_pass": 0.8700159489633174,
+    "repeat_correct_and_pass": 0.8620414673046252,
+    "new_pass": 0.024291497975708502,
+    "new": 1235,
+    "open_set_auroc": 0.9887169155867217,
+    "background_pass": 0.039735099337748346,
+    "lookalike_pass": 0.16666666666666666
+   },
+   "new_any_listed_confident": 0.022672064777327937,
+   "gate_unchanged": true,
+   "second_view": {
+    "used": 1183,
+    "nothing changed against the last hour": 42,
+    "already running in the last hour": 18,
+    "too little data in the last hour": 11
+   },
+   "slow_burn": {
+    "n": 1254,
+    "baseline": 0.970494417862839,
+    "0": {
+     "view": 0.9720893141945773,
+     "without_fallback": 0.9760765550239234,
+     "fell_back": 0.05901116427432217
+    },
+    "20": {
+     "view": 0.970494417862839,
+     "without_fallback": 0.9720893141945773,
+     "fell_back": 0.9872408293460925
+    },
+    "30": {
+     "view": 0.9712918660287081,
+     "without_fallback": 0.9688995215311005,
+     "fell_back": 0.9880382775119617
+    },
+    "40": {
+     "view": 0.970494417862839,
+     "without_fallback": 0.9681020733652312,
+     "fell_back": 0.9832535885167464
+    },
+    "60": {
+     "view": 0.9696969696969697,
+     "without_fallback": 0.9665071770334929,
+     "fell_back": 0.6251993620414673
+    }
+   }
+  },
+  "openrca-bank": {
+   "first": {
+    "n": 128,
+    "baseline": 0.3125,
+    "view": 0.3515625,
+    "wins": 12,
+    "losses": 7,
+    "p": 0.359283447265625,
+    "baseline_by_type": 0.26000417872897713,
+    "view_by_type": 0.28754071029776673
+   },
+   "first_and_confident": {
+    "n": 128,
+    "baseline": 0.0390625,
+    "view": 0.0390625,
+    "wins": 0,
+    "losses": 0,
+    "p": 1.0
+   },
+   "listed_types": {
+    "default": 0.6875,
+    "last-hour view": 0.7890625,
+    "3 commonest types so far": 0.65625
+   },
+   "first_3_incidents": {
+    "default": 0.6015625,
+    "last-hour view": 0.703125
+   },
+   "commonest_first": 0.21875,
+   "dtw_knn_first": 0.296875,
+   "gate": {
+    "repeat_pass": 0.078125,
+    "repeat_correct_and_pass": 0.046875,
+    "new_pass": 0.03333333333333333,
+    "new": 180,
+    "open_set_auroc": 0.5972005208333333,
+    "background_pass": 0.041666666666666664,
+    "lookalike_pass": null
+   },
+   "new_any_listed_confident": 0.027777777777777776,
+   "gate_unchanged": true,
+   "second_view": {
+    "nothing changed against the last hour": 24,
+    "used": 89,
+    "already running in the last hour": 14,
+    "too little data in the last hour": 1
+   },
+   "slow_burn": {
+    "n": 128,
+    "baseline": 0.3671875,
+    "0": {
+     "view": 0.4296875,
+     "without_fallback": 0.4609375,
+     "fell_back": 0.28125
+    },
+    "20": {
+     "view": 0.359375,
+     "without_fallback": 0.3671875,
+     "fell_back": 0.8046875
+    },
+    "30": {
+     "view": 0.34375,
+     "without_fallback": 0.375,
+     "fell_back": 0.78125
+    },
+    "40": {
+     "view": 0.3515625,
+     "without_fallback": 0.3515625,
+     "fell_back": 0.7734375
+    },
+    "60": {
+     "view": 0.375,
+     "without_fallback": 0.375,
+     "fell_back": 0.125
+    }
+   }
+  },
+  "openrca-market-1": {
+   "first": {
+    "n": 53,
+    "baseline": 0.4716981132075472,
+    "view": 0.41509433962264153,
+    "wins": 1,
+    "losses": 4,
+    "p": 0.375,
+    "baseline_by_type": 0.3850340136054422,
+    "view_by_type": 0.33146258503401366
+   },
+   "first_and_confident": {
+    "n": 53,
+    "baseline": 0.1320754716981132,
+    "view": 0.1320754716981132,
+    "wins": 0,
+    "losses": 0,
+    "p": 1.0
+   },
+   "listed_types": {
+    "default": 0.8113207547169812,
+    "last-hour view": 0.8113207547169812,
+    "3 commonest types so far": 0.24528301886792453
+   },
+   "first_3_incidents": {
+    "default": 0.7169811320754716,
+    "last-hour view": 0.6792452830188679
+   },
+   "commonest_first": 0.05660377358490566,
+   "dtw_knn_first": 0.4716981132075472,
+   "gate": {
+    "repeat_pass": 0.16981132075471697,
+    "repeat_correct_and_pass": 0.1509433962264151,
+    "new_pass": 0.061224489795918366,
+    "new": 245,
+    "open_set_auroc": 0.7346168656141702,
+    "background_pass": 0.2222222222222222,
+    "lookalike_pass": null
+   },
+   "new_any_listed_confident": 0.00816326530612245,
+   "gate_unchanged": true,
+   "second_view": {
+    "used": 39,
+    "already running in the last hour": 12,
+    "nothing changed against the last hour": 2
+   },
+   "slow_burn": {
+    "n": 53,
+    "baseline": 0.3584905660377358,
+    "0": {
+     "view": 0.39622641509433965,
+     "without_fallback": 0.37735849056603776,
+     "fell_back": 0.2641509433962264
+    },
+    "20": {
+     "view": 0.33962264150943394,
+     "without_fallback": 0.4339622641509434,
+     "fell_back": 0.9056603773584906
+    },
+    "30": {
+     "view": 0.33962264150943394,
+     "without_fallback": 0.32075471698113206,
+     "fell_back": 0.9056603773584906
+    },
+    "40": {
+     "view": 0.33962264150943394,
+     "without_fallback": 0.39622641509433965,
+     "fell_back": 0.9056603773584906
+    },
+    "60": {
+     "view": 0.32075471698113206,
+     "without_fallback": 0.39622641509433965,
+     "fell_back": 0.18867924528301888
+    }
+   }
+  },
+  "openrca-market-2": {
+   "first": {
+    "n": 63,
+    "baseline": 0.38095238095238093,
+    "view": 0.4126984126984127,
+    "wins": 4,
+    "losses": 2,
+    "p": 0.6875,
+    "baseline_by_type": 0.35753968253968255,
+    "view_by_type": 0.38253968253968257
+   },
+   "first_and_confident": {
+    "n": 63,
+    "baseline": 0.015873015873015872,
+    "view": 0.015873015873015872,
+    "wins": 0,
+    "losses": 0,
+    "p": 1.0
+   },
+   "listed_types": {
+    "default": 0.6666666666666666,
+    "last-hour view": 0.8095238095238095,
+    "3 commonest types so far": 0.23809523809523808
+   },
+   "first_3_incidents": {
+    "default": 0.6031746031746031,
+    "last-hour view": 0.7301587301587301
+   },
+   "commonest_first": 0.1111111111111111,
+   "dtw_knn_first": 0.3968253968253968,
+   "gate": {
+    "repeat_pass": 0.12698412698412698,
+    "repeat_correct_and_pass": 0.047619047619047616,
+    "new_pass": 0.024793388429752067,
+    "new": 242,
+    "open_set_auroc": 0.7233372687918143,
+    "background_pass": 0.0,
+    "lookalike_pass": null
+   },
+   "new_any_listed_confident": 0.02066115702479339,
+   "gate_unchanged": true,
+   "second_view": {
+    "used": 51,
+    "nothing changed against the last hour": 2,
+    "already running in the last hour": 10
+   },
+   "slow_burn": {
+    "n": 63,
+    "baseline": 0.3492063492063492,
+    "0": {
+     "view": 0.3968253968253968,
+     "without_fallback": 0.4126984126984127,
+     "fell_back": 0.19047619047619047
+    },
+    "20": {
+     "view": 0.3492063492063492,
+     "without_fallback": 0.4444444444444444,
+     "fell_back": 0.9047619047619048
+    },
+    "30": {
+     "view": 0.3492063492063492,
+     "without_fallback": 0.3333333333333333,
+     "fell_back": 0.8888888888888888
+    },
+    "40": {
+     "view": 0.3492063492063492,
+     "without_fallback": 0.31746031746031744,
+     "fell_back": 0.8888888888888888
+    },
+    "60": {
+     "view": 0.2222222222222222,
+     "without_fallback": 0.2222222222222222,
+     "fell_back": 0.20634920634920634
+    }
+   }
+  },
+  "openrca-telecom": {
+   "first": {
+    "n": 44,
+    "baseline": 0.7727272727272727,
+    "view": 0.7954545454545454,
+    "wins": 2,
+    "losses": 1,
+    "p": 1.0,
+    "baseline_by_type": 0.6715686274509804,
+    "view_by_type": 0.6833333333333333
+   },
+   "first_and_confident": {
+    "n": 44,
+    "baseline": 0.11363636363636363,
+    "view": 0.11363636363636363,
+    "wins": 0,
+    "losses": 0,
+    "p": 1.0
+   },
+   "listed_types": {
+    "default": 0.9318181818181818,
+    "last-hour view": 0.9772727272727273,
+    "3 commonest types so far": 0.6363636363636364
+   },
+   "first_3_incidents": {
+    "default": 0.8636363636363636,
+    "last-hour view": 0.8863636363636364
+   },
+   "commonest_first": 0.38636363636363635,
+   "dtw_knn_first": 0.7727272727272727,
+   "gate": {
+    "repeat_pass": 0.22727272727272727,
+    "repeat_correct_and_pass": 0.1590909090909091,
+    "new_pass": 0.06060606060606061,
+    "new": 66,
+    "open_set_auroc": 0.668904958677686,
+    "background_pass": 0.038461538461538464,
+    "lookalike_pass": null
+   },
+   "new_any_listed_confident": 0.06060606060606061,
+   "gate_unchanged": true,
+   "second_view": {
+    "used": 34,
+    "too little data in the last hour": 4,
+    "nothing changed against the last hour": 4,
+    "already running in the last hour": 2
+   },
+   "slow_burn": {
+    "n": 44,
+    "baseline": 0.7727272727272727,
+    "0": {
+     "view": 0.7727272727272727,
+     "without_fallback": 0.7727272727272727,
+     "fell_back": 0.1590909090909091
+    },
+    "20": {
+     "view": 0.7727272727272727,
+     "without_fallback": 0.8181818181818182,
+     "fell_back": 0.7272727272727273
+    },
+    "30": {
+     "view": 0.75,
+     "without_fallback": 0.75,
+     "fell_back": 0.6818181818181818
+    },
+    "40": {
+     "view": 0.75,
+     "without_fallback": 0.6590909090909091,
+     "fell_back": 0.7045454545454546
+    },
+    "60": {
+     "view": 0.6590909090909091,
+     "without_fallback": 0.6590909090909091,
+     "fell_back": 0.022727272727272728
+    }
+   }
+  }
+ },
+ "openrca_pooled": {
+  "n": 288,
+  "baseline": 0.4270833333333333,
+  "view": 0.4444444444444444,
+  "wins": 19,
+  "losses": 14,
+  "p": 0.48685024166479707
+ },
+ "rule": {
+  "gaia_first_holds": true,
+  "gaia_confident_holds": false,
+  "gaia_slow_burn_20_min_holds": true,
+  "gaia_slow_burn_30_min_holds": true,
+  "gaia_slow_burn_40_min_holds": true,
+  "openrca_improves": false,
+  "latency_under_100_ms": true
+ },
+ "passes": false
+}

@@ -25,8 +25,8 @@ def main(cache: str, days: float, out: str):
     captured = {}
     real = Engine.query
 
-    def query(self, service, at=None, top=3, cfg=None):
-        res = real(self, service, at=at, top=top, cfg=cfg)
+    def query(self, service, at=None, **kw):
+        res = real(self, service, at=at, **kw)
         if res.get("matches"):
             m = res["matches"][0]
             inc = self.store.incidents[m["incident"]]

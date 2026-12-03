@@ -51,3 +51,34 @@ def test_replay_end_to_end(tmp_path):
     assert dev["v0.5 default"]["repeats"] < m["repeats"]
     assert m["repeats"] > 0 and 0 <= m["recall@1"] <= 1 and m["new"] > 0
     assert "DTW-kNN" in s and (tmp_path / "out" / "toy-all.json").exists()
+
+
+def test_commonest_types_so_far():
+    from darius.bench.replay import commonest
+    from darius.store import Incident
+    inc = lambda *t: [Incident(str(i), "s", 0, 1, x) for i, x in enumerate(t)]        # noqa: E731
+    assert commonest(inc("a", "b", "b", "c", "d")) == ["b", "d", "c"]                 # ties: the most recent first
+    assert commonest([]) == []
+
+
+def test_round_10_replay_measures_listed_types_badges_and_slow_burns(tmp_path):
+    from darius.bench.replay import COMMONEST, SLOW_BURN_MIN, VARIANTS_V10
+    from darius.config import EngineConfig
+    runs = [replay(_recording(days=4), tmp_path, holdout=h, cfg=EngineConfig(second_view="last_hour"), variants=VARIANTS_V10)
+            for h in (None, "cpu")]
+    s = score(runs)
+    a, b = s["default"], s["last-hour view"]
+    for k in ("repeat_pass", "new_pass", "open_set_auroc", "background_pass"):
+        assert a[k] == b[k], "the view must not move the gate"
+    assert 0 <= a["badge_right"] <= a["recall@1"] <= a["recall@3_types"] <= 1 and a["new_badge"] is not None
+    assert s[COMMONEST]["recall@3"] == 1.0                      # two types in all
+    assert b["second_view"].get("used")
+    sb = [q for q in runs[0]["queries"] if q["kind"] == "slowburn"]
+    assert sb and not [q for q in runs[1]["queries"] if q["kind"] == "slowburn"]
+    for q in sb:
+        assert f"last-hour view, {SLOW_BURN_MIN[-1]} min" in q["results"]
+        assert q["results"]["last-hour view, 40 min"]["second_view"] != "used"
+        assert q["results"]["last-hour view, 40 min"]["top"] == q["results"]["default"]["top"]
+    empty = {"kind": "slowburn", "at": sb[0]["at"], "results": {"default": {"top": [], "types": [], "badges": [], "second_view": None}}}
+    assert score([{**runs[0], "queries": runs[0]["queries"] + [empty]}, runs[1]]) == s       # an alert with no data at all
+    assert all(c["tau"]["default"] == c["tau"]["last-hour view"] for c in runs[0]["calibration"] if c["tau"])

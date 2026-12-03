@@ -130,7 +130,7 @@ def test_novelty_rank_mode_keeps_the_gate_and_lowers_confidence(tmp_path):
     gate = find_matches(st, "api2", q, EngineConfig(novelty_gamma=2.0, novelty_mode="gate", **kw))
     rank = find_matches(st, "api2", q, EngineConfig(novelty_gamma=2.0, novelty_mode="rank", **kw))
     assert off["novelty"] is not None and off["novelty"] > 0
-    assert rank["best_score"] == off["best_score"] and rank["novel"] == off["novel"]
+    assert rank["best_score"] == off["best_score"] and rank["confident"] == off["confident"]
     assert abs(gate["best_score"] - (off["best_score"] - 2.0 * off["novelty"])) < 2e-3
     assert abs(rank["confidence"] - gate["best_score"]) < 2e-3
     assert off["confidence"] == off["best_score"]

@@ -37,13 +37,14 @@ from __future__ import annotations
 
 import json
 import time
+from collections import Counter
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Iterator, Protocol
 
 import numpy as np
 
-from ..config import DAY_S, EngineConfig, V02_SCORING
+from ..config import DAY_S, STEP_S, EngineConfig, V02_SCORING
 from ..engine import Engine, calibration_decisions
 from ..rerank import VETO_DROP
 from ..store import Incident
@@ -114,6 +115,11 @@ VARIANTS_V09 = {
     "background own + veto own": {**V08_DEFAULT, **_BGOWN, **_OWN},
     "DTW live + veto margin": {**V08_DEFAULT, **_DTWLIVE, **_SCALED},
 }
+# round 10 (results/v10/protocol.md): the shipped defaults, and the last-hour second view beside them
+VARIANTS_V10 = {"default": {"second_view": "off"}, "last-hour view": {"second_view": "last_hour"}}
+SLOW_BURN_AT_S = 360                          # the whole 5-minute window lies inside the fault
+SLOW_BURN_MIN = (0, 20, 30, 40, 60)           # how long it was already running in the hour before
+COMMONEST = "3 commonest types so far"
 VARIANTS = VARIANTS_V06
 PRODUCT = "v0.5 default"
 
@@ -155,12 +161,51 @@ def run_file(name: str, holdout: str | None) -> str:
     return f"{name}-{re.sub(r'[^A-Za-z0-9._ ()-]+', '_', holdout) if holdout else 'all'}.json"
 
 
+def _types(matches: list[dict], n: int = 3) -> list[dict]:
+    """The first incident of each type, as the API and Slack list them."""
+    seen, out = set(), []
+    for x in matches:
+        key = x["type"].casefold() or x["incident"]
+        if key not in seen:
+            seen.add(key)
+            out.append(x)
+            if len(out) == n:
+                break
+    return out
+
+
+def commonest(incidents, n: int = 3) -> list[str]:
+    """The n most frequent incident titles labelled so far; ties go to the most recent."""
+    count, last = {}, {}
+    for i, inc in enumerate(incidents):
+        count[inc.title] = count.get(inc.title, 0) + 1
+        last[inc.title] = i
+    return sorted(count, key=lambda k: (-count[k], -last[k]))[:n]
+
+
+def slow_burn_raw(ring, ts: int, minutes: int):
+    """The hour before the fault, its last `minutes` replaced by the alert window's own level, then
+    the window itself. ring: engine._RawRing; ts: end of the window, SLOW_BURN_AT_S into the fault."""
+    end = len(ring.v) - (ring.next_ts - STEP_S - ts) // STEP_S
+    win, skip = ring.v[end - 30:end], SLOW_BURN_AT_S // STEP_S
+    ref = ring.v[end - skip - 360:end - skip].copy()
+    if end - skip - 360 < 0 or end > len(ring.v) or len(win) != 30:
+        return None
+    if minutes:
+        n = minutes * 60 // STEP_S
+        ref[-n:] = np.tile(win, (n // 30 + 1, 1))[-n:]
+    return np.vstack([ref, win])
+
+
 def _summary(res: dict, tau: float) -> dict:
+    """res: a query with top=None, distinct=False (every incident, in rank order)."""
     m = res.get("matches") or []
+    shown = _types(m)
     dec = float(res.get("best_score", 0.0)) - (VETO_DROP if res.get("vetoed") else 0.0)
-    return {"decision": dec, "pass": bool(m) and not res.get("novel", True), "tau": tau,
+    return {"decision": dec, "pass": bool(res.get("confident")), "tau": tau,
             "novelty": res.get("novelty"), "mode": res.get("novelty_mode"),
-            "top": [x["title"] for x in m], "vetoed": bool(res.get("vetoed")),
+            "top": [x["title"] for x in m[:TOP]], "types": [x["title"] for x in shown],
+            "badges": [x["confident"] for x in shown], "second_view": res.get("second_view"), "vetoed": bool(res.get("vetoed")),
             "raw": m[0]["raw_score"] if m else None, "background": res.get("background_score"),
             "nearest_unlabelled": (res.get("unlabelled") or [None])[0]}
 
@@ -216,6 +261,8 @@ def _replay(eng: Engine, rec: Recording, out_dir: Path, holdout: str | None, bas
     product = next(iter(variants))
     cfgs = _cfgs(base, variants)
     taus = {n: base.threshold for n in cfgs}
+    gate = lambda c: replace(c, second_view="off", threshold=0.0, extra={})            # noqa: E731  what tau depends on
+    slow = holdout is None and any(c.second_view != "off" for c in cfgs.values())
     pending_cal = {"flag": False}
     eng._recalibrate_async = lambda: pending_cal.__setitem__("flag", True)      # run it ourselves, in order
     rng = np.random.default_rng(seed)
@@ -226,6 +273,8 @@ def _replay(eng: Engine, rec: Recording, out_dir: Path, holdout: str | None, bas
     for f in rec.faults:
         if f.start + ALERT_DELAY_S < t_end:
             events.append((f.start + ALERT_DELAY_S, 1, "query", f))
+        if slow and not f.lookalike and SLOW_BURN_AT_S <= f.end - f.start and f.start + SLOW_BURN_AT_S < t_end:
+            events.append((f.start + SLOW_BURN_AT_S, 1, "slowburn", f))
         if not f.lookalike and f.kind != holdout and f.end + LABEL_DELAY_S < t_end:
             events.append((f.end + LABEL_DELAY_S, 0, "label", f))
     busy = sorted((f.service, f.start - 3600, f.end + 3600) for f in rec.faults)
@@ -259,7 +308,7 @@ def _replay(eng: Engine, rec: Recording, out_dir: Path, holdout: str | None, bas
 
     def calibrate(now):
         nonlocal last_cal
-        samples, kind = eng.calibration_samples(seed=int(now // 3600))
+        samples, kind = eng.calibration_samples()               # the live engine's fixed seed
         from ..engine import library_recall
         r1, n_loo = library_recall(eng.store, base)          # v0.7: novelty_mode "auto" reads it
         eng.store.library_r1 = r1
@@ -267,12 +316,14 @@ def _replay(eng: Engine, rec: Recording, out_dir: Path, holdout: str | None, bas
         row = {"at": now, "sample": kind, "n": len(samples), "labels": stats["labels"], "tau": {},
                "library_r1": r1, "library_r1_incidents": n_loo}
         if len(samples) >= base.calibration_min_samples:
+            same: list = []                                          # variants that differ only in the order share tau
             for n, c in cfgs.items():
-                c.threshold = taus[n]
-                dec = calibration_decisions(eng.store, samples, c)
-                if len(dec) >= base.calibration_min_samples:
-                    taus[n] = float(np.quantile(dec, base.calibration_quantile))
-                row["tau"][n] = taus[n]
+                twin = next((t for g, t in same if g == gate(c)), None)
+                if twin is None:
+                    dec = calibration_decisions(eng.store, samples, c)
+                    twin = float(np.quantile(dec, base.calibration_quantile)) if len(dec) >= base.calibration_min_samples else taus[n]
+                    same.append((gate(c), twin))
+                row["tau"][n] = taus[n] = twin
         for n, c in cfgs.items():
             c.threshold = taus[n]
         calib_log.append(row)
@@ -292,6 +343,28 @@ def _replay(eng: Engine, rec: Recording, out_dir: Path, holdout: str | None, bas
                 labelled_kinds.setdefault(f.kind, t)
                 stats["labels"] += 1
                 pending_cal["flag"] = True
+                continue
+            if what == "slowburn":
+                f = payload
+                w, st = window_at(f.service, t), eng.state.get(f.service)
+                if w is None or labelled_kinds.get(f.kind, t + 1) > t:
+                    continue
+                q = Query("slowburn", f.id, f.kind, f.service, t)
+                brief = lambda r: {"top": [x["title"] for x in r["matches"][:1]], "types": [x["title"] for x in _types(r["matches"])],   # noqa: E731
+                                   "badges": [x["confident"] for x in r["matches"][:1]], "second_view": r.get("second_view")}
+                for n, c in cfgs.items():
+                    if c.second_view == "off":
+                        q.results[n] = brief(eng.query(f.service, at=t, top=None, distinct=False, cfg=c))
+                        continue
+                    bare = replace(c, extra={**c.extra, "second_view_fallback": False})
+                    for mins in SLOW_BURN_MIN:
+                        raw = slow_burn_raw(st.raw, w.ts, mins)
+                        if raw is None:
+                            stats["slowburn_no_hour"] = stats.get("slowburn_no_hour", 0) + 1
+                            break
+                        for label, cc in ((f"{n}, {mins} min", c), (f"{n} without fallback, {mins} min", bare)):
+                            q.results[label] = brief(eng.query(f.service, at=t, top=None, distinct=False, cfg=cc, raw=raw))
+                queries.append(q)
                 continue
             if what == "background":
                 svc = payload
@@ -314,7 +387,7 @@ def _replay(eng: Engine, rec: Recording, out_dir: Path, holdout: str | None, bas
                 continue
             for n, c in cfgs.items():
                 t0 = time.perf_counter()
-                res = eng.query(q.service, at=t, top=TOP, cfg=c)
+                res = eng.query(q.service, at=t, top=None, distinct=False, cfg=c)
                 if n == product:
                     lat.append((time.perf_counter() - t0) * 1000)
                 if "error" in res:
@@ -322,6 +395,7 @@ def _replay(eng: Engine, rec: Recording, out_dir: Path, holdout: str | None, bas
                 q.results[n] = _summary(res, taus[n])
             else:
                 q.results["DTW-kNN"] = {"top": [_dtw_knn(eng, w.z, w.ts - 900, (q.service, w.ts - 6 * 3600, w.ts))]}
+                q.results[COMMONEST] = {"top": commonest(eng.store.incidents.values())}
                 queries.append(q)
 
     next_report = rec.t0 + DAY_S
@@ -369,7 +443,7 @@ def score(runs: list[dict], span: tuple[float, float | None] | None = None) -> d
         variants = list(full["variants"]) + [n for n, (src, _) in DERIVED_RANK.items() if src in full["variants"]]
     else:
         variants = list(VARIANTS_V05)
-    variants += ["DTW-kNN"]
+    variants += ["DTW-kNN"] + ([COMMONEST] if any(COMMONEST in q["results"] for q in full["queries"][:50]) else [])
 
     def inside(q, r):
         if span is None:
@@ -380,7 +454,7 @@ def score(runs: list[dict], span: tuple[float, float | None] | None = None) -> d
     out = {}
     for n in variants:
         m = {}
-        fq = [q for q in full["queries"] if inside(q, full)]
+        fq = [q for q in full["queries"] if inside(q, full) and q["kind"] != "slowburn"]      # scored by results/v10
         rep = [q for q in fq if q["kind"] == "repeat" and _has_signal(q)]
         new = [q for r in runs for q in r["queries"] if q["kind"] == "new" and _has_signal(q) and inside(q, r)]
         look = [q for q in fq if q["kind"] == "lookalike" and _has_signal(q)]
@@ -392,7 +466,14 @@ def score(runs: list[dict], span: tuple[float, float | None] | None = None) -> d
         m["repeats"] = len(rep)
         m["recall@1"] = float(np.mean([t[:1] == [q["fault_kind"]] for t, q in zip(top, rep)]))
         m["recall@3"] = float(np.mean([q["fault_kind"] in t[:3] for t, q in zip(top, rep)]))
-        if n != "DTW-kNN":
+        if n not in ("DTW-kNN", COMMONEST):
+            if all("types" in q["results"][n] for q in rep):             # round 10
+                R = [q["results"][n] for q in rep]
+                m["recall@3_types"] = float(np.mean([q["fault_kind"] in x["types"] for x, q in zip(R, rep)]))
+                m["badge_right"] = float(np.mean([x["types"][:1] == [q["fault_kind"]] and x["badges"][:1] == [True]
+                                                  for x, q in zip(R, rep)]))
+                m["new_badge"] = float(np.mean([any(q["results"][n]["badges"]) for q in new])) if new else None
+                m["second_view"] = dict(Counter(x["second_view"] for x in R))
             res = lambda qs: [q["results"][n] for q in qs]   # noqa: E731
             m["repeat_pass"] = float(np.mean([x["pass"] for x in res(rep)]))
             m["repeat_correct_and_pass"] = float(np.mean([x["pass"] and x["top"][:1] == [q["fault_kind"]]
@@ -430,13 +511,13 @@ MIN_HOLDOUT = 4                 # hold out a fault type only if it occurs at lea
 
 
 def _run_one(args):
-    kind, cache, out, holdout, max_days, baseline, variants = args
+    kind, cache, out, holdout, max_days, baseline, variants, overrides = args
     from .winproc import unthrottle_self
     unthrottle_self()
     from .recordings import GridRecording
     rec = GridRecording.load(Path(cache))
     t = time.time()
-    R = replay(rec, Path(out) / "runs", holdout=holdout, max_days=max_days, cfg=EngineConfig(baseline=baseline),
+    R = replay(rec, Path(out) / "runs", holdout=holdout, max_days=max_days, cfg=EngineConfig(baseline=baseline, **overrides),
                variants=variants)
     log(f"  [{kind}] holdout={holdout}: {len(R['queries'])} queries in {time.time() - t:.0f}s")
     return kind, holdout
@@ -444,12 +525,12 @@ def _run_one(args):
 
 def main(specs: dict[str, Path], cache_root: Path, out: Path, jobs: int = 4, holdouts: bool = True,
          max_days: float | None = None, baseline: str = "v05", variants: dict | None = None,
-         spans: dict | None = None, title: str = "darius replay benchmark (v0.6)", run: bool = True):
+         spans: dict | None = None, title: str = "darius replay benchmark (v0.6)", run: bool = True,
+         overrides: dict | None = None):
     """specs: recording kind -> raw data root (gaia, openrca-bank, openrca-market-1, openrca-market-2).
     max_days: float, or {kind: float} per recording. spans: {kind: (lo_days, hi_days)} to score."""
     variants = variants or VARIANTS
     from concurrent.futures import ProcessPoolExecutor
-    from collections import Counter
     from .recordings import load_or_build
     out = Path(out)
     tasks, recs = [], {}
@@ -459,7 +540,7 @@ def main(specs: dict[str, Path], cache_root: Path, out: Path, jobs: int = 4, hol
         counts = Counter(f.kind for f in rec.faults if not f.lookalike)
         hs = [None] + ([k for k, n in sorted(counts.items()) if n >= MIN_HOLDOUT] if holdouts else [])
         md = max_days.get(kind) if isinstance(max_days, dict) else max_days
-        tasks += [(kind, str(Path(cache_root) / kind), str(out), h, md, baseline, variants) for h in hs
+        tasks += [(kind, str(Path(cache_root) / kind), str(out), h, md, baseline, variants, overrides or {}) for h in hs
                   if not (out / "runs" / run_file(rec.name, h)).exists()]      # resumable
         del rec.grid, rec.logs
     if run and tasks:
@@ -522,6 +603,12 @@ def write_report(S: dict, path: Path, title: str = "darius replay benchmark (v0.
               f"on disk (segments + z-series), {_f(full['store'].get('segment_ram_bytes_per_window'), 0)} B RAM per stored "
               f"window, {full['store'].get('library_windows', 0)} library windows "
               f"({_f(full['store'].get('library_ram_bytes_per_window'), 0)} B each).", ""]
+        if any("recall@3_types" in m for m in s["scores"].values()):
+            L.append(_table(["Repeats", "Right type first", "In the first 3 incidents", "In the 3 listed types",
+                             "First is right and confident", "New faults: any listed is confident"],
+                            [[n, _f(m["recall@1"]), _f(m["recall@3"]), _f(m["recall@3"] if n == COMMONEST else m.get("recall@3_types")),
+                              _f(m.get("badge_right")), _f(m.get("new_badge"))] for n, m in s["scores"].items()]))
+            L += [""]
         rows = []
         for n, m in s["scores"].items():
             rows.append([n, m.get("repeats"), _f(m.get("recall@1")), _f(m.get("recall@3")), _f(m.get("repeat_pass"), 2),

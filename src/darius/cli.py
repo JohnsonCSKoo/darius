@@ -10,20 +10,10 @@
 from __future__ import annotations
 
 import argparse
-import datetime as dt
 import json
 import sys
 import time
 from pathlib import Path
-
-
-def _ts(s: str) -> int:
-    if s.isdigit():
-        return int(s)
-    d = dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
-    if d.tzinfo is None:
-        d = d.replace(tzinfo=dt.timezone.utc)
-    return int(d.timestamp())
 
 
 def cmd_serve(a):
@@ -37,15 +27,19 @@ def cmd_serve(a):
 
 
 def cmd_label(a):
+    from .alerts import to_epoch
     from .engine import Engine
     from .store import Incident
     eng = Engine(a.data)
-    n = eng.label(Incident(a.id, a.service, _ts(a.start), _ts(a.end), a.title or "", a.url or ""))
+    n = eng.label(Incident(a.id, a.service, to_epoch(a.start), to_epoch(a.end), a.title or "", a.url or ""), calibrate=False)
+    eng.calibrate(); eng.close()                  # a background thread would die with this process
     print(f"labelled {a.id}: {n} windows copied into the incident library")
 
 
 def cmd_import_alerts(a):
-    """Import resolved alerts (a JSON list of Alertmanager alerts with startsAt/endsAt) as incidents."""
+    """Import resolved alerts (a JSON list of Alertmanager alerts with startsAt/endsAt) as incidents,
+    one per firing. Importing the same firing again updates it."""
+    from .alerts import capture, occurrence_id, to_epoch
     from .engine import Engine
     from .server import _service_of
     from .store import Incident
@@ -54,15 +48,20 @@ def cmd_import_alerts(a):
     if isinstance(alerts, dict):
         alerts = alerts.get("alerts", [])
     n = 0
-    for i, al in enumerate(alerts):
+    for al in alerts:
         labels = al.get("labels", {})
         svc = _service_of(labels)
         if not svc or not al.get("endsAt") or al["endsAt"].startswith("0001"):
             continue
-        inc_id = al.get("fingerprint") or f"ALERT-{i}"
-        eng.label(Incident(inc_id, svc, _ts(al["startsAt"]), _ts(al["endsAt"]), labels.get("alertname", ""),
-                           al.get("generatorURL", "")))
+        start = to_epoch(al["startsAt"])
+        old = eng.store.incidents.get(al.get("fingerprint"))          # earlier versions used the bare fingerprint
+        inc_id = old.id if old is not None and old.start == start else occurrence_id(al, start)
+        eng.label(Incident(inc_id, svc, start, to_epoch(al["endsAt"]), labels.get("alertname", ""),
+                           al.get("generatorURL", ""), {"alerts": [capture(al)]}), calibrate=False)
         n += 1
+    if n:
+        eng.calibrate()
+    eng.close()
     print(f"imported {n} incidents")
 
 

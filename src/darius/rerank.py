@@ -11,7 +11,7 @@ Shared by the product query path and both benchmarks so they cannot drift apart.
   extra A   magnitude: positive darius scores x exp(-beta |log(size_alert / size_incident)|),
             size = pre-normalisation norm of the metric window
   extra B   ratio veto: d(alert, best shortlisted incident) / d(alert, nearest unlabelled
-            history window) > ratio_max -> "looks new". (Dividing by a per-query constant
+            history window) > ratio_max -> no match is confident. (Dividing by a per-query constant
             cannot re-order candidates, so the ratio only acts on the decision.)
   novelty   (v0.4) decision -= gamma * d_best / |z_alert|: the relative magnitude-aware
             mismatch to the closest shortlisted incident. A never-seen fault type tends

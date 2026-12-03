@@ -11,20 +11,27 @@ forward for up to 3 steps, then becomes missing (z = 0).
 
 from __future__ import annotations
 
+import hashlib
 import json
+import logging
+import os
 import threading
 import time
 from collections import Counter, deque
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 
+from .alerts import BEFORE_S, MAX_PER_INCIDENT, MAX_RECENT, capture
 from .config import DAY_S, N_ROLES, ROLES, STEP_S, STRIDE_S, STRIDE_STEPS, WINDOW_STEPS, EngineConfig
 from .featurize import LogTemplater, StreamingBaseline, StreamingLogVectorizer, metric_vector
+from .lasthour import RAW_STEPS
 from .query import QueryWindow, find_matches
 from .store import Incident, Store
 
 _ROLE_IDX = {r: i for i, r in enumerate(ROLES)}
+log = logging.getLogger("darius")
 
 
 class _Step:
@@ -49,22 +56,51 @@ class _ServiceState:
         self.log_steps = deque(maxlen=WINDOW_STEPS)
         self.recent: deque[QueryWindow] = deque(maxlen=8)
         self.dark = deque(maxlen=WINDOW_STEPS)       # step had no data in any role (v0.7 gap edges)
+        self.raw: _RawRing | None = None             # recent step values, second_view only
+
+
+RAW_FLUSH = 60             # steps kept in RAM before they are written (10 minutes)
+
+
+class _RawRing:
+    """The last 70 minutes of step values: the reference hour of every recent window. 13 KB a service."""
+
+    def __init__(self, start_ts: int, before: np.ndarray):
+        self.v = np.full((RAW_STEPS + 30, N_ROLES), np.nan, np.float32)
+        self.v[-len(before):] = before
+        self.next_ts, self.unsaved = start_ts, 0                       # ts of the next step
+
+    def add(self, vals: np.ndarray) -> None:
+        self.v[:-1] = self.v[1:]
+        self.v[-1] = vals
+        self.next_ts += STEP_S
+        self.unsaved += 1
+
+    def until(self, ts: int) -> np.ndarray | None:
+        """(390, R) ending with the step at ts."""
+        end = len(self.v) - (self.next_ts - STEP_S - ts) // STEP_S
+        return self.v[end - RAW_STEPS:end].copy() if RAW_STEPS <= end <= len(self.v) else None
 
 
 class Engine:
     def __init__(self, data_dir: str | Path, cfg: EngineConfig | None = None):
         self.cfg = cfg or EngineConfig()
+        if self.cfg.second_view not in ("off", "last_hour"):
+            raise ValueError(f"unknown second_view {self.cfg.second_view!r}")
         self.root = Path(data_dir)
         self.store = Store(self.root, self.cfg)
         self.templater = LogTemplater()
         self.logvec = StreamingLogVectorizer()
         self.state: dict[str, _ServiceState] = {}
+        f = self.root / "alerts.json"
+        self.alerts: deque[dict] = deque(json.loads(f.read_text(encoding="utf-8")) if f.exists() else [], MAX_RECENT)
         self.lock = threading.RLock()
         self._last_day: int | None = None
         self._calibrating = threading.Lock()
         self._closed = False
         self.calibration: dict = {"threshold": self.cfg.threshold, "source": "default"}
         self._load_log_state()
+        self._saved_baselines: dict[str, dict] = self._load_baselines()      # taken over when a service sends data
         cal = self.root / "calibration.json"
         if self.cfg.auto_threshold and cal.exists():
             self.calibration = json.loads(cal.read_text())
@@ -85,9 +121,42 @@ class Engine:
             self.templater.miner.persistence_handler = FilePersistence(str(snap))
             self.templater.miner.load_state()
 
+    def _load_baselines(self) -> dict[str, dict]:
+        """What each service learned as normal (baselines.npz). Data directories written
+        before this existed have no file; a damaged one is reported and learned again."""
+        f = self.root / "baselines.npz"
+        if not f.exists():
+            return {}
+        try:
+            with np.load(f, allow_pickle=False) as z:
+                return {str(s): {k: z[f"{i}/{k}"] for k in ("mode", "hours", "med", "mad", "dev", "cur_hour", "cur")}
+                        for i, s in enumerate(z["services"])}
+        except Exception as e:
+            log.warning("cannot read %s (%s): learning baselines again", f, e)
+            return {}
+
+    def _save_baselines(self):
+        states = {**self._saved_baselines, **{s: st.baseline.state() for s, st in self.state.items()}}
+        arrays = {f"{i}/{k}": v for i, s in enumerate(states) for k, v in states[s].items()}
+        tmp = self.root / "baselines.npz.tmp"
+        with open(tmp, "wb") as f:                        # a crash while writing must not lose the old file
+            np.savez(f, services=np.array(list(states), dtype=str), **arrays)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, self.root / "baselines.npz")
+
+    def _save_alerts(self):
+        tmp = self.root / "alerts.json.tmp"
+        tmp.write_text(json.dumps(list(self.alerts)), encoding="utf-8")
+        os.replace(tmp, self.root / "alerts.json")
+
     def save(self):
         with self.lock:
+            for s, st in self.state.items():
+                self._save_raw(s, st)
             self.store.checkpoint()
+            self._save_baselines()
+            self._save_alerts()
             (self.root / "logstate.json").write_text(json.dumps({"n_windows": self.logvec.n_windows,
                                                                  "df": {str(k): v for k, v in self.logvec.df.items()}}))
             from drain3.file_persistence import FilePersistence
@@ -98,6 +167,8 @@ class Engine:
     def _st(self, service: str) -> _ServiceState:
         if service not in self.state:
             self.state[service] = _ServiceState(self.cfg.baseline)
+            if service in self._saved_baselines:
+                self.state[service].baseline.restore(self._saved_baselines.pop(service))
         return self.state[service]
 
     def _bucket(self, st: _ServiceState, ts: int) -> _Step | None:
@@ -176,6 +247,12 @@ class Engine:
         vals[carry] = st.last[carry]
         st.last = np.where(has, vals, st.last)
         st.dark.append(not np.isfinite(vals).any())
+        if self.store.keep_raw:
+            if st.raw is None:                            # first step since the start: the hour before is on disk
+                st.raw = _RawRing(st.step, self.store.raw_windows(service, np.array([st.step - STEP_S]), RAW_STEPS)[0])
+            st.raw.add(vals)
+            if st.raw.unsaved >= RAW_FLUSH:
+                self._save_raw(service, st)
         zt = st.baseline.z(st.step, vals)
         st.z.append(zt)
         self.store.add_z(service, st.step, zt)
@@ -197,25 +274,38 @@ class Engine:
             self.store.seal(st.step)
             self.store.compact(st.step)
             self.store.view()            # rebuild the segment scan index now, not on the next alert
+            self._save_baselines()       # up to five weeks of learning: do not wait for a clean shutdown
+            self._save_alerts()
             self._recalibrate_async()
         self._last_day = day if self._last_day is None else max(self._last_day, day)
 
+    def _save_raw(self, service: str, st: _ServiceState) -> None:
+        if st.raw is not None and st.raw.unsaved:
+            n, st.raw.unsaved = st.raw.unsaved, 0
+            self.store.add_raw(service, st.raw.next_ts - n * STEP_S, st.raw.v[-n:])
+
     # ---------------------------------------------------------------- query
-    def query(self, service: str, at: int | None = None, top: int = 3, cfg: EngineConfig | None = None) -> dict:
-        """cfg: score with other settings against the same store (benchmarks); default: the engine's own."""
+    def query(self, service: str, at: int | None = None, top: int | None = 3, cfg: EngineConfig | None = None,
+              distinct: bool = True, raw: np.ndarray | None = None) -> dict:
+        """The `top` most similar past incidents, one per fault type unless distinct=False (None: all).
+        cfg: score with other settings against the same store (benchmarks); default: the engine's own.
+        raw: replaces the alert's last hour and window for the second view (benchmarks)."""
         cfg = cfg or self.cfg
         with self.lock:
             st = self.state.get(service)
             if st is None or not st.recent:
-                return {"service": service, "error": "no windows for service yet", "matches": [], "novel": True}
+                return {"service": service, "error": "no windows for service yet", "matches": [], "confident": False}
             wins = list(st.recent)
             if at is not None:
                 wins = [w for w in wins if w.ts <= at] or wins
             wins = wins[: cfg.temporal_windows]
             now = wins[0].ts
+            if cfg.second_view != "off" and st.raw is not None:
+                wins[0] = replace(wins[0], raw=st.raw.until(now) if raw is None else raw)
             return find_matches(self.store, service, wins, cfg,
                                 ts_max=now - cfg.extra.get("recent_exclude_s", 900),
-                                exclude=(service, now - cfg.extra.get("self_exclude_s", 6 * 3600), now), top=top)
+                                exclude=(service, now - cfg.extra.get("self_exclude_s", 6 * 3600), now), top=top,
+                                distinct=distinct)
 
     def close(self) -> None:
         """Wait for a running calibration, then release the store's files. Does not save."""
@@ -223,9 +313,31 @@ class Engine:
             self._closed = True
             self.store.close()
 
+    def note_alert(self, service: str, alert: dict) -> None:
+        """Remember an alert's labels, severity and start, for the incident it may become."""
+        a = {"service": service, **capture(alert, int(time.time()))}
+        with self.lock:
+            if a not in self.alerts:                      # Alertmanager repeats a firing alert
+                self.alerts.append(a)
+
+    def _with_alerts(self, inc: Incident) -> Incident:
+        """Attach the remembered alerts of the incident's service and time to its tags."""
+        if "alerts" in inc.tags:
+            return inc
+        a, b = inc.start - BEFORE_S, inc.end + self.cfg.incident_pad_s
+        mine = sorted((x for x in self.alerts if x["service"] == inc.service and a <= x["startsAt"] <= b),
+                      key=lambda x: x["startsAt"])
+        mine = [{k: v for k, v in x.items() if k != "service"} for x in mine[:MAX_PER_INCIDENT]]
+        old = self.store.incidents.get(inc.id)
+        if not mine and old is not None:                  # labelled again after its alerts were forgotten
+            mine = old.tags.get("alerts", [])
+        return replace(inc, tags={**inc.tags, "alerts": mine}) if mine else inc
+
     def label(self, inc: Incident, calibrate: bool = True) -> int:
         with self.lock:
-            n = self.store.label(inc)
+            if inc.service in self.state:
+                self._save_raw(inc.service, self.state[inc.service])
+            n = self.store.label(self._with_alerts(inc))
             self.store.checkpoint(hot=False)
         if calibrate:
             self._recalibrate_async()
@@ -237,9 +349,11 @@ class Engine:
             threading.Thread(target=self.calibrate, kwargs={"blocking": False}, daemon=True,
                              name="darius-calibrate").start()
 
-    def _normal_samples(self, n: int, rng, anomalous: bool = True) -> list[tuple[str, list[QueryWindow]]]:
-        """Up to n random stored windows (with their two predecessors) outside every
-        labelled incident. anomalous=True keeps only windows with peak |z| >= 3, the kind
+    def _normal_samples(self, n: int, seed: int = 0, anomalous: bool = True) -> list[tuple[str, list[QueryWindow]]]:
+        """Up to n stored windows (with their two predecessors) outside every labelled incident:
+        the ones whose hash of (service, window end) is smallest. That is as good as random,
+        but one window more or less in the store swaps one sample at most. Drawing positions
+        from the pool instead shifted a third of them, and the threshold with it. anomalous=True keeps only windows with peak |z| >= 3, the kind
         of window an alert fires on (deploys, surges, unlabelled oddities); otherwise
         quiet windows (peak < 3)."""
         pad = self.cfg.incident_pad_s
@@ -262,16 +376,16 @@ class Engine:
             rows = rows[ok]
             if len(rows):
                 pools.append((seg, rows))
-        total = sum(len(r) for _, r in pools)
-        if total == 0:
+        if not pools:
             return []
-        picks = rng.choice(total, size=min(n, total), replace=False)
+        keys = np.concatenate([_window_hash(seg.service, seg.ts[rows], seed) for seg, rows in pools])
         offsets = np.cumsum([0] + [len(r) for _, r in pools])
-        out = []
-        for p in np.sort(picks):
+        picks = []
+        for p in np.argsort(keys, kind="stable")[:n]:
             i = int(np.searchsorted(offsets, p, side="right") - 1)
-            seg, rows = pools[i]
-            r = int(rows[p - offsets[i]])
+            picks.append((pools[i][0], int(pools[i][1][p - offsets[i]])))
+        out = []
+        for seg, r in sorted(picks, key=lambda x: (x[0].service, int(x[0].ts[x[1]]))):
             m, l = seg.vectors(np.array([r, r - 1, r - 2]))
             ts = seg.ts
             wins = [QueryWindow(int(ts[r - k]), m[k], l[k]) for k in range(3)]
@@ -285,11 +399,10 @@ class Engine:
         return out
 
     def calibration_samples(self, seed: int = 0) -> tuple[list, str]:
-        rng = np.random.default_rng(seed)
-        samples = self._normal_samples(self.cfg.calibration_samples, rng, anomalous=True)
+        samples = self._normal_samples(self.cfg.calibration_samples, seed, anomalous=True)
         if len(samples) >= self.cfg.calibration_min_samples:
             return samples, "anomalous unlabelled windows"
-        return (self._normal_samples(self.cfg.calibration_samples, rng, anomalous=False),
+        return (self._normal_samples(self.cfg.calibration_samples, seed, anomalous=False),
                 "quiet windows (too few anomalous ones)")
 
     def calibrate(self, seed: int = 0, blocking: bool = True) -> dict:
@@ -319,6 +432,18 @@ class Engine:
             return self.calibration
         finally:
             self._calibrating.release()
+
+
+def _window_hash(service: str, ts: np.ndarray, seed: int = 0) -> np.ndarray:
+    """Stable 64-bit hash per (service, window end): blake2 for the name, then splitmix64.
+    Python's hash() is salted per process."""
+    h = int.from_bytes(hashlib.blake2b(f"{seed}/{service}".encode(), digest_size=8).digest(), "little")
+    x = np.asarray(ts, np.int64).astype(np.uint64) ^ np.uint64(h)
+    with np.errstate(over="ignore"):
+        x = x + np.uint64(0x9E3779B97F4A7C15)
+        x = (x ^ (x >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)
+        x = (x ^ (x >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)
+    return x ^ (x >> np.uint64(31))
 
 
 def calibration_decisions(store, samples, cfg: EngineConfig) -> list[float]:
@@ -354,7 +479,6 @@ def library_recall(store, cfg: EngineConfig, n: int | None = None) -> tuple[floa
     service's +-6 h excluded (as calibration does), and count as a hit when the top match
     has the same title. novelty_mode "auto" uses it: a library that cannot tell its own
     incidents apart gets the strict gate."""
-    from dataclasses import replace
     from .rerank import window_size
     n = n or cfg.loo_incidents
     with store.lock:

@@ -1,6 +1,6 @@
 # Findings
 
-The settings were worked out in numbered rounds of experiments, 2 to 9. They are not releases. The recorded results and the benchmark code call round N `v0.N` and keep it in `results/v0N/`.
+The settings were worked out in numbered rounds of experiments, 2 to 10. They are not releases. The recorded results and the benchmark code call round N `v0.N` and keep it in `results/v0N/`.
 
 # Round 2
 
@@ -943,3 +943,70 @@ Round 9 replayed two configurations that round 8 had already run on the same rec
 1. **Get the test set.** When aiops.cn answers, the recording can be downloaded and its structure checked. It is then scored once against `results/v09/dev_choice.json`.
 2. **Stable calibration sampling** (see above), before any more selections are decided by margins of about 0.01.
 3. **Telecom-like components:** only trace latency has really separated CPU faults from CPU bumps so far. A matcher that scores only live roles in the metric vector would have to recompute vectors from z windows. That is affordable for the library (it already keeps z windows), not for the history scan.
+
+# Round 10: a new baseline, and a last-hour view that failed
+
+The rule was written before any replay: [protocol.md](../results/v10/protocol.md). Results: [summary.json](../results/v10/summary.json), [report.md](../results/v10/replay/report.md), [latency.json](../results/v10/latency.json). All five recordings have been used for tuning, so none of this is a held-out test.
+
+## What changed
+
+- **Calibration sample:** the windows are picked by a stable hash of (service, window end), as round 9 asked. The replay also uses the engine's fixed seed. τ moves, so every earlier number that depends on it is replaced by the ones below.
+- **The `confident` mark belongs to each incident.** Before, the best-scoring incident's decision marked every listed one, including incidents the reranker had moved to the front.
+- **Three incidents are always listed, one per fault type.** The threshold only decides the mark.
+- **A frequency baseline:** "the 3 commonest types so far", using only the incidents labelled at that moment.
+- **Two bugs outside scoring:** learned baselines were lost on restart, and `darius import-alerts` kept one firing of a recurring alert.
+
+## The new baseline
+
+| Repeats | GAIA | Telecom | Bank | Market-1 | Market-2 |
+| --- | --- | --- | --- | --- | --- |
+| n | 1254 | 44 | 128 | 53 | 63 |
+| Right type first | 0.970 | 0.773 | 0.312 | 0.472 | 0.381 |
+| Same, always the commonest type | 0.925 | 0.386 | 0.219 | 0.057 | 0.111 |
+| Right type among the 3 listed | 1.000 | 0.932 | 0.688 | 0.811 | 0.667 |
+| Same, the 3 commonest types | 1.000 | 0.636 | 0.656 | 0.245 | 0.238 |
+| Right type first and confident | 0.747 | 0.114 | 0.039 | 0.132 | 0.016 |
+| New faults with any listed incident confident | 0.023 | 0.061 | 0.028 | 0.008 | 0.021 |
+
+- **The list is worth having on Telecom and both Markets.** On Bank it is not clearly better than the commonest types (25 wins, 21 losses, p = .66).
+- **The mark is strict.** On GAIA the old definition (the best-scoring incident passes τ) gives 0.862; the new one gives 0.747. In 144 repeats the first listed incident is right but another one was the one that passed.
+- **Telling new faults from known ones is still unsolved.** Open-set AUROC is 0.60 on Bank and 0.67–0.73 on the other OpenRCA sets.
+
+The gate by its old definition, for comparison with rounds 5 to 9:
+
+| Round 9 → round 10 | GAIA | Telecom | Bank | Market-1 | Market-2 |
+| --- | --- | --- | --- | --- | --- |
+| Right match and passes τ | 0.881 → 0.862 | 0.114 → 0.159 | 0.016 → 0.047 | 0.132 → 0.151 | 0.048 → 0.048 |
+| New failures passing τ | 0.012 → 0.024 | 0.076 → 0.061 | 0.022 → 0.033 | 0.020 → 0.061 | 0.029 → 0.025 |
+
+The shipped defaults are the same in both. The difference is the calibration sample.
+
+## The last-hour view: failed, stays off
+
+**The idea:** also score the alert and each incident against the 60 minutes just before them, and merge that order with the seasonal one (`second_view = "last_hour"`). It only re-orders the list. A probe outside the engine had looked promising on OpenRCA.
+
+| Pass rule | Baseline → view | |
+| --- | --- | --- |
+| GAIA, right type first, at most 0.01 lower | 0.970 → 0.972 | held |
+| GAIA, slow burns of 20 / 30 / 40 min, at most 0.01 lower | 0.970 → 0.970 / 0.971 / 0.970 | held |
+| GAIA, right type first and confident, at most 0.01 lower | 0.747 → **0.706** | **failed** |
+| OpenRCA pooled, right type first, p < .05 | 0.427 → 0.444, 19 wins, 14 losses, p = .49 | **failed** |
+| Query p99 under 100 ms on the full GAIA store | 76 → 91 ms | held |
+
+| Right type first | Baseline → view | Wins / losses | p |
+| --- | --- | --- | --- |
+| GAIA | 0.970 → 0.972 | 7 / 5 | .77 |
+| Telecom | 0.773 → 0.795 | 2 / 1 | 1.0 |
+| Bank | 0.312 → 0.352 | 12 / 7 | .36 |
+| Market-1 | 0.472 → 0.415 | 1 / 4 | .38 |
+| Market-2 | 0.381 → 0.413 | 4 / 2 | .69 |
+
+- **Why GAIA loses confidence:** the view moves right incidents to the front that did not pass τ themselves.
+- **The fallback was not what saved the slow burns.** It triggered on 98–99% of GAIA's 20–40 minute cases, but without it GAIA still scores 0.968–0.972, because the seasonal order is merged in. The fall to 0.32 belongs to the last-hour view alone.
+- **It did help the list of three on OpenRCA:** pooled 0.743 → 0.826, 29 wins, 5 losses. That was not in the pass rule and was seen only afterwards, so it is a lead for recordings darius has not seen, not a reason to turn the view on.
+- **Cost when on:** 3,538 B instead of 2,030 B per library window, 13 KB RAM per service, and 30 MB of disk for GAIA. History stays at 60 B per window.
+
+## Next
+
+1. **A recording darius has not been tuned on.** Every recording here has now been used for choices.
+2. **No more gate, veto or trace-slot tuning on OpenRCA.** Even a threshold picked in hindsight gains 0.02–0.05 on Bank and Market-2.

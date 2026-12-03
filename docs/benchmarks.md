@@ -168,6 +168,36 @@ python scripts/v09_replay.py dev-base --jobs 6          # and dev-traces, dev-de
 python results/v09/select.py dev
 ```
 
+### New baseline and the last-hour view (round 10)
+
+Protocol, written before the runs: [results/v10/protocol.md](../results/v10/protocol.md). Full tables: [results/v10/replay/report.md](../results/v10/replay/report.md). These replace every earlier number that depends on the threshold, because the calibration sample changed. The earlier tables above are kept as they were recorded.
+
+| Repeats, default settings | GAIA | Telecom | Bank | Market-1 | Market-2 |
+| --- | --- | --- | --- | --- | --- |
+| n | 1254 | 44 | 128 | 53 | 63 |
+| Right type first | 0.970 | 0.773 | 0.312 | 0.472 | 0.381 |
+| Right type among the 3 listed / the 3 commonest types | 1.000 / 1.000 | 0.932 / 0.636 | 0.688 / 0.656 | 0.811 / 0.245 | 0.667 / 0.238 |
+| Right type first and confident | 0.747 | 0.114 | 0.039 | 0.132 | 0.016 |
+| New faults with any listed incident confident | 0.023 | 0.061 | 0.028 | 0.008 | 0.021 |
+| Best-scoring incident right and passes τ (rounds 5 to 9) | 0.862 | 0.159 | 0.047 | 0.151 | 0.048 |
+| New failures passing τ (rounds 5 to 9) | 0.024 | 0.061 | 0.033 | 0.061 | 0.025 |
+| Open-set AUROC | 0.989 | 0.669 | 0.597 | 0.735 | 0.723 |
+| Background alerts passing τ | 0.040 | 0.038 | 0.042 | 0.222 | 0.000 |
+
+The last-hour view (`second_view = "last_hour"`) **failed its pass rule and is off**. Right type first goes from 0.427 to 0.444 on pooled OpenRCA (19 wins, 14 losses, p = .49), and right and confident falls from 0.747 to 0.706 on GAIA.
+
+| Measured alone, GAIA 62 days (1.11 M windows) | Default | Last-hour view |
+| --- | --- | --- |
+| Query p50 / p99 | 71 / 76 ms | 86 / 91 ms |
+| RAM per history window | 60.3 B | 60.3 B |
+| RAM per library window | 2,030 B | 3,538 B |
+
+```bash
+python scripts/v10_replay.py --jobs 6
+python results/v10/evaluate.py
+python scripts/latency_probe.py path/cache/gaia - last_hour
+```
+
 ## What the benchmarks say
 
 Details and numbers are in [docs/findings.md](findings.md).
@@ -215,17 +245,19 @@ Details and numbers are in [docs/findings.md](findings.md).
 21. **Round 8: span latency helps where every latency slot is dead, not where it sits next to a live proxy.** On Telecom it raised J from 0.106 to 0.318. On Market, filling only the dead slots beside a live packet-count proxy lowered Market-1 R@1 from 0.472 to 0.302.
 22. **Round 9: contrasting an alert only with its own service's history hurts.** On GAIA it lowered the background score for repeats and bumps alike, the threshold rose, and right-and-pass fell from 0.86 to 0.73.
 23. **Round 9: the replay's threshold is sensitive to one stored window.** The calibration sample is drawn by position in a pool; a last-bit float difference that keeps one more window shifts the whole sample. Decisions were identical across runs; τ was not.
+24. **Round 10: listing three types is useful even when the threshold is not passed.** The right type is listed for 67–93% of OpenRCA repeats, against 24–66% for the commonest types. On Bank the two are level.
+25. **Round 10: a last-hour baseline beside the seasonal one did not pay.** It failed on GAIA's confident matches and gained nothing significant on OpenRCA's first match.
 
 ## Limitations in detail
 
 - RCAEval recordings are short (12–70 min), so z-scores use each case's pre-injection period instead of the seasonal baseline. Queries use the root-cause service, which is an oracle choice; real alerts often fire on the frontend.
 - On harder systems (Sock Shop, 6 fault types), the top-1 match is the right fault type only 58–70% of the time. The right one is usually in the top 5 (92–95%).
 - darius rejects normal traffic on real data, but most never-labelled fault types still clear the threshold (see findings, round 3 and round 4). Treat "matches INC-x" as "looks like an incident of this family", not as proof of the same root cause.
-- When its library can't tell its incidents apart (OpenRCA Bank and Market), darius gets strict: few never-seen failures pass, but few real repeats pass either (6–15% on Market). When the library's own R@1 sits near the 0.7 cut (Telecom), the mode can switch from day to day; `strict_band = 0.05` stops that.
+- When its library can't tell its incidents apart (OpenRCA Bank and Market), darius gets strict: few never-seen failures pass, but few real repeats pass either (5–15% on Market). When the library's own R@1 sits near the 0.7 cut (Telecom), the mode can switch from day to day; `strict_band = 0.05` stops that.
 - On systems whose components have few live metrics (Telecom containers: CPU and memory only), most repeats are rejected. Loosening the ratio veto (`veto_scope`, `veto_live`) does not help on its own: the self-calibrated threshold then rejects them, because unlabelled windows there score as high as real repeats.
 - Round 8 and round 9 have no held-out test result: the 2025 CCF AIOps Challenge data could not be downloaded.
-- Replays are not bit-reproducible across processes: the self-calibrated τ can differ when one stored window differs, which on Telecom moved mean dev J by up to 0.009.
+- Replays are not bit-reproducible across processes: one stored window can differ. Since round 10 the calibration sample is picked by a stable hash, so that no longer shifts the whole sample.
 - On long recordings, the seasonal z-score still saturates for metrics that are flat within an hour but shift between hours. The round 6 level correction cuts this sharply on GAIA, less on Bank (50% of normal steps at |z| ≥ 3, down from 69%). On Bank it also absorbs some faults. See findings, round 5 and round 6.
-- Query latency grows linearly with history: p99 79 ms at two months and 1.1 M windows (round 7), under the 100 ms target.
+- Query latency grows linearly with history: p99 76 ms at two months and 1.1 M windows (round 10), under the 100 ms target.
 - RE2 logs were capped at 20 lines per service per 10 s and truncated to 200 characters to keep Drain3 tractable. Production ingest has no such cap yet; add one before pointing a chatty service at it.
 - No exponential histograms (OTLP), no multi-tenant isolation, single process.

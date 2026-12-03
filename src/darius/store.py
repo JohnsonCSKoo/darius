@@ -9,6 +9,7 @@ library   ExactSegment of windows around labelled incidents, kept forever
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import threading
 from collections import defaultdict
@@ -30,6 +31,13 @@ class Incident:
     title: str = ""
     url: str = ""
     tags: dict = field(default_factory=dict)
+
+
+def incident_type(inc: Incident) -> tuple[str, str]:
+    """(key, name) of an incident's fault type: tags["type"] when set, else the title, compared
+    without case and extra spaces. An incident with neither is a type of its own."""
+    name = str(inc.tags.get("type") or inc.title or "").strip()
+    return (" ".join(name.casefold().split()) or f"id:{inc.id}", name)
 
 
 def _week_of(ts: int) -> int:
@@ -144,6 +152,7 @@ class Store:
         # reads up to a few hundred z windows (veto, reranker); reopening a file for each
         # one made the live query path ~100x slower than the benchmarks.
         self._zdisk: dict[tuple[str, int], np.ndarray | None] = {}
+        self.keep_raw = self.cfg.second_view != "off"          # the last-hour view needs step values back
         self._load()
 
     # ---------------------------------------------------------------- persistence
@@ -163,8 +172,9 @@ class Store:
             n = len(z["ts"])
             zw = z["zwin"] if "zwin" in z.files else np.zeros((n, WINDOW_STEPS, N_ROLES), np.float16)
             mn = z["mnorm"] if "mnorm" in z.files else np.zeros(n, np.float16)
+            second = {k: z[f"second_{k}"] for k in ("z", "m", "size")} if "second_z" in z.files else None
             self.library = ExactSegment(z["ts"], z["M"], z["L"], z["peak"], services=z["services"],
-                                        incident=z["incident"], zwin=zw, mnorm=mn)
+                                        incident=z["incident"], zwin=zw, mnorm=mn, second=second)
         ef = self.root / "edges.json"
         if ef.exists():
             for svc, ts in json.loads(ef.read_text()).items():
@@ -188,7 +198,7 @@ class Store:
             lib = self.library
             np.savez(self.root / "library.npz", ts=lib.ts, M=lib.M, L=lib.L, peak=lib._peak,
                      services=np.asarray(lib.services, dtype=object), incident=np.asarray(lib.incident, dtype=object),
-                     zwin=lib.zwin, mnorm=lib.mnorm)
+                     zwin=lib.zwin, mnorm=lib.mnorm, **{f"second_{k}": v for k, v in (lib.second or {}).items()})
             if not hot:
                 return
             (self.root / "edges.json").write_text(json.dumps({s: sorted(v) for s, v in self.edges.items() if v}))
@@ -275,6 +285,59 @@ class Store:
         ok = ~np.isnan(out).all(axis=(1, 2))
         return np.nan_to_num(out), ok
 
+    # ---------------------------------------------------------------- raw step values (second_view only)
+    def _raw_files(self, service: str, day: int) -> tuple[Path, Path]:
+        d = self.root / "raw" / service
+        return d / f"{day}.f32", d / f"{day}.npz"                      # being written, sealed (compressed)
+
+    def add_raw(self, service: str, first_ts: int, block: np.ndarray) -> None:
+        """Write consecutive step values to the day files (nothing stays in RAM)."""
+        steps = np.arange(len(block)) * STEP_S + int(first_ts)
+        with self.lock:
+            for day in np.unique(steps // DAY_S):
+                sel = steps // DAY_S == day
+                f, _ = self._raw_files(service, int(day))
+                if not f.exists():
+                    f.parent.mkdir(parents=True, exist_ok=True)
+                    np.full((DAY_S // STEP_S, N_ROLES), np.nan, np.float32).tofile(f)
+                with open(f, "r+b") as h:
+                    h.seek(int((steps[sel][0] % DAY_S) // STEP_S) * N_ROLES * 4)
+                    h.write(np.ascontiguousarray(block[sel], np.float32).tobytes())
+
+    def _raw_day(self, service: str, day: int) -> np.ndarray | None:
+        f, sealed = self._raw_files(service, day)
+        out = None
+        if sealed.exists():
+            with np.load(sealed) as z:
+                out = z["v"]
+        if f.exists():
+            new = np.fromfile(f, np.float32).reshape(-1, N_ROLES)
+            out = new if out is None else np.where(np.isnan(new), out, new)
+        return out
+
+    def raw_windows(self, service: str, end_ts: np.ndarray, n: int) -> np.ndarray:
+        """(len(end_ts), n, R) step values ending at each end_ts; NaN where nothing is stored."""
+        end_ts = np.asarray(end_ts, np.int64)
+        out = np.full((len(end_ts), n, N_ROLES), np.nan, np.float32)
+        steps = end_ts[:, None] - np.arange(n - 1, -1, -1)[None, :] * STEP_S
+        with self.lock:
+            for day in np.unique(steps // DAY_S):
+                d = self._raw_day(service, int(day))
+                if d is not None:
+                    m = steps // DAY_S == day
+                    out[m] = d[(steps[m] % DAY_S) // STEP_S]
+        return out
+
+    def _seal_raw(self, cutoff_day: int) -> None:
+        for f in (self.root / "raw").glob("*/*.f32"):
+            if int(f.stem) < cutoff_day:
+                v, (_, sealed) = self._raw_day(f.parent.name, int(f.stem)), self._raw_files(f.parent.name, int(f.stem))
+                tmp = sealed.with_suffix(".tmp")
+                with open(tmp, "wb") as h:
+                    np.savez_compressed(h, v=v)
+                os.replace(tmp, sealed)
+                f.unlink()
+
     def _flush_z(self, cutoff_day: int):
         for svc, days in self.zhot.items():
             for day in [d for d in days if d < cutoff_day]:
@@ -296,6 +359,8 @@ class Store:
         with self.lock:
             cutoff = (now // DAY_S) * DAY_S
             self._flush_z(cutoff // DAY_S)
+            if self.keep_raw:
+                self._seal_raw(cutoff // DAY_S)
             for svc, h in list(self.hot.items()):
                 ts, M, L, peak, size = h.take_before(cutoff)
                 if not len(ts):
@@ -360,6 +425,9 @@ class Store:
                 if int(f.stem) < horizon_day:
                     f.unlink()
                     self._zdisk.pop((f.parent.name, int(f.stem)), None)
+            for f in (self.root / "raw").glob("*/*"):
+                if f.stem.isdigit() and int(f.stem) < horizon_day:
+                    f.unlink()
         return {"merged_weeks": merged, "dropped_segments": dropped}
 
     def _thin_mask(self, svc, ts, peak):
@@ -396,6 +464,12 @@ class Store:
             mn = window_size(zw) if n_new else np.zeros(0, np.float32)
             old_zw = lib.zwin if lib.zwin is not None else np.zeros((len(lib), WINDOW_STEPS, N_ROLES), np.float16)
             old_mn = lib.mnorm if lib.mnorm is not None else np.zeros(len(lib), np.float16)
+            second = None
+            if self.keep_raw:
+                from . import lasthour
+                new = lasthour.library_view(self.raw_windows(inc.service, new_ts, lasthour.RAW_STEPS))
+                old = lib.second or lasthour.empty_view(len(lib))
+                second = {k: np.concatenate([old[k][keep], new[k]]) for k in new}
             self.library = ExactSegment(
                 np.concatenate([lib.ts[keep]] + ts_l),
                 np.concatenate([lib.M[keep]] + M_l) if n_new or len(lib) else np.zeros((0, METRIC_DIM)),
@@ -405,6 +479,7 @@ class Store:
                 incident=np.concatenate([np.asarray(lib.incident, dtype=object)[keep], np.full(n_new, inc.id, dtype=object)]),
                 zwin=np.concatenate([old_zw[keep], zw.astype(np.float16)]),
                 mnorm=np.concatenate([old_mn[keep], mn.astype(np.float16)]),
+                second=second,
             )
             return n_new
 
@@ -454,6 +529,7 @@ class Store:
                 "segment_disk_bytes": sum(s.disk_bytes() for s in segs),
                 "library_windows": len(self.library),
                 "library_ram_bytes_per_window": self.library.ram_bytes() / len(self.library) if len(self.library) else None,
+                "raw_disk_bytes": sum(f.stat().st_size for f in (self.root / "raw").glob("*/*")),
                 "zseries_disk_bytes": sum(f.stat().st_size for f in (self.root / "zseries").glob("*/*.npy")),
                 "incidents": len(self.incidents),
             }

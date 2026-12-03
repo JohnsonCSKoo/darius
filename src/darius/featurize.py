@@ -194,6 +194,33 @@ class StreamingBaseline:
         self._seasonal = None             # seasonal baseline of the current hour (for its deviation)
         self._base = None                 # baseline for the current hour (stats only change at hour edges)
 
+    def state(self) -> dict[str, np.ndarray]:
+        """Everything learned so far, as plain arrays (Engine.save)."""
+        hours = np.array(sorted(self.stats), np.int64)
+        none = np.zeros((0, N_ROLES))
+        return {"mode": np.array(self.mode), "hours": hours,
+                "med": np.stack([self.stats[h][0] for h in hours]) if len(hours) else none,
+                "mad": np.stack([self.stats[h][1] for h in hours]) if len(hours) else none,
+                "dev": np.stack([self.devs.get(h, np.full(N_ROLES, np.nan)) for h in hours]) if len(hours) else none,
+                "cur_hour": np.array(-1 if self._cur_bucket is None else self._cur_bucket, np.int64),
+                "cur": np.stack(self._cur) if self._cur else none}
+
+    def restore(self, d: dict) -> None:
+        """Take over a state(). Deviations depend on the baseline mode, so they are dropped
+        when it changed; the hour medians do not."""
+        hours = [int(h) for h in d["hours"]]
+        self.stats = {h: (d["med"][i], d["mad"][i]) for i, h in enumerate(hours)}
+        same = str(d["mode"]) == self.mode
+        self.devs = {h: d["dev"][i] for i, h in enumerate(hours) if same and np.isfinite(d["dev"][i]).all()}
+        if int(d["cur_hour"]) >= 0:
+            self._start_hour(int(d["cur_hour"]))
+            self._cur = list(d["cur"])
+
+    def _start_hour(self, b: int) -> None:
+        self._cur_bucket, self._cur = b, []
+        self._seasonal = _seasonal(b, self.stats, "between" in self.mode)
+        self._base = _shifted(b, self._seasonal, self.stats, self.devs) if "shift" in self.mode else self._seasonal
+
     def z(self, ts: int, values: np.ndarray) -> np.ndarray:
         values = np.asarray(values, dtype=np.float64)
         b = ts // HOUR_S
@@ -205,10 +232,7 @@ class StreamingBaseline:
                     del self.stats[old]
                 for old in [k for k in self.devs if k < b - self.keep_hours]:
                     del self.devs[old]
-            self._cur_bucket, self._cur = b, []
-            self._seasonal = _seasonal(b, self.stats, "between" in self.mode)
-            self._base = (_shifted(b, self._seasonal, self.stats, self.devs) if "shift" in self.mode
-                          else self._seasonal)
+            self._start_hour(b)
         self._cur.append(values)
         base = self._base
         if base is None:

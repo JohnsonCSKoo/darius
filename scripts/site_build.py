@@ -5,8 +5,8 @@
 Between `<!-- gen:NAME -->` and `<!-- /gen:NAME -->` markers it writes
   alerts   six real GAIA alerts with darius's answer   (results/site/alerts.json)
   code     the 256 metric bits stored for the first of them
-  results  the v0.9 replay table                       (results/v09/dev-base/replay.json)
-  gaia     GAIA's repeats per fault type               (results/v09/dev-base/runs/gaia-all.json)
+  results  the round 10 replay table                   (results/v10/replay/replay.json)
+  gaia     GAIA's repeats per fault type               (results/v10/replay/runs/gaia-all.json)
 Pass a file written by scripts/site_capture.py to re-pick the alerts; without it the
 committed results/site/alerts.json is used.
 """
@@ -24,8 +24,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "docs" / "index.html"
 DATA = ROOT / "results" / "site" / "alerts.json"
-REPLAY = ROOT / "results" / "v09" / "dev-base" / "replay.json"
-VARIANT = "veto margin by live roles"                       # = the shipped v0.9 defaults
+REPLAY = ROOT / "results" / "v10" / "replay" / "replay.json"
+VARIANT, COMMONEST = "default", "3 commonest types so far"
 TZ = dt.timezone(dt.timedelta(hours=8))                     # the recording's local time
 
 # (tab label, kind, fault, service, alert time) of the alerts shown; two are mistakes on purpose
@@ -35,7 +35,7 @@ PICKS = [
     ("First of its kind", "new", "access denied", "dbservice1", "2021-07-13 10:50"),
     ("Harmless change", "lookalike", "normal memory freed", "webservice1", "2021-07-12 02:28"),
     ("False match", "lookalike", "normal memory freed", "mobservice2", "2021-07-07 03:51"),
-    ("Missed repeat", "repeat", "memory", "webservice1", "2021-07-16 11:10"),
+    ("Unsure repeat", "repeat", "memory", "webservice1", "2021-07-16 11:10"),
 ]
 NAMES = {"memory": "memory fault", "file moving": "file-moving fault", "access denied": "access-denied fault",
          "normal memory freed": "normal memory release"}
@@ -63,11 +63,11 @@ def pick(capture: Path) -> dict:
         assert r["novelty_mode"] == "rank", "the score shown must be best incident - normal history"
         out.append({"label": label, "kind": kind, "fault": fault, "service": svc, "at": a["alert_at"],
                     "match": r["matches"][0], "background": r["background_score"], "score": r["best_score"],
-                    "threshold": r["threshold"], "vetoed": r["vetoed"], "known": not r["novel"],
+                    "threshold": r["threshold"], "vetoed": r["vetoed"], "known": r["matches"][0]["confident"],
                     "library": r["library"], "z": r["z"], "z_match": r["z_match"]})
     rep = [a for a in C["alerts"] if a["kind"] == "repeat"]
     look = [a for a in C["alerts"] if a["kind"] == "lookalike"]
-    known = lambda a: bool(a["answer"]) and not a["answer"]["novel"]          # noqa: E731
+    known = lambda a: bool(a["answer"]) and a["answer"]["matches"][0]["confident"]          # noqa: E731
     right = [a for a in rep if known(a) and a["answer"]["matches"][0]["title"] == a["fault"]]
     return {"source": "scripts/site_capture.py on GAIA, first %g days, shipped defaults" % C["days"],
             "roles": C["roles"], "repeats": len(rep), "repeats_right": len(right),
@@ -97,14 +97,12 @@ def alerts_html(D: dict) -> str:
                     f'<label for="a{k}">{html.escape(a["label"])}</label>')
         m = a["match"]
         truth = NAMES[a["fault"]]
-        real_fault = a["kind"] != "lookalike"
-        right = (a["known"] and a["fault"] == m["title"]) or (not a["known"] and a["kind"] != "repeat")
-        if a["known"]:
-            said = f'Seen before: {NAMES[m["title"]]}'
-            detail = f'{m["service"]}, {when(m["matched_at"])}'
-        else:
-            said = "No confident match, may be new"
-            detail = ("Closer to normal history" if a["vetoed"] else "Below the threshold")
+        same = a["kind"] == "repeat" and a["fault"] == m["title"]
+        said = f'Most similar: {NAMES[m["title"]]}'
+        detail = f'{m["service"]}, {when(m["matched_at"])}, {"confident" if a["known"] else "not confident"}'
+        # listing an incident is never a claim; the badge is
+        right = same or (a["kind"] != "repeat" and not a["known"])
+        verdict = ("Right" if a["known"] else "Right incident, but unsure") if same else             ("Right to be unsure" if right else "Wrong")
         note = {"repeat": f"A repeated {truth}", "new": f"The first {truth}",
                 "lookalike": "A harmless memory release"}[a["kind"]]
         best = a["score"] + a["background"]
@@ -122,7 +120,7 @@ def alerts_html(D: dict) -> str:
             <div><dt>Score</dt><dd class="measure">{signed(a["score"])}</dd></div>
             <div><dt>Threshold</dt><dd class="measure">{signed(a["threshold"])}</dd></div>
           </dl>
-          <p class="truth truth--{"right" if right else "wrong"}">{icon}<span><strong>{"Right" if right else "Wrong"}.</strong> {note}.</span></p>
+          <p class="truth truth--{"right" if right else "wrong"}">{icon}<span><strong>{verdict}.</strong> {note}.</span></p>
         </div>''')
     return "\n".join(['        <fieldset class="seg">', '          <legend class="visually-hidden">Alert</legend>', *tabs,
                       "        </fieldset>", *panels])
@@ -147,12 +145,15 @@ def results_html() -> str:
         s = S[key]
         m = s["scores"][VARIANT]
         kinds = {k for k in s["faults"] if k != "normal memory freed"}
-        cells = [("First match is the right type", m["recall@1"], m["repeats"], "ok"),
-                 ("Repeats matched", m["repeat_correct_and_pass"], m["repeats"], "ok"),
-                 ("New faults called repeats", m["new_pass"], m["new"], "bad")]
+        count = lambda v, n: f"{round(v * n):,} of {n:,}"                                    # noqa: E731
+        common = s["scores"][COMMONEST]["recall@3"]
+        cells = [("First match is the right type", m["recall@1"], count(m["recall@1"], m["repeats"]), "ok"),
+                 ("Right type is in the list of three", m["recall@3_types"], f"3 commonest: {100 * common:.0f}%", "ok"),
+                 ("First match is right and confident", m["badge_right"], count(m["badge_right"], m["repeats"]), "ok"),
+                 ("New faults marked confident", m["new_badge"], count(m["new_badge"], m["new"]), "bad")]
         tds = "".join(f'<td data-label="{lab}"><span class="bar bar--{c}" style="--v:{v:.4f}"></span>'
                       f'<span class="measure">{100 * v:.0f}<small>%</small></span>'
-                      f'<span class="of">{round(v * n):,} of {n:,}</span></td>' for lab, v, n, c in cells)
+                      f'<span class="of">{of}</span></td>' for lab, v, of, c in cells)
         rows.append(f'            <tr><th scope="row">{name}<span>{span}, {len(kinds)} fault types</span></th>{tds}</tr>')
     return "\n".join(rows)
 
@@ -165,11 +166,11 @@ def gaia_html() -> str:
         r = q["results"][VARIANT]
         if q["kind"] == "repeat" and (r["top"] or r["decision"] != 0.0):
             n, ok = got.get(q["fault_kind"], (0, 0))
-            got[q["fault_kind"]] = (n + 1, ok + (r["pass"] and r["top"][:1] == [q["fault_kind"]]))
+            got[q["fault_kind"]] = (n + 1, ok + (r["types"][:1] == [q["fault_kind"]] and r["badges"][:1] == [True]))
     pct = {k: round(100 * ok / n) for k, (n, ok) in got.items()}
     share = round(100 * got["memory"][0] / sum(n for n, _ in got.values()))
-    return (f'        <p>{share}% of GAIA’s repeats are memory faults, which match {pct["memory"]}% of the time. '
-            f'Its other two types match {pct["file moving"]}% and {pct["access denied"]}%.</p>')
+    return (f'        <p>{share}% of GAIA’s repeats are memory faults. Their first match is right and confident {pct["memory"]}% of the time. '
+            f'For the other two types it is {pct["file moving"]}% and {pct["access denied"]}%.</p>')
 
 
 def inject(page: str, name: str, body: str) -> str:
