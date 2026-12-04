@@ -1022,9 +1022,10 @@ The 2025 CCF AIOps Challenge recording, which rounds 8 and 9 could not download,
 | Right type among the 3 listed | 0.778 | 0.667 to 1.000 |
 | Same, the 3 commonest types | 0.247 | 0.238 to 1.000 |
 | Right type first and confident | 0.186 | 0.016 to 0.747 |
-| New faults with any listed incident confident | **0.154** (11 of 18 types) | 0.008 to 0.061 |
+| New faults with any listed incident confident | **0.133** | 0.008 to 0.061 |
+| Same, each fault counted once | **0.088** | 0.023 to 0.068 |
 
 - **The list carries over.** It shows the right type three times as often as the commonest types do.
-- **The confident mark does not.** It goes to new faults more than twice as often as on any recording used for tuning. Open-set AUROC is 0.694, in the same range as OpenRCA, so the scores separate known from new no worse here. That points at the self-calibrated threshold, which has not been looked into.
-- **The new-fault figure is not final.** The runs for node faults, pod faults, network loss and target port misconfig did not finish.
+- **The confident mark does not.** 18.6% of repeats get it on the right first match, and 8.8% to 13.3% of new faults get it too. Open-set AUROC is 0.716, in the same range as OpenRCA.
+- **The usual new-fault count overweights early alerts.** It counts the first fault of each type once per run. On AIOps 2025, three alerts on the first day make up at least 52 of 88 marks. On the Markets it works the other way and hides marks. See [benchmarks.md](benchmarks.md#a-recording-the-settings-were-not-chosen-on-aiops-2025).
 - **This recording is now used.** Three ideas for better ranking were also scored on it, and none was adopted. The next change needs another one.
